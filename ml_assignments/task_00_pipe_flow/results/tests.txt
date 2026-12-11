@@ -1,0 +1,11 @@
+test_density_changes_dynamic_pressure_only (test_model.TestPipe.test_density_changes_dynamic_pressure_only) ... ok
+test_invalid_inputs (test_model.TestPipe.test_invalid_inputs) ... ok
+test_inversion_of_pressure_gradient (test_model.TestPipe.test_inversion_of_pressure_gradient) ... ok
+test_profile_at_axis_half_radius_and_wall (test_model.TestPipe.test_profile_at_axis_half_radius_and_wall) ... ok
+test_volume_flux_and_quadrature_error (test_model.TestPipe.test_volume_flux_and_quadrature_error) ... ok
+test_zero_and_reverse_flow (test_model.TestPipe.test_zero_and_reverse_flow) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK

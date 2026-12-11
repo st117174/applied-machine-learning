@@ -1,0 +1,46 @@
+\documentclass[11pt,a4paper]{article}
+\input{layout}
+\usepackage[english]{babel}
+\input{values_en}
+\hypersetup{pdftitle={SPbU. Verification of laminar flow in a circular pipe},pdfauthor={Бода Александр Павлович}}
+\begin{document}
+\institution{Saint Petersburg State University (SPbU)}
+{Machine Learning in Mechanics · Introductory Assignment 0}
+{Verification of laminar flow in a circular pipe}
+\begin{center}Бода Александр Павлович · Group 23.Б12-мм · st117174\end{center}
+\section{Source project and verification method}
+Following the assignment [1], this study examines the Barba Group teaching project listed in the course resources [2]. The original authors compare OpenFOAM and ANSYS simulations with the Hagen–Poiseuille profile. The initial inspection used an unmodified checkout of revision \texttt{6195ce8} [3]. The audit examines physical assumptions, dimensions and the mapping between datasets and meshes.
+
+The \texttt{README.md} file identifies the mesh and field archives. The \texttt{Dockerfile} specifies an OpenFOAM~9 environment. Running \texttt{sh Allrun} from \texttt{models/openFoam} imports three meshes, invokes \texttt{icoFoam} and exports VTK fields. The notebook in \texttt{post\_processing} reads external CSV files and uses Jupyter, NumPy, pandas and Matplotlib. The authors check profiles and integral error norms. The pinned revision has no automated test suite.
+
+\section{Scientific audit}
+\textbf{Model.} The analytic solution assumes steady, fully developed flow of an incompressible Newtonian fluid in a straight circular pipe with a stationary no-slip wall. The inlet in \texttt{case/0/U} imposes a uniform velocity. A comparison at $z=0.11$~m requires evidence from neighbouring sections and successive times that the profile has stabilised. Also, the line named \texttt{at0.012} in \texttt{system/sample} is located at $0.12$~m.
+
+\textbf{Units.} The \texttt{transportProperties} file specifies kinematic viscosity $\nu$ in m$^2$/s. The corresponding Reynolds number is $2R\bar u/\nu$. The notebook also multiplies the numerator by $\rho$, while its pressure-drop expression uses a fixed density factor of~1. Table~\ref{tab:audit} varies only $\rho$ and evaluates the notebook formulas using their original $\bar u=0.5216$~m/s.
+\auditTable{Sensitivity of the notebook formulas to density}
+{$\rho$, kg/m$^3$}{Notebook $\mathrm{Re}$}{Notebook $u(0)$, m/s}{Reference, m/s}
+At the original density, the centreline speed matches the reference. Doubling density halves the computed speed, although the prescribed $\bar u$ and $\nu$ require the same profile.
+
+\newpage
+\noindent\textbf{Data handling.} The notebook enumerates CSV files with \texttt{glob} and assigns meshes by list position. Changing the file order can change the mesh labels. A reproducible comparison identifies each array by mesh, time and section. The norm $\sqrt{\sum_i (u_i-u_{a,i})^2 A_i}$ has units of m$^2$/s. Dividing by $\sqrt{\sum_i A_i}$ gives an area-weighted root mean square error in m/s. The notebook contains three hard-coded OpenFOAM errors. The audit did not reproduce the full CFD calculation or reprocess external ANSYS fields.
+
+\section{Independent project and results}
+The experiment verifies the discharge of fully developed flow. The radius $R=\CaseRadius$~mm comes from the notebook, $\bar u=\CaseMean$~m/s from the OpenFOAM inlet, and $\nu=\CaseNu\cdot10^{-5}$~m$^2$/s from the transport properties. For kinematic pressure $p_k=p/\rho$, the axial momentum balance, a no-slip wall and centreline symmetry give
+\begin{equation}
+ u(r)=2\bar u\,[1-(r/R)^2],\quad
+ -\frac{\mathrm d p_k}{\mathrm d z}=\frac{8\nu\bar u}{R^2},\quad
+ Q=2\pi\int_0^R r u(r)\,\mathrm dr=\pi R^2\bar u.
+\label{eq:profile}\end{equation}
+At $\mathrm{Re}=\CaseRe$, equation~(\ref{eq:profile}) gives $u(0)=\CaseAxis$~m/s, $Q=\CaseFlux\cdot10^{-6}$~m$^3$/s and $-\mathrm d p_k/\mathrm d z=\CaseGradient$~m/s$^2$. Multiplying the last quantity by $\rho$ gives the physical pressure drop per unit length in Pa/m.
+
+Composite trapezoidal quadrature uses evenly spaced radial points. The relative error is $e_N=|Q_N/Q-1|$ and the observed order is $p=\log_2(e_{N/2}/e_N)$. Table~\ref{tab:grid} gives the values computed directly from the nodal velocities.
+\gridTable{Convergence of numerical discharge to the analytical value}
+{Intervals $N$}{$Q_N$, cm$^3$/s}{$100e_N$, \%}{Order $p$}
+Doubling $N$ reduces the error by a factor of four. For this cubic integrand the trapezoidal sum gives $Q_N/Q=1-N^{-2}$, which explains the sign and order of the error. This experiment verifies quadrature of the prescribed profile. Assessing the three-dimensional solver requires its fields and separate spatial and temporal refinement studies.
+
+\noindent\textbf{Reproduction.} Run \texttt{make reproduce} from the assignment directory. The command runs six tests, the audit, the calculation and both report builds. Use \texttt{make reports} to rebuild from the saved numerical results.
+
+\smallskip\noindent\textbf{Sources.} [1] \href{https://ckpeiika.github.io/pages/ml-assignments.html\#task-0}{Assignment 0} and \href{https://ckpeiika.github.io/lectures/ml2026/lecture_1.pdf}{Lecture 1}, slides 44, 53–54, 58, 83.
+[2] \href{https://ckpeiika.github.io/pages/resources.html}{Course resources}.
+[3] Barba Group. \href{https://github.com/barbagroup/pipe_verification/tree/6195ce82ef12ab13d80d3d094b533f4a4c8100ef}{Pipe Flow Verification, revision 6195ce8}.
+\end{document}

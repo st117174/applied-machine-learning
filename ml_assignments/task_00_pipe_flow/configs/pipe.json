@@ -1,0 +1,7 @@
+{
+  "radius_m": 0.00227,
+  "mean_speed_m_s": 0.521646,
+  "kinematic_viscosity_m2_s": 0.0000148,
+  "density_kg_m3": 1.0,
+  "radial_intervals": [4, 8, 16, 32, 64]
+}

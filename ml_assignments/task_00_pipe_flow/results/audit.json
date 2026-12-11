@@ -1,0 +1,18 @@
+{
+  "source_revision": "6195ce82ef12ab13d80d3d094b533f4a4c8100ef",
+  "notebook_sha256": "29f4cc223204bb0655024e2dac88ad4f0ee3e9ec27cd040048db84fb65270999",
+  "density_check": [
+    {
+      "density_kg_m3": 1.0,
+      "notebook_re": 160.0043243243243,
+      "notebook_axis_m_s": 1.0431999999999997,
+      "expected_axis_m_s": 1.0432
+    },
+    {
+      "density_kg_m3": 2.0,
+      "notebook_re": 320.0086486486486,
+      "notebook_axis_m_s": 0.5215999999999998,
+      "expected_axis_m_s": 1.0432
+    }
+  ]
+}
