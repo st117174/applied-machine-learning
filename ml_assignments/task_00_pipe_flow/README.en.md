@@ -1,6 +1,6 @@
 # Saint Petersburg State University (SPbU) · Laminar pipe flow verification
 
-Machine Learning in Mechanics. Introductory assignment 0. Бода Александр Павлович, group 23.Б12-мм, st117174.
+Machine Learning in Mechanics. Introductory assignment 0. Boda Aleksandr (Sándor), group 23.Б12-мм, st117174.
 
 [Assignment record](TASK_00.md) covers the upstream project, scientific audit and reproduction instructions. The [English report](reports/report_en.pdf) and [Russian report](reports/report_ru.pdf) present the same measurements.
 
