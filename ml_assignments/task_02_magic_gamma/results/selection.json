@@ -1,0 +1,46 @@
+{
+  "winner": "HGB",
+  "settings": {
+    "Dummy": {},
+    "LR": {
+      "clf__C": 10
+    },
+    "kNN": {
+      "clf__n_neighbors": 65,
+      "clf__weights": "distance"
+    },
+    "SVM": {
+      "clf__C": 6,
+      "clf__gamma": "scale"
+    },
+    "Tree": {
+      "max_depth": null,
+      "min_samples_leaf": 48
+    },
+    "RF": {
+      "max_features": "sqrt",
+      "min_samples_leaf": 6,
+      "n_estimators": 96
+    },
+    "HGB": {
+      "learning_rate": 0.05,
+      "max_iter": 180,
+      "max_leaf_nodes": 31
+    },
+    "Nine": {
+      "learning_rate": 0.05,
+      "max_iter": 180,
+      "max_leaf_nodes": 31
+    }
+  },
+  "mean_cv": {
+    "Dummy": 0.0,
+    "LR": 0.3127422419715551,
+    "kNN": 0.5227739610892667,
+    "SVM": 0.5133093856430795,
+    "Tree": 0.4361379416192829,
+    "RF": 0.6110294096151316,
+    "HGB": 0.6158947129931446,
+    "Nine": 0.3887007586277462
+  }
+}

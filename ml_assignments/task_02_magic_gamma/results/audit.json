@@ -1,0 +1,30 @@
+{
+  "rows": 19020,
+  "missing": 0,
+  "repeated_full_rows": 115,
+  "repeated_ten_inputs": 115,
+  "groups_nine": 18905,
+  "mixed_label_groups": 0,
+  "class_counts": {
+    "test": {
+      "h": 1338,
+      "g": 2467
+    },
+    "train": {
+      "h": 4007,
+      "g": 7399
+    },
+    "validation": {
+      "h": 1343,
+      "g": 2466
+    }
+  },
+  "angle_range": [
+    0.0,
+    90.0
+  ],
+  "angle_medians_train": [
+    43.4992,
+    9.497
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "seed": 2417, "folds": 4, "background_limit": 0.05, "parallel_jobs": 3,
+  "forest_seeds": [11, 23, 37, 53, 71], "forest_sizes": [1, 8, 32, 96],
+  "bootstrap_repeats": 1500, "permutation_repeats": 8,
+  "grids": {
+    "Dummy": {},
+    "LR": {"clf__C": [0.1, 1, 10]},
+    "kNN": {"clf__n_neighbors": [9, 31, 65], "clf__weights": ["uniform", "distance"]},
+    "SVM": {"clf__C": [1, 6], "clf__gamma": ["scale", 0.03]},
+    "Tree": {"max_depth": [3, 6, 12, null], "min_samples_leaf": [1, 12, 48]},
+    "RF": {"n_estimators": [32, 96], "max_features": ["sqrt", 1.0], "min_samples_leaf": [1, 6]},
+    "HGB": {"max_iter": [40, 100, 180], "learning_rate": [0.05, 0.15], "max_leaf_nodes": [15, 31]}
+  }
+}

@@ -1,0 +1,7 @@
+# Saint Petersburg State University (SPbU) · MAGIC Gamma Telescope data
+
+The two original UCI files are included unchanged. `magic04.data` contains 19,020 comma-separated event records without a header. `magic04.names` gives the original field definitions, units and class labels. Each record describes a simulated atmospheric shower. There are no observation times, run identifiers or event weights in the file.
+
+The ten measurements are the length and width of the image ellipse, logarithmic light yield, two light concentration ratios, signed displacement of the brightest pixel, cube roots of two third central moments, the orientation angle and the distance of the image centroid from the camera centre. The positive class `g` denotes a gamma-induced shower. The class `h` denotes the hadronic background. The sample underrepresents this background relative to observations.
+
+[R. Bock. MAGIC Gamma Telescope (2004)](https://doi.org/10.24432/C52C8B), UCI Machine Learning Repository. Original owner R. K. Bock, donor P. Savicky. Distributed under Creative Commons Attribution 4.0 International. The derived partitions, scores and figures are in this assignment's results and reports directories. [Dataset and attribution](https://archive.ics.uci.edu/dataset/159/magic+gamma+telescope) · [Source archive](https://archive.ics.uci.edu/static/public/159/magic+gamma+telescope.zip) · [Licence](https://creativecommons.org/licenses/by/4.0/)

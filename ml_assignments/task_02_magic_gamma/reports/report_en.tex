@@ -1,0 +1,115 @@
+\documentclass[12pt,a4paper]{article}
+\newif\ifru\rufalse
+\def\langcode{en}
+\usepackage[english]{babel}
+\input{layout}
+\input{generated/values_en}
+\begin{document}
+\makecover{2}{24}{Image orientation in gamma–hadron discrimination with MAGIC}
+\abstractpage{AIR SHOWERS, GAMMA RAYS, CHERENKOV TELESCOPE, CLASSIFICATION, GRADIENT BOOSTING}
+The study uses 19,020 simulated air showers to measure how much image orientation contributes to gamma-ray selection. Seven classifiers were compared using ten image descriptors. The selected family was tuned again without the orientation angle and compared with a cut on the angle alone.
+
+Thresholds maximised gamma recall at a validation background acceptance of at most 5\,\%. On the held-out test set, the full model retained \FinalRecall\,\% of the gamma events. Removing the angle reduced recall to \NineRecall\,\%. The angle alone retained \AngleRecall\,\%. Background acceptance was \FinalFpr, \NineFpr{} and \AngleFpr\,\%, respectively. For the simulated population, combining orientation with image shape and brightness recovers more signal than either reduced representation.
+
+\contentspage
+\unit{INTRODUCTION}
+A high-energy gamma ray entering the atmosphere initiates a cascade of secondary particles, known as an air shower. Charged particles in the shower emit Cherenkov light. The camera of the Major Atmospheric Gamma Imaging Cherenkov (MAGIC) telescope records a pattern of light from which the shower can be characterised. Cosmic-ray hadrons also produce showers. Their images form a background to the gamma-ray signal [1–3].
+
+A shower image is usually elongated. When the telescope points towards a gamma-ray source, the major axis often points towards the camera centre. The variable \texttt{fAlpha} measures the angle between this axis and the line from the image centroid to the camera centre. A small angle is consistent with a gamma event, although some hadronic showers have the same orientation.
+
+The analysis measures how much signal can be retained when orientation is unavailable and whether the other image descriptors add information to a simple angular cut. All three selection rules are evaluated on the same held-out events. Their thresholds are fixed in advance using the same validation constraint on background acceptance.
+
+\topic{Event sample and validation design}
+The MAGIC Gamma Telescope dataset from the University of California, Irvine (UCI) repository was generated with CORSIKA, a Monte Carlo simulation that samples particle interactions in air showers [3]. Labels $g$ and $h$ denote gamma rays and background hadrons. The sample contains a smaller proportion of hadrons than telescope observations. Overall accuracy alone would therefore be a poor guide to signal selection.
+
+Six quantities are measured in millimetres in the camera plane. They describe the length and width of the image ellipse (\texttt{fLength}, \texttt{fWidth}), its distance from the camera centre (\texttt{fDist}), the projected offset of the brightest pixel (\texttt{fAsym}) and the cube roots of the third moments along the two axes (\texttt{fM3Long}, \texttt{fM3Trans}). The latter two describe asymmetry. The variable \texttt{fSize} is the base-ten logarithm of the total photon count. The dimensionless concentrations \texttt{fConc} and \texttt{fConc1} describe the fractions of light in the two brightest pixels and in the brightest pixel alone. The angle \texttt{fAlpha} is measured in degrees.
+
+\art{data}{Full sample counts by class and within-class fractions in five-degree angle bins for the training sample}
+Gamma events concentrate at small angles in Figure~\ref{fig:data}. The median is \MedianG$^\circ$ for gamma rays and \MedianH$^\circ$ for hadrons. Overlap between these distributions limits selection by angle alone.
+
+\clearpage
+All fields are complete. Of the 19,020 rows, 115 repeat an entire record. Grouping by the nine descriptors other than the angle gives 18,905 groups, each with a single class label. Repeated observations were kept together in each split. The absence of simulation run identifiers prevents verification of independence across generating conditions.
+\tabbox{split}{Event counts by class and purpose of the sample}{lrrr}{Sample & Hadrons & Gamma rays & Total}
+The training groups in Table~\ref{tab:split} were divided into four folds with similar class proportions. Each fold was scored in turn using a model fitted to the other three. This procedure, called cross-validation, supplied the mean criterion for choosing the model family and its settings. Each selected model was then fitted to the entire training sample. A separate set of 3,809 events was reserved for choosing thresholds.
+
+An event is accepted if its gamma score $s$ reaches a threshold $t$. Let $G$ and $H$ count the gamma rays and hadrons in the sample, and let $S(t)$ and $B(t)$ count those accepted in each class. Gamma recall $R$ and background acceptance $F$ are
+\begin{equation}
+R(t)=S(t)/G,\qquad F(t)=B(t)/H.
+\end{equation}
+The selection criterion $R_5$ is the largest recall over thresholds for which $F(t)\le 0.05$. It is evaluated at all distinct scores within each fold. Ties in recall favour lower background acceptance. Equal scores always receive the same decision. The same rule sets the operating threshold on the separate validation set. Test outcomes enter only after model and threshold selection.
+
+\topic{Classifiers and parameter search}
+The constant Dummy classifier assigns every event the training proportion of gamma rays. Logistic regression (LR) maps a linear combination of features to a probability. The $k$-nearest neighbours classifier (kNN) uses labels of nearby training observations. A support vector machine (SVM) seeks a wide margin between classes. Its Gaussian kernel $\exp(-\gamma d^2)$ allows a curved boundary, where $d$ is the Euclidean distance between standardised points and $\gamma$ controls the range over which they are similar.
+
+For LR, kNN and SVM, each feature was centred and divided by its standard deviation. The training pipeline estimated these quantities separately in every fit. A decision tree (Tree) splits the sample at successive feature thresholds. A random forest (RF) averages trees trained on samples drawn with replacement, with random feature subsets considered at each split. Histogram-based gradient boosting (HGB) bins continuous inputs and successively adds trees to correct the ensemble's errors. HGB makes it possible to measure the error at each iteration from one fitted sequence.
+
+GridSearchCV evaluated every candidate in a finite grid. Increasing $C$ weakens regularisation. The values were 0.1, 1 and 10 for LR, and 1 and 6 for SVM. The SVM kernel used $\gamma=0.03$ or the \texttt{scale} setting, the reciprocal of the feature count $p$ times the variance of all matrix entries. For kNN, $k=9,31,65$ were evaluated with uniform and inverse-distance weights $1/d$. Exact matches, when present, received all the weight.
+
+\topic{Tree complexity and ensemble errors}
+Balanced error $E=(1-R+F)/2$ gives equal weight to signal losses and background acceptance. It is evaluated here at each classifier's default decision to track the fitting process. Model selection uses $R_5$, which specifically measures signal retention at low background acceptance.
+
+\art{depth}{Mean training and held-out fold errors for three minimum leaf sizes. The symbol $\infty$ indicates unrestricted depth}
+With one observation allowed per leaf, training error reaches zero, while removing the depth limit increases validation error from 0.195 at depth 12 to 0.207 (Figure~\ref{fig:depth}). This is evidence of overfitting. A leaf is a terminal group of observations whose signal fraction determines its score. Very small leaves often assign a score of one to many events, making the background constraint difficult to meet. The highest tree $R_5$ required at least 48 observations per leaf.
+
+\tabbox{scale}{Mean fold scores with original and standardised features}{lrrrr}{Method & Raw $R_5$ & Raw $E$ & Scaled $R_5$ & Scaled $E$}
+Standardisation preserves the order of the observations within each feature. Balanced error in Table~\ref{tab:scale} agrees to four decimals. The change in $R_5$ was 0.0053 for the tree and $-0.0008$ for the forest. Both use the original features in the main comparison.
+
+\clearpage
+\art{ensembles}{Left, first-fold errors for the forest and a single tree, with means and standard deviations over five seeds. Right, mean HGB error over four held-out folds}
+As the forest grew from one tree to 96, mean error fell from 0.217 to 0.168 and the standard deviation fell from 0.0089 to 0.0022. A separate unrestricted tree averaged 0.214. At iteration 40 a boosting rate of 0.15 gave an error of 0.154 versus 0.169 at 0.05. By iteration 180 the gap had narrowed to 0.001 (Figure~\ref{fig:ensembles}).
+
+\art{grids}{Mean $R_5$ for forests considering $\lfloor\sqrt p\rfloor$ features per split and for boosting with at most 31 leaves per tree}
+With 96 trees, raising the minimum leaf size from 1 to 6 raised $R_5$ from 0.601 to 0.611 (Figure~\ref{fig:grids}). Allowing all ten features at each split gave 0.579. With 180 boosting iterations at a rate of 0.05, raising the leaf limit from 15 to 31 raised $R_5$ from 0.586 to 0.616. The search covered both feature and leaf limits for every combination shown.
+
+\topic{Model selection and the contribution of orientation}
+\art{ranking}{Mean $R_5$ of the seven classifiers using all ten features. Whiskers show the sample standard deviation over four folds}
+HGB achieved the largest mean $R_5$ (\CvBest), followed by RF (\CvForest). The difference is smaller than the variation across folds (Figure~\ref{fig:ranking}). The prespecified criterion selected HGB. After removing the angle, the entire HGB grid was evaluated again on the same folds.
+
+\tabbox{models}{Selected parameters, cross-validation mean and standard deviation of $R_5$, and test recall $R$ at the fixed threshold}{llrrr}{Method & Settings & $R_5$ & Std. dev. & $R$}
+The parameter order in Table~\ref{tab:models} follows the model descriptions. Tree settings give depth and minimum leaf size. RF settings give the number of trees, features per split and minimum leaf size. HGB settings give iterations, learning rate and maximum leaves. The same settings were selected with and without the angle. Rejecting every event was the only admissible decision for Dummy.
+
+\clearpage
+The angular cut accepts $\texttt{fAlpha}\le\AlphaCut^\circ$. HGB thresholds apply to its decision function, the estimated log odds of a gamma event. Table~\ref{tab:operating} shows rounded thresholds. All decisions use the stored full-precision values.
+\tabbox{operating}{Validation and test acceptance by class in percent. The angular threshold is in degrees}{lrrrrr}{Method & Cut & Val. $R$ & Val. $F$ & Test $R$ & Test $F$}
+The receiver operating characteristic (ROC) traces recall against background acceptance as the threshold varies. Precision $P=S/(S+B)$ is the signal fraction among accepted events. The harmonic mean of precision and recall is $F_1=2PR/(P+R)$. Precision and $F_1$ are recorded as zero if no events are accepted.
+
+\art{operating}{Left, test ROC curves up to $F=0.1$, with fixed operating points and a vertical reference at 5\,\%. Right, validation scores as the HGB threshold varies}
+Raising the HGB threshold reduces recall (Figure~\ref{fig:operating}). Maximising $F_1$ would admit more background than allowed. Each method accepted 67 of 1,343 validation hadrons. HGB accepted 68 of 1,338 test hadrons. The observed excess over 5\,\% is retained in the test result.
+
+\clearpage
+At the fixed thresholds, adding the nine descriptors to the angle raised recall by \GainAngle{} percentage points and background acceptance by 1.35 points. Removing the angle reduced recall by \GainNine{} points despite higher background acceptance. To compare rankings over a common background range, ROC area was also measured between 0 and 0.1. On a standardised scale where random ranking scores 0.5 and perfect ranking scores 1, the areas were \LowSingle{} for the angle, \LowWithout{} for the other nine features and \LowFull{} for all ten. The ranking advantage persists over the same background range.
+
+\tabbox{contrasts}{Paired differences in test rates, in percentage points, with central 95\,\% resampling intervals. The second method is subtracted from the first}{lrrrr}{Contrast & $\Delta R$ & Interval & $\Delta F$ & Interval}
+For Table~\ref{tab:contrasts}, complete groups of matching observations were sampled with replacement 1,500 times within each class. All methods were compared on the same resampled groups. The recall interval for the full model versus the angular cut lies above zero, whereas the background acceptance interval includes zero. This group bootstrap measures test-sample variation conditional on the fitted models and thresholds. Repeating training could add further variation.
+
+\topic{Performance on held-out events}
+Accuracy $A$ weights each class by its frequency. Balanced accuracy $A_b=1-E$ gives both classes equal weight. ROC area describes how well scores rank signal above background. The precision–recall (PR) curve tracks sample purity as selection is widened. Areas under the curves (AUC) were computed by trapezoidal integration of the curves from the original scores.
+\tabbox{metrics}{Test scores at fixed thresholds and areas under the ROC and PR curves}{lrrrrrrr}{Method & $A$ & $A_b$ & $P$ & $R$ & $F_1$ & ROC & PR}
+HGB gains 0.033 in recall and loses 0.008 in precision relative to RF (Table~\ref{tab:metrics}). For a constant score, the PR curve is a single segment with a conventional endpoint. Its area of 0.824 reflects linear interpolation. Average precision using a step function equals the signal fraction, 0.648.
+\art{curves}{Test ROC and PR curves of the seven classifiers using all ten features. Legends give areas under each curve}
+The ROC areas for HGB and RF are 0.931 and 0.928 in Figure~\ref{fig:curves}. Their operating points differ more in recall than these overall areas suggest.
+
+\clearpage
+\tabbox{confusion}{Test confusion matrices in event counts. The first pair of columns covers true hadrons and the second covers true gamma rays}{lrrrr}{Method & Hadrons rejected & Accepted & Gamma rays lost & Accepted}
+Table~\ref{tab:confusion} quantifies the trade-off. Adding the other features to the angle recovered 788 more gamma rays and admitted 18 additional hadrons.
+\art{interpretation}{Left, HGB confusion matrix normalised within each true class. Right, mean validation loss in $R_5$ and standard deviation over eight permutations per feature}
+Shuffling one column breaks its association with the event. Mean $R_5$ fell by \ImpAlpha{} for the angle, \ImpWidth{} for width and \ImpLength{} for length (Figure~\ref{fig:interpretation}). Permutation leaves the model fixed and may create unusual combinations of descriptors. Retraining without a feature tests whether the remaining measurements compensate for its loss.
+
+\topic{Errors by image geometry and brightness}
+Quartiles of the training sample define four ranges for each feature. The boundaries are 5.4735, 17.4026 and 45.4491 degrees for orientation and 2.4829, 2.7427 and 3.1074 for logarithmic light yield. Groups are numbered in increasing order. In Table~\ref{tab:regimes}, $G$ and $H$ count gamma rays and hadrons, $L$ counts lost gamma rays and $B$ counts accepted hadrons.
+\tabbox{regimes}{Test errors of HGB by angle and brightness range. Rates are percentages within each class and range}{lrrrrrrr}{Feature & Group & $G$ & $L$ & Lost & $H$ & $B$ & Accepted}
+In the highest angle range 314 of 350 gamma rays were lost. In the lowest range 18 of 64 hadrons were accepted. This agrees with the overlap at small angles. The gamma loss rate was 61.0\,\% for the dimmest range and 11.0\,\% for the brightest. Separate groupings cannot isolate the effect of brightness at a given orientation.
+
+\recordcounts
+\unit{CONCLUSIONS}
+Using the same validation rule, the ten-feature model retained \FinalRecall\,\% of the test gamma rays. Retuning without the angle retained \NineRecall\,\%, while the angular cut alone retained \AngleRecall\,\%. Orientation had the highest permutation importance. Shape and brightness complemented orientation in the low-background region of the ROC curve.
+
+The full model accepted \FinalFpr\,\% of the background, compared with \NineFpr\,\% without the angle and \AngleFpr\,\% using the angle alone. The 5\,\% constraint held on the threshold-selection sample. Acceptance on future events will depend on the sampled population. Changes in telescope configuration and the class proportions of real observations require independent evaluation.
+
+\textbf{Reproducibility.} The command \texttt{make reproduce} runs the complete study. The command \texttt{make reports} rebuilds the reports from saved results. Split seeds were 2417, 2418 and 2419. The tree comparison used seeds 11, 23, 37, 53 and 71. Calculations used Python 3.12.14 and scikit-learn 1.6.1.
+\unit{REFERENCES}
+\source{https://ckpeiika.github.io/pages/ml-assignments.html\#problem2-variant-24}{Machine Learning in Mechanics. Assignment 2, variant 24. MAGIC classification without fAlpha.}
+\source{https://ckpeiika.github.io/lectures/ml2026/lecture_3.pdf}{Machine Learning in Mechanics. Lecture 3. Classification. Saint Petersburg State University.}
+\source{https://doi.org/10.24432/C52C8B}{Bock R. MAGIC Gamma Telescope. UCI Machine Learning Repository, 2004. DOI 10.24432/C52C8B. Data and field dictionary. CC BY 4.0.}
+\finishpaper
+\end{document}

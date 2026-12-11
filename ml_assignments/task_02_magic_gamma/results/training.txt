@@ -1,0 +1,9 @@
+Dummy: CV recall at 5% = 0.0000, {}
+LR: CV recall at 5% = 0.3127, {'clf__C': 10}
+kNN: CV recall at 5% = 0.5228, {'clf__n_neighbors': 65, 'clf__weights': 'distance'}
+SVM: CV recall at 5% = 0.5133, {'clf__C': 6, 'clf__gamma': 'scale'}
+Tree: CV recall at 5% = 0.4361, {'max_depth': None, 'min_samples_leaf': 48}
+RF: CV recall at 5% = 0.6110, {'max_features': 'sqrt', 'min_samples_leaf': 6, 'n_estimators': 96}
+HGB: CV recall at 5% = 0.6159, {'learning_rate': 0.05, 'max_iter': 180, 'max_leaf_nodes': 31}
+Nine: CV recall at 5% = 0.3887, {'learning_rate': 0.05, 'max_iter': 180, 'max_leaf_nodes': 31}
+Model selection and validation thresholds fixed.
