@@ -8,6 +8,7 @@
 \input{generated/target_en}
 \input{generated/stability_en}
 \input{generated/spread_en}
+\input{generated/outcomes_en}
 \begin{document}
 \university{Saint Petersburg State University (SPbU)}
 {Machine Learning in Mechanics · Assignment 1 · Variant 25}
@@ -98,9 +99,9 @@ Table~\ref{tab:spread} uses the lowest and highest of five groups ordered by cro
 \section{Residual patterns}
 \begin{center}\input{generated/diagnostic_en}\end{center}
 \figuretitle{fig:diagnostics}{Cross-validated Elastic Net predictions for 796 observations. Top panels show daily C-class counts per region and residuals against predicted counts. Lower panels show count variance across five prediction groups and mean residual by Zurich class}
-In the upper left panel of Figure~\ref{fig:diagnostics}, the dashed line marks exact agreement. Identical pairs of predicted and observed counts overlap. In the upper right, a positive residual means that more flares occurred than the model predicted. For a fixed integer count $y$, the residual decreases along the line $y-\hat y$ as the prediction increases. This accounts for the sloping bands. Rare observations with several flares produced the largest positive residuals.
+The dashed diagonal in Figure~\ref{fig:diagnostics} marks exact agreement. Repeated points coincide. Each integer count $y$ produces a band of slope $-1$ in the residual plot because the residual is $y-\hat y$. The largest errors occur on days with several flares. Additive OLS gave negative predictions for 25.1\,\% of familiar-class test rows. Elastic Net produced none on this test or in cross-validation.
 
-The linear formula allows negative predictions. Elastic Net produced none in CV or on the familiar-class test set. On the same test observations, additive OLS produced a physically impossible negative count in 25.1\,\% of cases.
+To interpret Table~\ref{tab:scales}, consider the same test observations grouped by actual count. For the \ZeroCount{} cases with no flares, fitting additive Ridge to $\sqrt y$ reduced MAE from \RawZero{} to \RootZero{}. For the \ActiveCount{} cases with flares, MAE increased from \RawActive{} to \RootActive{}. Zero counts dominate the average absolute error reduction. The larger misses on active days carry more weight in RMSE.
 
 For the lower left panel, rows were divided into five groups ordered by \emph{Elastic Net} prediction. Each point gives the sample mean and variance of the observed counts in one group. Variance measures squared dispersion around the mean. The dashed line marks numerical equality of the variance and mean. These groups differ from the Ridge groups in Table~\ref{tab:spread}. From the lowest to highest group, the mean count rose from 0.056 to 0.839 and its variance from 0.065 to 2.097. The variance of the residuals in those same two groups was 0.065 and 2.002. Constant error variance across the range of predictions is therefore a poor description of these data. Each group combines distinct profiles, so this comparison does not determine the count distribution at a single profile.
 

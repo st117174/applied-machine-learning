@@ -6,6 +6,8 @@ Given ten properties of an active solar region, the model predicts how many C-cl
 
 Within the training set, each of five groups of profiles was predicted in turn by fitting to the other four. This cross-validation selected Elastic Net, a linear model whose penalty shrinks coefficients and can set some to zero. The selection criterion was root mean squared error (RMSE), which gives more weight to large misses and is measured in events per region per day. On familiar classes, test RMSE was **0.716** for Elastic Net and **0.758** for a baseline that always predicted the training mean. On class F, RMSE rose to **1.283** and predictions fell short by **0.471** flares on average. Individual dates and region identifiers are unavailable, so the results do not establish accuracy in future periods.
 
+For additive Ridge regression, fitting the square root of the count reduced mean absolute error from 0.140 to 0.035 on the 196 familiar-class test cases with no flares. It increased the error from 1.417 to 1.648 on the 31 cases with flares. This breakdown uses observed outcomes only to interpret the errors.
+
 [English report](reports/report_en.pdf) · [Russian report](reports/report_ru.pdf) · [Course assignment](https://ckpeiika.github.io/pages/ml-assignments.html#variant-25)
 
 ## Reproducing the study

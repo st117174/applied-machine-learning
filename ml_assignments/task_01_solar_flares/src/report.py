@@ -50,6 +50,16 @@ def render(lang):
         body = "\n".join(" & ".join(map(str,row))+r" \\" for row in records)
         write(name, r"\def\rows" + name + "{" + body + "}")
 
+    # Describe the fixed test predictions by outcome without fitting another model.
+    counts = {}
+    for model, prefix in [("scale_raw", "Raw"), ("scale_sqrt", "Root")]:
+        test = pred[(pred.model == model) & (pred.split == "test")]
+        for active, group in test.groupby(test.y > 0):
+            suffix = "Active" if active else "Zero"
+            counts[suffix + "Count"] = len(group)
+            counts[prefix + suffix] = fmt((group.y - group.prediction).abs().mean())
+    write("outcomes", "\n".join(f"\\def\\{key}{{{value}}}" for key, value in counts.items()))
+
     labels = {"mean":tr("Среднее","Mean"),"ols_add":tr("МНК, степень 1","OLS, degree 1"),
               "ols_physical":tr("МНК, 3 взаимодействия","OLS, 3 interactions"),
               "ols_pair":tr("МНК, степень 2","OLS, degree 2"),"ridge":"Ridge",
