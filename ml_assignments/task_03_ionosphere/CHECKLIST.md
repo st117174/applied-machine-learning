@@ -1,0 +1,10 @@
+# СПбГУ · Радиолокационные отклики, вариант 25
+
+| Требование | Реализация и результаты |
+|---|---|
+| Происхождение, дубликаты, пределы | data/README.md, results/audit.json, splits.csv |
+| Спектры, восстановление и нагрузки PCA, диагностика первой пары | results/spectrum.csv, reconstruction.csv, loadings.csv |
+| Факторный анализ исходных признаков и устойчивость | results/factors.csv, loadings.csv, stability.csv |
+| Три метода, размеры, индексы, расстояния объединения и соседей | results/clusters.csv, distances.csv, assignments.csv |
+| Предметные графики и последующая сверка классов | reports/figures/, results/labels.csv, separation.csv |
+| Две версии отчёта, сборка и проверка | reports/, README.ru.md, README.en.md, Makefile, src/check.py |

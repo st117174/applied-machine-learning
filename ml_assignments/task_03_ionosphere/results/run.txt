@@ -1,0 +1,1 @@
+{'n': 351, 'unique': 350, 'unique34': 350, 'missing': 0, 'first': 313, 'range': [np.float64(-1.0), np.float64(1.0)], 'at_boundary': 2098, 'zero_rows': 0, 'bytes': 89856, 'seed': 325}
