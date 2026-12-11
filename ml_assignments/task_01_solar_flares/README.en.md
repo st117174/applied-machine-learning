@@ -2,13 +2,13 @@
 
 Assignment 1, variant 25, Machine Learning in Mechanics. Boda Aleksandr (Sándor), group 23.Б12-мм, st117174.
 
-Given ten properties of an active solar region, the model predicts how many C-class flares it will produce in the following 24 hours. The corrected UCI file `flare.data2` contains 1,066 observations but only 244 distinct combinations of predictor codes. Each combination stays within a single data partition. All observations of Zurich class F, a category describing the sunspot group, form a separate test of prediction for a previously unseen type of region.
+Given ten properties of an active solar region, the model predicts how many C-class flares it will produce in the following 24 hours. The corrected file `flare.data2` from the University of California, Irvine (UCI) Machine Learning Repository contains 1,066 observations but only 244 distinct combinations of predictor codes. Each combination stays within a single data partition. All observations of Zurich class F, a category describing the sunspot group, form a separate test of prediction for a previously unseen type of region.
 
-Within the training set, each of five groups of profiles was predicted in turn by fitting to the other four. This cross-validation selected Elastic Net, a linear model whose penalty shrinks coefficients and can set some to zero. The selection criterion was root mean squared error (RMSE), which gives more weight to large misses and is measured in events per region per day. On familiar classes, test RMSE was **0.716** for Elastic Net and **0.758** for a baseline that always predicted the training mean. On the excluded class F, Elastic Net's RMSE rose to **1.283**. Individual dates and region identifiers are unavailable, so the results do not establish accuracy in future periods.
+Within the training set, each of five groups of profiles was predicted in turn by fitting to the other four. This cross-validation selected Elastic Net, a linear model whose penalty shrinks coefficients and can set some to zero. The selection criterion was root mean squared error (RMSE), which gives more weight to large misses and is measured in events per region per day. On familiar classes, test RMSE was **0.716** for Elastic Net and **0.758** for a baseline that always predicted the training mean. On class F, RMSE rose to **1.283** and predictions fell short by **0.471** flares on average. Individual dates and region identifiers are unavailable, so the results do not establish accuracy in future periods.
 
 [English report](reports/report_en.pdf) · [Russian report](reports/report_ru.pdf) · [Course assignment](https://ckpeiika.github.io/pages/ml-assignments.html#variant-25)
 
-## Run the study
+## Reproducing the study
 
 Use Python 3.12 (tested with 3.12.14), Make and Tectonic 0.17.0. From this directory, run:
 
@@ -30,7 +30,7 @@ python src/predict.py H A X 1 3 1 1 1 1 1
 
 The result, `0.143807`, is an expected count per region per day. A predicted mean can be fractional and is left unrounded when scoring the model. The [UCI field dictionary](data/flare.names) specifies the order of the ten codes.
 
-## Inspect the evidence
+## Data, models and results
 
 | Material | Contents |
 |---|---|
