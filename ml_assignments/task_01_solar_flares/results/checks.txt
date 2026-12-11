@@ -1,0 +1,11 @@
+test_candidate_choice (test_analysis.TestFlareStudy.test_candidate_choice) ... ok
+test_final_predictions_and_metrics (test_analysis.TestFlareStudy.test_final_predictions_and_metrics) ... ok
+test_group_cv_and_nested_splits (test_analysis.TestFlareStudy.test_group_cv_and_nested_splits) ... ok
+test_inverse_transforms (test_analysis.TestFlareStudy.test_inverse_transforms) ... ok
+test_model_inputs_exclude_future_outputs (test_analysis.TestFlareStudy.test_model_inputs_exclude_future_outputs) ... ok
+test_partitions_are_disjoint_and_complete (test_analysis.TestFlareStudy.test_partitions_are_disjoint_and_complete) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.041s
+
+OK

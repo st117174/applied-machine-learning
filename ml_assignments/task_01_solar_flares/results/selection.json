@@ -1,0 +1,44 @@
+{
+  "winner": "enet/add/0.08/raw",
+  "finalists": {
+    "mean": "mean/add/0/raw",
+    "ols_add": "ols/add/0/raw",
+    "ols_physical": "ols/physical/0/raw",
+    "ols_pair": "ols/pair/0/raw",
+    "ridge": "ridge/pair/1000/raw",
+    "lasso": "lasso/add/0.02/raw",
+    "enet": "enet/add/0.08/raw",
+    "scale_raw": "ridge/add/100/raw",
+    "scale_sqrt": "ridge/add/0.1/sqrt",
+    "scale_log": "ridge/add/10/log"
+  },
+  "nested": [
+    {
+      "fold": 0,
+      "key": "enet/add/0.08/raw"
+    },
+    {
+      "fold": 1,
+      "key": "lasso/add/0.02/raw"
+    },
+    {
+      "fold": 2,
+      "key": "ridge/pair/1000/raw"
+    },
+    {
+      "fold": 3,
+      "key": "enet/add/0.08/raw"
+    },
+    {
+      "fold": 4,
+      "key": "enet/add/0.08/raw"
+    }
+  ],
+  "nested_metrics": {
+    "mae": 0.40578842251012065,
+    "rmse": 0.7592859788972525,
+    "r2": 0.14217519224121733,
+    "negative": 0.002512562814070352,
+    "bias": 0.0017573155338840034
+  }
+}

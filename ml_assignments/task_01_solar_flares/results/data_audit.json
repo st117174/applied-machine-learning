@@ -1,0 +1,75 @@
+{
+  "rows": 1066,
+  "distinct_profiles": 244,
+  "exact_duplicate_excess": 701,
+  "distinct_full_rows": 365,
+  "missing": 0,
+  "conflicting_profiles": 74,
+  "categories": {
+    "zurich": {
+      "H": 331,
+      "D": 239,
+      "C": 211,
+      "B": 147,
+      "E": 95,
+      "F": 43
+    },
+    "largest": {
+      "S": 414,
+      "R": 218,
+      "A": 216,
+      "X": 145,
+      "K": 46,
+      "H": 27
+    },
+    "distribution": {
+      "O": 477,
+      "X": 331,
+      "I": 223,
+      "C": 35
+    },
+    "activity": {
+      "1": 902,
+      "2": 164
+    },
+    "evolution": {
+      "3": 505,
+      "2": 484,
+      "1": 77
+    },
+    "previous": {
+      "1": 1028,
+      "3": 25,
+      "2": 13
+    },
+    "historical": {
+      "1": 635,
+      "2": 431
+    },
+    "this_pass": {
+      "2": 933,
+      "1": 133
+    },
+    "area": {
+      "1": 1039,
+      "2": 27
+    },
+    "spot_area": {
+      "1": 1066
+    }
+  },
+  "sample": {
+    "train": {
+      "rows": 796,
+      "profiles": 172
+    },
+    "test": {
+      "rows": 227,
+      "profiles": 44
+    },
+    "transfer": {
+      "rows": 43,
+      "profiles": 28
+    }
+  }
+}

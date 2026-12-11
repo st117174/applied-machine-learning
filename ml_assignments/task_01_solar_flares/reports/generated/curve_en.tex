@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.1cm,xmode=log,log basis x=10,xlabel={$\alpha$},ylabel={RMSE},legend pos=north east,ymajorgrids,grid style={gray!25}]
+\pgfkeys{/pgf/number format/use period}
+\addplot[black,mark=o] coordinates {(0.1,0.767565) (1,0.767454) (10,0.766573) (100,0.761761) (1000,0.764209)};
+\addlegendentry{Degree 1}
+\addplot[black,dashed,mark=triangle] coordinates {(0.1,1.03192) (1,1.01391) (10,0.937177) (100,0.815375) (1000,0.759125)};
+\addlegendentry{Degree 2}
+\end{axis}
+\end{tikzpicture}

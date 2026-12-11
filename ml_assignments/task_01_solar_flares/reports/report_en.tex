@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\input{layout}
+\usepackage[english]{babel}
+\hypersetup{pdftitle={SPbU. Predicting C-class solar flare counts},pdfauthor={Boda Aleksandr (Sándor)}}
+\input{generated/hyp_en}
+\input{generated/fit_en}
+\input{generated/holdout_en}
+\input{generated/target_en}
+\input{generated/stability_en}
+\input{generated/spread_en}
+\begin{document}
+\university{Saint Petersburg State University (SPbU)}
+{Machine Learning in Mechanics · Assignment 1 · Variant 25}
+{Predicting C-class solar flare counts}
+\begin{center}Boda Aleksandr (Sándor) · Group 23.Б12-мм · st117174\end{center}
+
+\section{Question and observations}
+Given the properties of one active solar region at observation time, the task is to predict the number of C-class flares it produces in the following 24 hours [1]. The outcome measures events per region per 24 hours. An expected count may be fractional. Of particular interest are nonnegativity, constant error variance and performance on a morphology class excluded from training.
+
+The study uses \texttt{flare.data2} from UCI Solar Flare [3]. Its header dates the observations from 19 August to 23 December 1978. UCI reports more extensive error correction for this file. The 323 observations in \texttt{flare.data1} were excluded. The dataset was donated in 1989. Its documentation identifies Gary Bradshaw as the donor.
+
+\textbf{Predictors.} Three letter codes describe modified Zurich class, largest spot size and spot distribution. Seven further fields encode activity, evolution, flare activity in the preceding 24 hours, historical complexity, acquisition of complexity on the current disk passage, region area and largest spot area. All ten are unitless categorical codes. The last field has a single observed level. Future M- and X-class counts were excluded from the predictors.
+
+\textbf{Data checks.} The checksum, 13-column layout, categorical domains and integer outcomes were verified. The 1,066 rows have no missing values. There are 884 zero C-counts (82.9\,\%), and the maximum is eight. The file contains 244 distinct predictor profiles and 365 distinct complete records. For 74 profiles, identical predictors occur with different C-counts. Repeated records remain at their original frequencies because multiple observations can share a code vector. Dates of individual observations and region identifiers are unavailable.
+
+\textbf{Prespecified hypotheses.} H1 predicts a higher mean count in classes D/E/F than in other classes. H2 predicts a higher mean following prior activity of M1 or above (codes 2 and 3) than following code 1. The H1 training comparison contains D/E. The entire F class is reserved for transfer evaluation.
+\resulttable{tab:hyp}{Training-set mean contrasts. Intervals use 2,000 profile bootstrap samples}{lrrrrrl}{
+Hyp. & $n_1$ & $n_0$ & $\bar y_1$ & $\bar y_0$ & Difference & 95\,\% interval\\\midrule\rowshyp}
+Both contrasts are positive (Table~\ref{tab:hyp}). H2 has only 29 observations in the higher-activity group and a wider interval. These are associations in the historical sample. The study design does not identify a causal effect.
+
+\newpage
+\section{Partitioning and models}
+All 43 observations of Zurich class F (28 distinct profiles) were reserved before training. From the remaining classes, 20\,\% of distinct profiles were randomly assigned to the ordinary test set. This gave 227 test observations (44 profiles) and 796 training observations (172 profiles). Groups were defined by the joint vector of ten input codes. The ordinary test evaluates unseen combinations within represented classes. It prevents exact input profiles from being shared between partitions. Region-level independence and temporal generalisation cannot be established from the available identifiers.
+
+\textbf{Selection.} Five GroupKFold splits of the training portion kept profiles intact. The criterion was pooled out-of-fold RMSE on the original count scale, with equal weight per observation. Family representatives and three response-scale models were fixed before a single evaluation stage on the two holdouts. Nested five-by-five group validation repeated the entire selection procedure using a fresh five-fold split within each outer training set. The random holdout seed was 251.
+
+\textbf{Representation.} Each level was encoded relative to a reference category. In original field order the references were B, X, X, 1, 2, 1, 2, 2, 1 and 1. The categorical dictionary came from UCI. Within each fold, the pipeline constructed its design, removed constant columns and standardised the remaining columns. The F indicator is constant during training. On transfer, an additive model therefore uses the other predictors without a separate F coefficient.
+
+\textbf{Models.} The baseline predicts the training mean. Ordinary least squares (OLS) used three designs. The first contained additive main effects. The second added three physically motivated interactions: D/E/F membership with region growth, D/E/F membership with preceding M1-or-higher activity, and historical complexity with large region area. These terms test whether morphology and evolution jointly affect counts. The third design included all pairwise products of the original indicators. Squared indicators reproduce the main effects. OLS used an SVD solution with a relative singular-value cutoff of $10^{-10}$.
+
+Regularised models used degrees one and two. The Ridge grid was $\alpha\in\{0.1,1,10,100,1000\}$ and the Lasso and Elastic Net grid was $\{0.005,0.02,0.08,0.32\}$. Elastic Net used an L1 ratio of 0.5. Penalties follow the scikit-learn objectives with an unpenalised intercept. The selected model has the form
+\begin{equation}
+\widehat y=\beta_0+\sum_j\beta_j\phi_j(x).
+\label{eq:model}\end{equation}
+A cubic expansion was omitted: even a quadratic design requires a check for overfitting with 172 training profiles. Nonlinear inverse response transformations were studied separately from selection of model~(\ref{eq:model}).
+
+\newpage
+\section{Interpolation and transfer performance}
+MAE denotes mean absolute error and RMSE denotes root mean squared error, both in events per region per 24 hours. The dimensionless $R^2=1-\sum(y-\hat y)^2/\sum(y-\bar y)^2$ uses each evaluation set's own observed mean for scoring only. CV metrics pool the out-of-fold predictions. Training metrics use a fit to all 796 training observations.
+\resulttable{tab:cv}{Training fit and grouped cross-validation}{lrrrrrr}{
+&\multicolumn{3}{c}{Training}&\multicolumn{3}{c}{CV}\\
+Model & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$\\\midrule\rowsfit}
+Pairwise OLS achieved the lowest training error but performed worse out of fold than the constant baseline (Table~\ref{tab:cv}). The constant prediction misses the association with morphology. The physical interactions gave only a small reduction in CV RMSE compared with additive OLS. Ridge selected degree two with $\alpha=1000$, and Lasso selected degree one with $\alpha=0.02$.
+
+\textbf{Selected model: additive Elastic Net with $\alpha=0.08$.} Its CV RMSE differs from that of Lasso by less than 0.001. This narrow margin provides little basis for a family-level preference. Nested selection chose Elastic Net in three outer folds and Lasso and Ridge in one each. The pooled nested MAE, RMSE and $R^2$ were 0.406, 0.759 and 0.142, respectively.
+\resulttable{tab:test}{Performance on the two prespecified holdouts}{lrrrrrr}{
+&\multicolumn{3}{c}{Ordinary test, $n=227$}&\multicolumn{3}{c}{F class, $n=43$}\\
+Model & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$\\\midrule\rowsholdout}
+On the ordinary test set, the selected model reduced RMSE from 0.758 to 0.716. Ridge had a lower test RMSE, but selection had already been completed using CV. On transfer to F, the mean prediction error $\hat y-y$ was $-0.471$ events and RMSE increased to 1.283. Class F had 22 positive outcomes among 43 observations, while the ordinary test had 31 among 227. A negative $R^2$ indicates worse performance than the mean calculated from the F outcomes themselves. Elastic Net still improved on the available training-mean baseline (Table~\ref{tab:test}).
+
+\newpage
+\section{Regularisation and the response scale}
+\begin{center}\input{generated/curve_en}\end{center}
+\figuretitle{fig:curve}{Out-of-fold RMSE for the Ridge penalty grid}
+Weak regularisation leaves the quadratic model sensitive to sparse indicator combinations (Figure~\ref{fig:curve}). Increasing $\alpha$ reduced its RMSE from 1.032 to 0.759. The minimum occurs at the upper grid boundary and applies only to the investigated range. The additive model reached its minimum at 100 and deteriorated slightly at the strongest penalty.
+
+A separate comparison fixed the additive Ridge design and tuned its penalty on the original-scale RMSE for each response. The model was trained on $y$, $\sqrt y$ or $\log(1+y)$. For a prediction $z$ on the fitted scale the inverse mappings were $z$, $\max(0,z)^2$ and $\exp(z)-1$. The positive-part extension gives a monotone inverse for the square-root case. Predictions were neither rounded nor corrected for retransformation bias. The last two mappings are nonlinear in the fitted coefficients on the original scale.
+\resulttable{tab:scales}{Response transformations evaluated in original count units}{lrrrrrrr}{
+& & \multicolumn{2}{c}{CV} & \multicolumn{2}{c}{Test} & \multicolumn{2}{c}{Test}\\
+Scale & $\alpha$ & MAE & RMSE & MAE & RMSE & $\hat y<0$, \% & $\overline{\hat y-y}$\\\midrule\rowstarget}
+The square-root model eliminated negative predictions and reduced test MAE, but increased RMSE and systematically underpredicted counts. With zeros predominant, the two metrics attach different weights to rare large outcomes. In general, $E[\sqrt Y\mid X]^2\ne E[Y\mid X]$, and the logarithmic mapping exhibits a similar discrepancy. The logarithmic model retained some negative predictions and also increased RMSE (Table~\ref{tab:scales}). The MAE improvement alone therefore gives an incomplete picture.
+
+\resulttable{tab:spread}{Original-scale residuals in the extreme Ridge out-of-fold prediction bins}{lrrrr}{
+&\multicolumn{2}{c}{Lowest bin, $n=165$}&\multicolumn{2}{c}{Highest bin, $n=158$}\\
+Scale & Mean & Variance & Mean & Variance\\\midrule\rowsspread}
+Table~\ref{tab:spread} uses common bins defined by quantiles of the raw-response Ridge predictions. In the highest bin both transformations increase the residual $y-\hat y$. The large difference in original-scale residual variance between the extreme bins persists.
+
+\newpage
+\section{Residuals and dispersion}
+\begin{center}\input{generated/diagnostic_en}\end{center}
+\figuretitle{fig:diagnostics}{Out-of-fold diagnostics for the selected Elastic Net}
+In the upper left panel of Figure~\ref{fig:diagnostics}, each point represents a prediction and its observed count. The dashed line indicates equality. Identical pairs overlap. The upper right panel shows residuals $y-\hat y$. Integer outcomes produce horizontal bands in the observation plot and sloping bands in the residual plot. Large positive residuals indicate underprediction in rare high-count states. The selected model produced no negative out-of-fold or ordinary test predictions, although a linear formula provides no such guarantee. Additive OLS gave negative predictions for 25.1\,\% of the ordinary test observations.
+
+The lower left panel compares the sample mean and variance in five quantile bins of out-of-fold predictions. The dashed line indicates variance equal to mean. From the lowest to the highest bin the mean increased from 0.056 to 0.839 and the variance from 0.065 to 2.097. Residual variance increased from 0.065 to 2.002. These observations challenge the constant error variance assumption. Binning on predicted values only approximates conditioning, and each bin mixes different regions. The comparison alone cannot establish a conditional count distribution.
+
+The lower right panel shows mean residual by morphology. On average, the model overpredicted B by 0.087 events and underpredicted E by 0.157. Residual spread was greater in E, with a standard deviation of 1.843 compared with 0.305 in B. A single overall RMSE masks substantial differences between morphology classes.
+
+\newpage
+\section{Stability and scope}
+The three leading predictors were ranked by absolute standardised training coefficient. The selected specification and penalty were then refitted on 200 bootstrap samples of complete predictor profiles. Effects were converted to original count units for a switch of the indicator from zero to one with other columns held fixed. Intervals give the 2.5th and 97.5th percentiles. The procedure is conditional on the selected specification and initial ranking.
+\resulttable{tab:stability}{Coefficient stability and removal of a correlated column}{lrrrlrr}{
+Indicator & $\beta$ & Interval & $\beta>0$, \% & Removed & $r$ & $\beta'$\\\midrule\rowsstability}
+In Table~\ref{tab:stability}, $r$ is the correlation between standardised indicators. The coefficient $\beta'$ follows removal of the other column with the largest absolute correlation. E is relative to reference class B, current activity code 2 is relative to 1, and prior flare code 3 is relative to 1. The E coefficient remained positive in all 200 bootstrap samples. The prior-activity coefficient has a zero lower bound because the penalty sets it to zero in some replicates. Removing the correlated column increased the current-activity estimate from 0.220 to 0.260. The coefficients describe fitted contrasts conditional on the design and do not identify intervention effects.
+
+\textbf{Conclusion.} Morphology and previous-day activity were associated with C-class flare frequency. Regularisation improved interpolation in represented classes. The narrow predictive range and nonconstant spread limit performance in highly active regions. Root and log response fits introduce bias after back-transformation. The class F holdout shows that interpolation accuracy does not extend to an excluded morphology class. Without observation dates or region identifiers, generalisation to future periods remains unverified.
+
+\textbf{Reproduction.} Run \texttt{make reproduce} to train the models, verify predictions and build both reports. Run \texttt{make reports} to regenerate the reports from saved results. The package includes split assignments, all investigated settings, metrics, predictions, bootstrap coefficients and the final fitted model.
+
+\section*{References}
+\noindent [1] \href{https://ckpeiika.github.io/pages/ml-assignments.html\#variant-25}{Course assignment 1, variant 25, Solar Flares}.\par
+\noindent [2] \href{https://ckpeiika.github.io/lectures/ml2026/lecture_2.pdf}{Machine Learning in Mechanics. Lecture 2, Linear Regression}.\par
+\noindent [3] \href{https://doi.org/10.24432/C5530G}{Solar Flare. UCI Machine Learning Repository, 1989. DOI 10.24432/C5530G}. Variable dictionary: \texttt{flare.names}. Licensed under CC BY 4.0.
+\end{document}

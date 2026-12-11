@@ -1,0 +1,6 @@
+{
+  "seed": 251, "test_group_fraction": 0.20, "folds": 5, "transfer_class": "F",
+  "ridge_alpha": [0.1, 1, 10, 100, 1000],
+  "sparse_alpha": [0.005, 0.02, 0.08, 0.32],
+  "elastic_l1_ratio": 0.5, "bootstrap": 200, "hypothesis_bootstrap": 2000
+}
