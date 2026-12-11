@@ -1,21 +1,29 @@
-# Saint Petersburg State University (SPbU) · Laminar pipe flow verification
+# Saint Petersburg State University (SPbU) · Checking a pipe flow calculation
 
-Machine Learning in Mechanics. Introductory assignment 0. Boda Aleksandr (Sándor), group 23.Б12-мм, st117174.
+Introductory assignment 0, Machine Learning in Mechanics. Boda Aleksandr (Sándor), group 23.Б12-мм, st117174.
 
-[Assignment record](TASK_00.md) covers the upstream project, scientific audit and reproduction instructions. The [English report](reports/report_en.pdf) and [Russian report](reports/report_ru.pdf) present the same measurements.
+In steady, fully developed laminar flow through a circular pipe, the centreline speed is twice the cross-sectional mean. This gives a direct check on the Barba Group teaching example. Doubling density while holding mean speed and kinematic viscosity fixed should preserve the centreline speed. The original notebook instead returns 0.5216 m/s, down from 1.0432 m/s.
 
-## Reproduction
+The independent project checks volume flow rate, the volume crossing the section per second. It integrates the speed over concentric rings using the trapezoidal rule and compares the result with section area times mean speed. Doubling the number of radial intervals cuts the relative error by a factor of four. This measures the integration error for a known profile. Estimating the error of the spatial OpenFOAM solution would require a separate flow simulation.
 
-Run `make reproduce` from this directory. The verified environment uses Python 3.14.3, Git, Make and Tectonic 0.17.0. The numerical project uses only the Python standard library. The audit fetches the pinned notebook revision from GitHub. Tectonic downloads the standard TeX bundle, including New Computer Modern, on first use. Repeated runs replace the generated results and reports.
+[Assignment record](TASK_00.md) · [English report](reports/report_en.pdf) · [Russian report](reports/report_ru.pdf)
 
-| Command | Result |
+## Reproducing the calculation
+
+From the assignment directory, run:
+
+```sh
+make reproduce
+```
+
+The project uses Python, Make and Git, with Tectonic to build the PDFs. The verified versions were Python 3.14.3 and Tectonic 0.17.0. The calculation uses only Python’s standard library. The full run fetches the specified version of the upstream notebook from GitHub. On its first run Tectonic downloads its TeX files and fonts.
+
+| Command | What it checks or produces |
 |---|---|
-| `make test` | Checks the profile, dimensional relations, quadrature, zero and reverse flow, and input domain |
-| `make audit` | Verifies the pinned notebook SHA-256 and evaluates its formulas, writing `results/audit.json` |
-| `make experiment` | Writes the reference values to `results/reference.json` and the refinement study to `results/convergence.csv` |
-| `make reports` | Rebuilds the two language editions from the saved results |
-| `make reproduce` | Runs all four stages |
+| `make audit` | Verifies the source notebook's SHA-256 checksum and calculates the speed at two densities. Writes `results/audit.json`. |
+| `make experiment` | Computes the exact flow rate and its approximations on five radial grids. Writes `results/reference.json` and `results/convergence.csv`. |
+| `make test` | Checks centreline and wall speeds, the pressure–velocity relation, flow rate and input validity. |
+| `make reports` | Generates the tables and both PDFs from the saved numerical results. |
+| `make reproduce` | Runs the tests, audits the notebook, calculates flow rates and builds the reports. |
 
-With a local copy of the upstream repository, `python3 scripts/audit.py --source /path/to/pipe_verification` repeats the audit offline. Field names in `configs/pipe.json` specify the SI units. The radial coordinate measures distance from the axis. The mesh levels are deterministic.
-
-The `reports/` directory contains separate LaTeX sources and PDFs. The `tests/` directory contains physical and numerical checks. The [checklist](CHECKLIST.md) maps each requirement to its evidence. The [assignment record](TASK_00.md) identifies the source revision and course materials.
+For an offline audit, pass a local repository containing the specified revision to `python3 scripts/audit.py --source /path/to/pipe_verification`. Field names in the [configuration](configs/pipe.json) give the units for each physical parameter. The [checklist](CHECKLIST.md) links the assignment requirements to the relevant files.

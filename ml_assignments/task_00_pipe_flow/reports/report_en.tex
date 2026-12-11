@@ -8,37 +8,37 @@
 {Machine Learning in Mechanics · Introductory Assignment 0}
 {Verification of laminar flow in a circular pipe}
 \begin{center}Boda Aleksandr (Sándor) · Group 23.Б12-мм · st117174\end{center}
-\section{Source project and verification method}
-Following the assignment [1], this study examines the Barba Group teaching project listed in the course resources [2]. The original authors compare OpenFOAM and ANSYS simulations with the Hagen–Poiseuille profile. The initial inspection used an unmodified checkout of revision \texttt{6195ce8} [3]. The audit examines physical assumptions, dimensions and the mapping between datasets and meshes.
+\section{What can be checked against an exact solution?}
+The Barba Group teaching project [1–3] uses two flow simulation packages, OpenFOAM and ANSYS, to compute the velocity across a circular pipe. Steady, fully developed laminar flow has a parabolic velocity profile given by the exact Hagen–Poiseuille solution. It provides a reference for two different checks, one on the formulas in the original notebook and one on an independent calculation of volume flow rate.
 
-The \texttt{README.md} file identifies the mesh and field archives. The \texttt{Dockerfile} specifies an OpenFOAM~9 environment. Running \texttt{sh Allrun} from \texttt{models/openFoam} imports three meshes, invokes \texttt{icoFoam} and exports VTK fields. The notebook in \texttt{post\_processing} reads external CSV files and uses Jupyter, NumPy, pandas and Matplotlib. The authors check profiles and integral error norms. The pinned revision has no automated test suite.
+The inspection used an unmodified copy of revision \texttt{6195ce8}. Its \texttt{README.md} links to the grids and computed fields. The \texttt{Dockerfile} specifies OpenFOAM~9. From \texttt{models/openFoam}, the command \texttt{sh Allrun} imports three grids, runs the velocity and pressure solver \texttt{icoFoam}, and saves fields for visualisation. A Jupyter notebook in \texttt{post\_processing} reads external CSV tables and uses NumPy, pandas and Matplotlib to compare the computed velocities with the exact profile. The authors compare errors across three grids. This revision has no automated test suite.
 
-\section{Scientific audit}
-\textbf{Model.} The analytic solution assumes steady, fully developed flow of an incompressible Newtonian fluid in a straight circular pipe with a stationary no-slip wall. The inlet in \texttt{case/0/U} imposes a uniform velocity. A comparison at $z=0.11$~m requires evidence from neighbouring sections and successive times that the profile has stabilised. Also, the line named \texttt{at0.012} in \texttt{system/sample} is located at $0.12$~m.
+\section{Conditions for using the exact profile}
+The solution assumes an incompressible Newtonian fluid and a stationary no-slip wall, where fluid velocity is zero. A steady profile is independent of time. A fully developed profile also retains its shape along the pipe. The inlet condition in \texttt{case/0/U} prescribes the same speed across the inlet. Before comparing velocities at the axial location $z=0.11$~m, one would need profiles from adjacent sections and successive times to check for continuing development. Section coordinates should also be checked because the line named \texttt{at0.012} in \texttt{system/sample} is located at $z=0.12$~m.
 
-\textbf{Units.} The \texttt{transportProperties} file specifies kinematic viscosity $\nu$ in m$^2$/s. The corresponding Reynolds number is $2R\bar u/\nu$. The notebook also multiplies the numerator by $\rho$, while its pressure-drop expression uses a fixed density factor of~1. Table~\ref{tab:audit} varies only $\rho$ and evaluates the notebook formulas using their original $\bar u=0.5216$~m/s.
-\auditTable{Sensitivity of the notebook formulas to density}
-{$\rho$, kg/m$^3$}{Notebook $\mathrm{Re}$}{Notebook $u(0)$, m/s}{Reference, m/s}
-At the original density, the centreline speed matches the reference. Doubling density halves the computed speed, although the prescribed $\bar u$ and $\nu$ require the same profile.
+Let $R$ denote pipe radius (m), $\bar u$ the cross-sectional mean speed (m/s), $\nu$ kinematic viscosity (m$^2$/s), and $\rho$ density (kg/m$^3$). The Reynolds number $\mathrm{Re}=2R\bar u/\nu$ measures the relative importance of inertia and viscosity. It is dimensionless. The notebook multiplies the numerator by an additional factor of $\rho$, yet fixes a density factor in its pressure-drop formula at one. Varying density exposes the consequence.
+\auditTable{Notebook predictions when density alone is varied}
+{$\rho$, kg/m$^3$}{Notebook $\mathrm{Re}$}{Centreline, m/s}{Exact, m/s}
+For the notebook's $\bar u=0.5216$~m/s the exact centreline speed is $2\bar u=1.0432$~m/s at either density. Doubling density halves the speed returned by the notebook (Table~\ref{tab:audit}). The agreement at the original density conceals the dimensional error.
 
 \newpage
-\noindent\textbf{Data handling.} The notebook enumerates CSV files with \texttt{glob} and assigns meshes by list position. Changing the file order can change the mesh labels. A reproducible comparison identifies each array by mesh, time and section. The norm $\sqrt{\sum_i (u_i-u_{a,i})^2 A_i}$ has units of m$^2$/s. Dividing by $\sqrt{\sum_i A_i}$ gives an area-weighted root mean square error in m/s. The notebook contains three hard-coded OpenFOAM errors. The audit did not reproduce the full CFD calculation or reprocess external ANSYS fields.
+\noindent\textbf{Comparing velocity fields.} At each sampled node $i$, let $A_i$ denote the associated area (m$^2$) and let $u_i$ and $u_{a,i}$ denote the computed and exact velocities (m/s). The notebook evaluates $\sqrt{\sum_i A_i(u_i-u_{a,i})^2}$, in m$^2$/s. Dividing by $\sqrt{\sum_i A_i}$ gives the area-weighted root mean square velocity error in m/s. The notebook associates files with grids by their position in a list. A different file order can change the grid labels, so each comparison should identify the grid, section and time explicitly. Three OpenFOAM errors are stored as constants. The present audit checks the formulas. An independent estimate of three-dimensional solver error would require the original fields and a study of grid spacing and time step.
 
-\section{Independent project and results}
-The experiment verifies the discharge of fully developed flow. The radius $R=\CaseRadius$~mm comes from the notebook, $\bar u=\CaseMean$~m/s from the OpenFOAM inlet, and $\nu=\CaseNu\cdot10^{-5}$~m$^2$/s from the transport properties. For kinematic pressure $p_k=p/\rho$, the axial momentum balance, a no-slip wall and centreline symmetry give
+\section{An independent calculation of flow rate}
+The volume flow rate $Q$ is the volume crossing the pipe section per second. It can be obtained from the section area times the mean speed or by integrating the local axial speed $u(r)$ over concentric rings. Here $r$ is distance from the axis (m) and $2\pi r\,\mathrm dr$ is the area of a thin ring. If $p$ denotes pressure (Pa), the kinematic pressure $p_k=p/\rho$ has units of m$^2$/s$^2$. Fully developed flow satisfies
 \begin{equation}
- u(r)=2\bar u\,[1-(r/R)^2],\quad
- -\frac{\mathrm d p_k}{\mathrm d z}=\frac{8\nu\bar u}{R^2},\quad
- Q=2\pi\int_0^R r u(r)\,\mathrm dr=\pi R^2\bar u.
+ u(r)=2\bar u[1-(r/R)^2],\quad
+ Q=2\pi\int_0^R r u(r)\,\mathrm dr=\pi R^2\bar u,\quad
+ -\frac{\mathrm d p_k}{\mathrm d z}=\frac{8\nu\bar u}{R^2}.
 \label{eq:profile}\end{equation}
-At $\mathrm{Re}=\CaseRe$, equation~(\ref{eq:profile}) gives $u(0)=\CaseAxis$~m/s, $Q=\CaseFlux\cdot10^{-6}$~m$^3$/s and $-\mathrm d p_k/\mathrm d z=\CaseGradient$~m/s$^2$. Multiplying the last quantity by $\rho$ gives the physical pressure drop per unit length in Pa/m.
+The calculation uses $R=\CaseRadius$~mm, $\nu=\CaseNu\cdot10^{-5}$~m$^2$/s, and the OpenFOAM inlet speed $\bar u=\CaseMean$~m/s at its original precision. These values give $\mathrm{Re}=\CaseRe$, a centreline speed of $\CaseAxis$~m/s and an exact flow rate $Q=\CaseFlux\cdot10^{-6}$~m$^3$/s. The kinematic pressure drop per unit length in~(\ref{eq:profile}) is $\CaseGradient$~m/s$^2$. Multiplication by density gives the pressure drop per unit length in Pa/m.
 
-Composite trapezoidal quadrature uses evenly spaced radial points. The relative error is $e_N=|Q_N/Q-1|$ and the observed order is $p=\log_2(e_{N/2}/e_N)$. Table~\ref{tab:grid} gives the values computed directly from the nodal velocities.
-\gridTable{Convergence of numerical discharge to the analytical value}
-{Intervals $N$}{$Q_N$, cm$^3$/s}{$100e_N$, \%}{Order $p$}
-Doubling $N$ reduces the error by a factor of four. For this cubic integrand the trapezoidal sum gives $Q_N/Q=1-N^{-2}$, which explains the sign and order of the error. This experiment verifies quadrature of the prescribed profile. Assessing the three-dimensional solver requires its fields and separate spatial and temporal refinement studies.
+For the numerical integral, divide the radius into $N$ equal intervals and join the integrand values at successive endpoints with straight lines. The areas under those lines are trapezoids. Their sum gives the approximate flow rate $Q_N$. Table~\ref{tab:grid} reports relative error $e_N=|Q_N/Q-1|$ and observed convergence order $s_N=\log_2(e_{N/2}/e_N)$. The first grid has no coarser counterpart in the study.
+\gridTable{Trapezoidal flow rate as the number of radial intervals doubles}
+{$N$}{$Q_N$, cm$^3$/s}{Error $100e_N$, \%}{Order $s_N$}
+The numerical flow rate approaches the exact value from below. Summing the trapezoids for the cubic integrand $2\pi r u(r)$ gives $Q_N/Q=1-N^{-2}$. The error should fall by a factor of four whenever $N$ doubles. All four refinements reproduce that factor.
 
-\noindent\textbf{Reproduction.} Run \texttt{make reproduce} from the assignment directory. The command runs six tests, the audit, the calculation and both report builds. Use \texttt{make reports} to rebuild from the saved numerical results.
+\noindent\textbf{Reproduction.} Run \texttt{make reproduce} to execute the six tests, audit the notebook, calculate flow rates and build the reports. Run \texttt{make reports} to rebuild them from saved results.
 
 \smallskip\noindent\textbf{Sources.} [1] \href{https://ckpeiika.github.io/pages/ml-assignments.html\#task-0}{Assignment 0} and \href{https://ckpeiika.github.io/lectures/ml2026/lecture_1.pdf}{Lecture 1}, slides 44, 53–54, 58, 83.
 [2] \href{https://ckpeiika.github.io/pages/resources.html}{Course resources}.
