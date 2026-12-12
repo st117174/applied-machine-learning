@@ -1,13 +1,14 @@
 """Typeset bilingual numerical tables and scientific figures from result files."""
 
-import json
 import subprocess
 import tempfile
 from pathlib import Path
+
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from matplotlib import font_manager
 import pandas as pd
+from matplotlib import font_manager
+from plot_font import plot_font
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results"
@@ -65,6 +66,7 @@ def build(render):
             subprocess.run(
                 ["tectonic", "-X", "bundle", "cat", path.name], stdout=stream, check=True
             )
+        path = plot_font(path)
         font_manager.fontManager.addfont(path)
         mpl.rcParams.update(
             {

@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib import font_manager
+from plot_font import plot_font
 from sklearn.metrics import precision_recall_curve, roc_curve
 
 from common import CFG, OUT, ROOT
@@ -314,6 +315,7 @@ def main():
             subprocess.run(
                 ["tectonic", "-X", "bundle", "cat", font.name], stdout=stream, check=True
             )
+        font = plot_font(font)
         font_manager.fontManager.addfont(font)
         mpl.rcParams.update(
             {
