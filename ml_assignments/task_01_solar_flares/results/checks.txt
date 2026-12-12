@@ -6,6 +6,6 @@ test_model_inputs_exclude_future_outputs (test_analysis.TestFlareStudy.test_mode
 test_partitions_are_disjoint_and_complete (test_analysis.TestFlareStudy.test_partitions_are_disjoint_and_complete) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.042s
+Ran 6 tests in 0.025s
 
 OK

@@ -4,7 +4,7 @@ Assignment 1, variant 25, Machine Learning in Mechanics. Boda Aleksandr (Sándor
 
 Given ten properties of an active solar region, the model predicts how many C-class flares it will produce in the following 24 hours. The corrected file `flare.data2` from the University of California, Irvine (UCI) Machine Learning Repository contains 1,066 observations but only 244 distinct combinations of predictor codes. Each combination stays within a single data partition. All observations of Zurich class F, a category describing the sunspot group, form a separate test of prediction for a previously unseen type of region.
 
-Within the training set, each of five groups of profiles was predicted in turn by fitting to the other four. This cross-validation selected Elastic Net, a linear model whose penalty shrinks coefficients and can set some to zero. The selection criterion was root mean squared error (RMSE), which gives more weight to large misses and is measured in events per region per day. On familiar classes, test RMSE was **0.716** for Elastic Net and **0.758** for a baseline that always predicted the training mean. On class F, RMSE rose to **1.283** and predictions fell short by **0.471** flares on average. Individual dates and region identifiers are unavailable, so the results do not establish accuracy in future periods.
+In the original comparison, within the training set, each of five groups of profiles was predicted in turn by fitting to the other four. This cross-validation selected Elastic Net, a linear model whose penalty shrinks coefficients and can set some to zero. The selection criterion was root mean squared error (RMSE), which gives more weight to large misses and is measured in events per region per day. On familiar classes, test RMSE was **0.716** for Elastic Net and **0.758** for a baseline that always predicted the training mean. On class F, RMSE rose to **1.283** and predictions fell short by **0.471** flares on average. Individual dates and region identifiers are unavailable, so the results do not establish accuracy in future periods.
 
 For additive Ridge regression, fitting the square root of the count reduced mean absolute error from 0.140 to 0.035 on the 196 familiar-class test cases with no flares. It increased the error from 1.417 to 1.648 on the 31 cases with flares. This breakdown uses observed outcomes only to interpret the errors.
 
@@ -30,7 +30,7 @@ make check PYTHON=python
 python src/predict.py H A X 1 3 1 1 1 1 1
 ```
 
-The result, `0.143807`, is an expected count per region per day. A predicted mean can be fractional and is left unrounded when scoring the model. The [UCI field dictionary](data/flare.names) specifies the order of the ten codes.
+The result, `0.149767`, is an expected count per region per day. A predicted mean can be fractional and is left unrounded when scoring the model. The [UCI field dictionary](data/flare.names) specifies the order of the ten codes.
 
 ## Data, models and results
 
@@ -44,3 +44,7 @@ The result, `0.143807`, is an expected count per region per day. A predicted mea
 | [Results](results), [code](src), [tests](tests), [reports](reports) | Row-level predictions, coefficient stability under repeated sampling of profiles, tables, figures and LaTeX sources |
 
 The CSV column `bias` is the mean of prediction minus observation. Residual plots use observation minus prediction, so a positive residual indicates underprediction. Fractions in CSV files range from 0 to 1. The study follows the [linear regression lecture](https://ckpeiika.github.io/lectures/ml2026/lecture_2.pdf) and the [UCI dataset documentation](https://doi.org/10.24432/C5530G).
+
+## Model refinement
+
+Nested validation selected [Elastic Net with three interactions](results/refined.joblib). Prediction uses this fit by default. Pass `--original` to reproduce the original estimate. See the [search](results/refinement_grid.csv), [scores](results/refinement_metrics.csv) and [coefficient checks](results/refinement_stability.csv). Outer RMSE fell from 0.7593 to 0.7575, with a difference interval spanning zero. Reusing the test sets gave RMSE of 0.7150 in familiar classes and 1.2768 in F, where MAE rose from 0.911 to 0.927.

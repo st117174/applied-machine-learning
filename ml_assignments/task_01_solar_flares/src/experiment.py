@@ -3,6 +3,7 @@ from dataclasses import asdict
 import platform
 import warnings
 
+from sklearn.base import clone
 import joblib
 import numpy as np
 import pandas as pd
@@ -63,8 +64,8 @@ def hypothesis_table(X, y, idx, groups):
     pd.DataFrame(records).to_csv(OUT / "hypotheses.csv", index=False)
 
 
-def stability(X, y, train, groups, spec):
-    base = fit_pipeline(X.iloc[train], y[train], spec)
+def stability(X, y, train, groups, spec, *, fitted=None, prefix=""):
+    base = fit_pipeline(X.iloc[train], y[train], spec) if fitted is None else fitted
     builder = base["basis"]
     names = builder.get_feature_names_out()
     Z = builder.transform(X.iloc[train])
@@ -76,13 +77,13 @@ def stability(X, y, train, groups, spec):
     draws = []
     for iteration in range(C["bootstrap"]):
         sample = np.concatenate([members[j] for j in rng.integers(len(members), size=len(members))])
-        fit = fit_pipeline(X.iloc[sample], y[sample], spec)
+        fit = clone(base).fit(X.iloc[sample], y[sample])
         encoder = fit["basis"]
         weights = dict(zip(encoder.get_feature_names_out(), fit["reg"].coef_ / encoder["scale"].scale_))
         for j in strongest:
             draws.append(dict(draw=iteration, feature=names[j], beta=weights.get(names[j], np.nan)))
     boot = pd.DataFrame(draws)
-    boot.to_csv(OUT / "bootstrap.csv", index=False)
+    boot.to_csv(OUT / (prefix + "bootstrap.csv"), index=False)
     results = []
     corr = np.corrcoef(Z.T)
     for j in strongest:
@@ -90,13 +91,13 @@ def stability(X, y, train, groups, spec):
         others[j] = -1
         peer = np.argmax(others)
         keep = np.arange(len(names)) != peer
-        reduced = estimator(spec).fit(Z[:, keep], y[train])
+        reduced = clone(base["reg"]).fit(Z[:, keep], y[train])
         revised = reduced.coef_[np.flatnonzero(np.flatnonzero(keep) == j)[0]] / builder["scale"].scale_[j]
         v = boot.loc[boot.feature == names[j], "beta"].dropna()
         results.append(dict(feature=names[j], beta=raw[j], standard_beta=coef[j], low=v.quantile(.025),
                             high=v.quantile(.975), positive=(v > 0).mean(), valid=len(v), peer=names[peer],
                             correlation=corr[j,peer], without_peer=revised))
-    pd.DataFrame(results).to_csv(OUT / "stability.csv", index=False)
+    pd.DataFrame(results).to_csv(OUT / (prefix + "stability.csv"), index=False)
 
 
 def run():

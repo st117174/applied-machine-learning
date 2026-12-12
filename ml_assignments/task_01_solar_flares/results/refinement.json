@@ -1,0 +1,52 @@
+{
+  "preferred": "expanded",
+  "inner": [
+    {
+      "outer": 0,
+      "basis": "physical",
+      "rho": 0.1,
+      "alpha": 0.32,
+      "rmse": 0.7874396692451232
+    },
+    {
+      "outer": 1,
+      "basis": "physical",
+      "rho": 0.1,
+      "alpha": 0.2,
+      "rmse": 0.7831954830838516
+    },
+    {
+      "outer": 2,
+      "basis": "physical",
+      "rho": 0.1,
+      "alpha": 0.32,
+      "rmse": 0.6657250471673752
+    },
+    {
+      "outer": 3,
+      "basis": "add",
+      "rho": 0.7,
+      "alpha": 0.05,
+      "rmse": 0.7272882594824662
+    },
+    {
+      "outer": 4,
+      "basis": "physical",
+      "rho": 0.1,
+      "alpha": 0.2,
+      "rmse": 0.8073031076240111
+    }
+  ],
+  "best": {
+    "outer": -1,
+    "basis": "physical",
+    "rho": 0.1,
+    "alpha": 0.2,
+    "rmse": 0.7555873965416373
+  },
+  "interval": [
+    -0.009425759157468575,
+    0.005677403600908396
+  ],
+  "seed": 1281
+}
