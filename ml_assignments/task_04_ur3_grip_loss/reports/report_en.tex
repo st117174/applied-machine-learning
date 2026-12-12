@@ -80,14 +80,33 @@ Each confusion matrix is flattened into one row giving true negatives (TN), fals
 \art{regime}{False alarms among negative records by root mean square joint speed on the UCI scale. Ranges I, II and III have boundaries at 0.01 and 0.1. Rows with missing speeds are omitted from this figure only.}
 In the middle speed range on transfer, the MLP produced a 1.39\% false positive rate versus 12.96\% for logistic regression. In the first range in interpolation the MLP rate was higher (5.07 versus 1.07\%). On the late subset 26 false alarms from the MLP affected 21 of 48 cycles.
 
+\topic{Model selection across production cycles}
+Only 26 of the 128 training cycles contained positive observations, with 101 positive rows in total. To reduce reliance on one validation split, we held out each of four blocks of training cycles in turn for AP scoring. A separate subset of the remaining cycles determined when to stop each neural network. Boosting used a fixed iteration count and all three remaining blocks.
+
+The comparison covered eight MLP configurations and four boosting configurations. Candidate features included absolute and root mean square joint currents and speeds, and each joint's temperature relative to the six-joint average. The full set of 52 inputs also included each joint's current times its speed, tool current times root mean square speed and a compressed representation of each speed. For the latter, we divided by the training median absolute speed with a floor of 0.001 in source units and applied the inverse hyperbolic sine. The products describe simultaneous variation. The measurements do not support interpreting them as mechanical power.
+
+The highest mean AP across blocks was 0.338 for the MLP, compared with 0.232 for its original configuration. The selected network used 52 inputs, two 64-unit ReLU layers, 7,617 parameters, Adam at 0.003, batches of 128 and weight decay of 0.001. Classes received equal weight. Dropout randomly suppressed 20\,\% of activations on average during training to reduce dependence on individual units.
+
+\art{selected}{Training and validation losses for five initialisations. Dots mark saved weights and crosses mark stopping after 12 epochs without improvement}
+Validation loss reached its minimum between epochs 3 and 20. The stopping point varied with initial weights even though the cycle assignments were fixed.
+
+\clearpage
+Boosting reached a mean AP of 0.321 on the same features with balanced class weights and 100 steps at a learning rate of 0.07. Trees had up to 15 leaves and at least 15 rows per leaf. The additional 37 network and 17 boosting fits took \GroupTime{} s on the same processor. Validation cycles set the threshold at 0.1211 for the mean of five network scores and at 0.2951 for histogram gradient boosting (HGB).
+
+{\setlength{\tabcolsep}{2pt}\tabbox{more}{Confusion counts and scores for the additional models. The early and late sets are the original interpolation and transfer tests}{llrrrrrrrrr}{Model & Set & TN & FP & FN & TP & BA & F1 & ROC & PR & AP}}
+
+On the early test cycles in Table~\ref{tab:more}, network AP rose from 0.326 to 0.417. Detections rose from 10 to 15 and false alarms fell from 39 to 30. On late cycles AP rose from 0.209 to 0.240, but one more detection came with an increase from 26 to 57 false alarms. Both new models detected 16 positive rows in this period, with 19 fewer false alarms for boosting. The original test results were already known. Independent confirmation requires a new shift.
+
 \recordcounts
 
 \unit{CONCLUSIONS}
-In early cycles the primary network detected three more positive records than logistic regression at the cost of seven additional false alarms. Boosting achieved 11 detections with 16 false positives versus ten with 39 for the network. On late cycles the network detected 15 of 55 positives while boosting detected nine with seven false alarms. The relative costs of missed events and false alarms are unspecified.
+On the early test cycles, the revised network detected five more positive rows with nine fewer false alarms than the original network. On late cycles it detected one more positive row with 31 additional false alarms.
 
-Compared with logistic regression, the nonlinear network raised late-cycle recall from 14.5 to 27.3\% while reducing false alarms. The contribution of specific interactions remains unknown. Positive interpolation records come from just six cycles. Transfer covers one shift and cannot establish reliability on another robot.
+In early cycles the original network detected three more positive records than logistic regression at the cost of seven additional false alarms. Boosting achieved 11 detections with 16 false positives versus ten with 39 for the network. On late cycles the network detected 15 of 55 positives while boosting detected nine with seven false alarms. The relative costs of missed events and false alarms are unspecified.
 
-Running \texttt{make reproduce} executes the analysis and builds both reports with Python 3.12.14, PyTorch 2.8.0 and scikit-learn 1.6.1. On an Apple M2 CPU with one PyTorch computation thread, \Trials{} robot network fits, 31 controls and two baseline models took \Elapsed{} seconds excluding report generation.
+Compared with logistic regression, the original nonlinear network raised late-cycle recall from 14.5 to 27.3\% while reducing false alarms. The contribution of specific interactions remains unknown. Positive interpolation records come from just six cycles. Transfer covers one shift and cannot establish reliability on another robot.
+
+Running \texttt{make reproduce} executes the analysis and builds both reports with Python 3.12.14, PyTorch 2.8.0 and scikit-learn 1.6.1. On an Apple M2 CPU with one PyTorch computation thread, the initial \Trials{} robot network fits, 31 controls and two baseline models took \Elapsed{} seconds excluding report generation.
 \unit{REFERENCES}
 
 \source{https://doi.org/10.24432/C5J891}{Tyrovolas M., Aliev K., Antonelli D., Stylios C. UR3 CobotOps. UCI Machine Learning Repository, 2024. DOI 10.24432/C5J891.}

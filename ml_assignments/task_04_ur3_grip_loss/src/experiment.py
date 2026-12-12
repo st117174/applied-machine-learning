@@ -29,7 +29,7 @@ def dump(name, d):
     (OUT / (name + ".json")).write_text(json.dumps(d, indent=2) + "\n")
 
 
-def assess(y, blocks, df, pred):
+def assess(y, blocks, df, pred, prefix=""):
     metrics, thresholds = [], []
     for name, p in pred.items():
         v = blocks["valid"]
@@ -67,8 +67,8 @@ def assess(y, blocks, df, pred):
                     ap=average_precision_score(a, s),
                 )
             )
-    save("thresholds", thresholds)
-    save("metrics", metrics)
+    save(prefix+"thresholds", thresholds)
+    save(prefix+"metrics", metrics)
 
 
 def main():

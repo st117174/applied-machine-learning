@@ -27,6 +27,8 @@ def fit(
     epochs=90,
     patience=12,
     regression=False,
+    dropout=0.0,
+    exponent=1.0,
 ):
     start = perf_counter()
     torch.manual_seed(seed)
@@ -34,6 +36,8 @@ def fit(
     n = x.shape[1]
     for _ in range(depth):
         layers.extend([nn.Linear(n, width), getattr(nn, act)()])
+        if dropout:
+            layers.append(nn.Dropout(dropout))
         n = width
     m = nn.Sequential(*layers, nn.Linear(n, 1), nn.Flatten(0))
     store = dict(
@@ -48,13 +52,18 @@ def fit(
         parameters=sum(p.numel() for p in m.parameters()),
     )
     optimizer = getattr(torch.optim, opt)(
-        m.parameters(), lr=lr, weight_decay=wd, **({"momentum": 0.9} if opt == "SGD" else {})
+        m.parameters(),
+        lr=lr,
+        weight_decay=wd,
+        **({"momentum": 0.9} if opt == "SGD" else {}),
     )
     a, b = tensor(x), tensor(y)
     loss = (
         nn.MSELoss()
         if regression
-        else nn.BCEWithLogitsLoss(pos_weight=tensor((1 - b[train].mean()) / b[train].mean()))
+        else nn.BCEWithLogitsLoss(
+            pos_weight=tensor(((1 - b[train].mean()) / b[train].mean()) ** exponent)
+        )
     )
     best = np.inf
     history = []
@@ -66,7 +75,9 @@ def fit(
             optimizer.zero_grad(set_to_none=True)
             value = loss(m(a[idx]), b[idx])
             value.backward()
-            gradients.append([p.grad.norm().item() for p in m.parameters() if p.ndim > 1])
+            gradients.append(
+                [p.grad.norm().item() for p in m.parameters() if p.ndim > 1]
+            )
             optimizer.step()
         m.eval()
         with torch.no_grad():
@@ -110,7 +121,9 @@ def controls():
     x = rng.uniform(-np.pi, np.pi, (1000, 1))
     y = np.sin(x.ravel())
     train, val, test = np.split(rng.permutation(len(x)), [700, 850])
-    for name, target in [("sine", y)] + [("shuffled", rng.permutation(y)) for _ in range(30)]:
+    for name, target in [("sine", y)] + [
+        ("shuffled", rng.permutation(y)) for _ in range(30)
+    ]:
         _, run, _, p = fit(x, target, train, val, act="Tanh", lr=0.01, regression=True)
         yield dict(
             task=name,

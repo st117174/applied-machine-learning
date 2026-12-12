@@ -22,3 +22,7 @@ Run `make check PYTHON=python` to check the saved results. Run `make reports PYT
 The original [UCI spreadsheet](data/README.md) is included. See src/dataset.py for the split. The 34 best checkpoints in results/weights are linked by key to runs.csv and history.csv. Predictions in predictions.csv retain the original row order. Timings depend on CPU load.
 
 [Study protocol](PROTOCOL.md) · [Requirements checklist](CHECKLIST.md) · [Results](results) · [Source code](src)
+
+## Four-fold cycle selection
+
+[Average precision](results/group_cv.csv) is computed on cycles separate from early stopping. The [selected network](results/group_selection.json) raised AP from 0.326 to 0.417 on early test cycles and from 0.209 to 0.240 on late cycles. At thresholds set by the original rule, late false alarms rose from 26 to 57. [Results](results/group_metrics.csv) reuse the original test partitions. The verification script restores group_424.pt through group_428.pt with group_pipe.joblib.

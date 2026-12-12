@@ -9,6 +9,33 @@ from reporting import build, panels, read
 
 def render(e):
     f, t = e.fmt, e.tr
+    extra = json.loads((OUT / "group_selection.json").read_text())
+    e.values.update(GroupTime=f(extra["elapsed"], 1))
+    fig, ax = panels(2, height=2.35)
+    hist = read("group_history")
+    runs = read("group_runs").query("fold == -1")
+    for axis, kind, title in zip(
+        ax, ["train", "valid"], [t("Обучение", "Training"), t("Проверка", "Validation")]
+    ):
+        for run, style in zip(
+            runs.itertuples(), ["-", "--", "-.", ":", (0, (4, 2, 1, 2, 1, 2))]
+        ):
+            block = hist.loc[hist.key == run.key]
+            axis.plot(
+                block.epoch,
+                block[kind],
+                lw=1,
+                ls=style,
+                color="0.2",
+                label=str(run.seed),
+            )
+            axis.scatter(run.best, block[kind].iloc[run.best - 1], s=13, color="black")
+            axis.scatter(
+                run.stop, block[kind].iloc[-1], s=15, color="black", marker="x"
+            )
+        axis.set(xlabel=t("Эпоха", "Epoch"), ylabel=t("Потери", "Loss"), title=title)
+    ax[0].legend(ncol=2, fontsize=7)
+    e.save(fig, "selected")
     cfg = json.loads((OUT / "selection.json").read_text())
     r, h, mt, p, control = [
         read(k) for k in ["runs", "history", "metrics", "predictions", "controls"]
@@ -74,7 +101,11 @@ def render(e):
     for name in types:
         m = mt[mt.model == name].set_index("part")
         if name in cfg["seconds"]:
-            par, epochs, time = (20 if name == "logit" else "—"), "—", cfg["seconds"][name]
+            par, epochs, time = (
+                (20 if name == "logit" else "—"),
+                "—",
+                cfg["seconds"][name],
+            )
         else:
             group = r[
                 (
@@ -169,13 +200,18 @@ def render(e):
             t("Эпоха минимума", "Best epoch"),
         ],
     ):
-        a = first[(first.name == "base") | (first[col] != first[col].iloc[0])].sort_values(col)
+        a = first[
+            (first.name == "base") | (first[col] != first[col].iloc[0])
+        ].sort_values(col)
         if col == "parameters":
             a = a[(a.width != 32) | (a.name == "base")].sort_values(col)
         vals = a[col].tolist()
         xx = np.arange(len(a))
         if col in ["lr", "wd"]:
-            vals = ["0" if v == 0 else "$10^{" + str(round(np.log10(v))) + "}$" for v in vals]
+            vals = [
+                "0" if v == 0 else "$10^{" + str(round(np.log10(v))) + "}$"
+                for v in vals
+            ]
         b.plot(xx, a.best if b is axes[-1, -1] else a.loss, "ko-", ms=3)
         if b is axes[-1, -1]:
             vals = a.width.tolist()
@@ -226,7 +262,9 @@ def render(e):
         b.plot(a.epoch, a.valid, "k--", label=t("Проверка", "Validation"))
         b.set(
             title=(
-                t("Ширина 256", "Width 256") if key == "width256" else t("Шаг 0,1", "Step size 0.1")
+                t("Ширина 256", "Width 256")
+                if key == "width256"
+                else t("Шаг 0,1", "Step size 0.1")
             ),
             xlabel=t("Эпоха", "Epoch"),
             ylabel=t("Потери", "Loss"),
@@ -261,7 +299,9 @@ def render(e):
         z = p[name].to_numpy()[idx]
         cut = mt.query("part=='valid' & model==@name").cut.iloc[0]
         u = np.linspace(0, 1, 401)
-        for b, v in zip(ax, [lambda a: sum(a & (yv == 1)) / sum(yv), lambda a: sum(a & (yv == 0))]):
+        for b, v in zip(
+            ax, [lambda a: sum(a & (yv == 1)) / sum(yv), lambda a: sum(a & (yv == 0))]
+        ):
             b.plot(u, [v(z >= q) for q in u], style, label=labels[name])
             b.scatter(cut, v(z >= cut), s=16, c="k")
             b.set_xlabel(t("Порог", "Threshold"))
@@ -273,11 +313,14 @@ def render(e):
     for b, part in zip(ax, ["test", "late"]):
         idx = parts[part]
         a = df.iloc[idx]
-        speed = np.sqrt((a[[f"Speed_J{i}" for i in range(6)]] ** 2).mean(axis=1)).to_numpy()
+        speed = np.sqrt(
+            (a[[f"Speed_J{i}" for i in range(6)]] ** 2).mean(axis=1)
+        ).to_numpy()
         cuts = [0, 0.01, 0.1, np.inf]
         for j, name in enumerate(["logit", "mlp"]):
             err = (
-                p[name].to_numpy()[idx] >= mt.query("part==@part & model==@name").cut.iloc[0]
+                p[name].to_numpy()[idx]
+                >= mt.query("part==@part & model==@name").cut.iloc[0]
             ) & (y[idx] == 0)
             rates = []
             for l, rgt in zip(cuts, cuts[1:]):
