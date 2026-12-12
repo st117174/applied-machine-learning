@@ -22,3 +22,7 @@ Run `make check PYTHON=python` to check the saved results. Run `make reports PYT
 The generator in src/fields.py creates 200 trajectories and their masks. The file results/fields.npz includes reference fields, split labels, masks and spatial refinement errors. In predictions.npz the first dimension indexes draws and the second covers cases 170–199. In errors.csv draw = −1 identifies the mean field. The check target regenerates all network predictions from the three checkpoints in results/weights.
 
 [Study protocol](PROTOCOL.md) · [Requirements checklist](CHECKLIST.md) · [Results](results) · [Source code](src)
+
+## Learned correction of a physical estimate
+
+The [initial estimate](src/inverse.py) uses the sensors and the four known frequencies. At 102 observations its RMSE was 0.002092. A single DDPM draw reduced it to 0.000996 and CNN to 0.000880. Most of the gain over direct prediction comes from knowing the form of the initial condition. The same commands reproduce the [experiment](src/extension.py), [costs](results/correction_runs.csv) and [errors](results/correction_errors.csv). Verification hides all unobserved values and restores all three networks from checkpoints.

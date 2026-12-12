@@ -142,9 +142,9 @@ def evaluate(u, m, networks, scale):
     return results
 
 
-def measure(y, m, results):
+def measure(y, m, results, baseline="linear"):
     for p, density in enumerate((5, 10)):
-        for name in ["linear", "cnn", "ddpm", "blind", "truth"]:
+        for name in [baseline, "cnn", "ddpm", "blind", "truth"]:
             predictions = results[name + str(density)] if name != "truth" else y[None]
             for i, (a, mask) in enumerate(zip(y, m[p])):
                 series = predictions[:, i]

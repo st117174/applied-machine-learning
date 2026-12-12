@@ -7,6 +7,47 @@ from fields import DX, DT, N, T
 
 def render(e):
     f, t = e.fmt, e.tr
+    series = read("correction_runs")
+    e.values.update(
+        CorrectionTime=f(series.cpu.sum(), 1),
+        CorrectionPeak=f(series.peak_mib.max(), 1),
+    )
+    hist2 = read("correction_history").query("not trial")
+    fig, ax = panels(3, height=2.25)
+    for axis, key, title in zip(
+        ax,
+        ["ddpm", "cnn", "blind"],
+        ["DDPM", "CNN", t("Без канала маски", "Mask channel off")],
+    ):
+        a = hist2[hist2.model == key]
+        axis.semilogy(a.epoch, a.train, "k-", label=t("Обучение", "Training"))
+        axis.semilogy(a.epoch, a.valid, "k--", label=t("Проверка", "Validation"))
+        axis.plot(a.epoch.iloc[-1], a.valid.iloc[-1], "kx")
+        axis.set(xlabel=t("Эпоха", "Epoch"), title=title)
+    ax[0].set_ylabel(t("Средний квадрат ошибки", "Mean squared error"))
+    ax[0].legend()
+    e.save(fig, "correction")
+    cr = read("correction_errors")
+    fig, ax = panels(2, height=3.0)
+    for axis, key, title in zip(
+        ax, ["rmse", "pde"], ["RMSE", t("Невязка", "Residual")]
+    ):
+        for method, linestyle, caption in [
+            ("physical", "k:o", t("Без сети", "Physics only")),
+            ("ddpm", "k-s", "DDPM"),
+            ("cnn", "k--^", "CNN"),
+            ("blind", "k-.x", t("Канал выключен", "Mask channel off")),
+        ]:
+            a = cr[(cr.model == method) & (cr.draw >= 0)].groupby("density")[key].mean()
+            axis.plot(a.index, a.values, linestyle, label=caption, markersize=4)
+        axis.set(
+            xticks=[5, 10],
+            xlim=[4.5, 10.5],
+            xlabel=t("Открытые узлы, %", "Observed nodes, %"),
+            ylabel=title,
+        )
+    ax[0].legend(fontsize=8, loc="lower left", bbox_to_anchor=(-.05, 1.03), ncol=2)
+    e.save(fig, "correction_density")
     d = np.load(OUT / "fields.npz")
     predictions = np.load(OUT / "predictions.npz")
     runs = read("runs")
@@ -14,7 +55,12 @@ def render(e):
     raw = read("errors")
     single = raw.query("draw>=0")
     average = raw.query("draw<0")
-    ranks = single.query("model=='ddpm' & density==10").groupby("case").rmse.mean().nlargest(2)
+    ranks = (
+        single.query("model=='ddpm' & density==10")
+        .groupby("case")
+        .rmse.mean()
+        .nlargest(2)
+    )
     labels = {
         "ddpm": "DDPM",
         "blind": t("Без маски", "No mask"),
@@ -54,7 +100,9 @@ def render(e):
     )
 
     def means(frame, key, p):
-        return frame[(frame.model == key) & (frame.density == p)].mean(numeric_only=True)
+        return frame[(frame.model == key) & (frame.density == p)].mean(
+            numeric_only=True
+        )
 
     table = []
     for p in (5, 10):
@@ -94,7 +142,9 @@ def render(e):
             t("Невязка", "Residual"),
         ],
     ):
-        for key, style in zip(["ddpm", "blind", "cnn", "linear"], ["ko-", "ks--", "k^:", "kD-."]):
+        for key, style in zip(
+            ["ddpm", "blind", "cnn", "linear"], ["ko-", "ks--", "k^:", "kD-."]
+        ):
             b.plot(
                 [5, 10],
                 [means(single, key, p)[col] for p in (5, 10)],
@@ -103,7 +153,12 @@ def render(e):
                 mfc="k" if key == "ddpm" else "white",
                 label=labels[key],
             )
-        b.set(xticks=[5, 10], xlim=(4, 11), title=title, xlabel=t("Измерено, %", "Observed, %"))
+        b.set(
+            xticks=[5, 10],
+            xlim=(4, 11),
+            title=title,
+            xlabel=t("Измерено, %", "Observed, %"),
+        )
     fig.set_layout_engine(None)
     fig.subplots_adjust(left=0.077, right=0.985, wspace=0.4, top=0.75, bottom=0.22)
     ax[1].legend(
@@ -153,7 +208,12 @@ def render(e):
         fig.colorbar(im, ax=axes.ravel().tolist(), label="$u$", shrink=0.75)
 
     case = 0
-    fields = [d["u"][170], None, predictions["ddpm10"][0, case], predictions["cnn10"][0, case]]
+    fields = [
+        d["u"][170],
+        None,
+        predictions["ddpm10"][0, case],
+        predictions["cnn10"][0, case],
+    ]
     fig, ax = panels(2, rows=2, height=4.25)
     plot_fields(
         ax,

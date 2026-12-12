@@ -8,7 +8,7 @@
 \makecover{5}{20}{Reconstructing Burgers velocity fields from sparse measurements}
 \abstractpage{BURGERS EQUATION, INVERSE PROBLEM, DIFFUSION MODEL, CONVOLUTIONAL NETWORK}
 
-Measurements at 51 or 102 space--time points are used to reconstruct 1,024 velocity values. Across 30 unseen trajectories with 102 observations each, a single diffusion sample has a mean error of 0.0992. Averaging three samples reduces the error to 0.0958. A deterministic network reaches 0.0840 with a larger equation residual.
+Measurements at 51 or 102 space--time points are used to reconstruct 1,024 velocity values. Across 30 unseen trajectories with 102 observations each, a single diffusion sample has a mean error of 0.0992. Averaging three samples reduces the error to 0.0958. A deterministic network reaches 0.0840 with a larger equation residual. Learning a correction to an estimate based on the known frequencies reduced single-draw and deterministic errors to 0.000996 and 0.000880.
 \contentspage
 \unit{INTRODUCTION}
 Sparse samples leave most of the evolving field unobserved. A deterministic estimator returns one field. A generative model starts from random noise and can produce several fields for the same measurements. This study asks whether averaging them improves reconstruction and how their spread relates to error.
@@ -98,12 +98,40 @@ On trajectory 187 the initial velocity near $x=1.57$ has the wrong sign. All thr
 
 For trajectory 179 at $t=0.1$, the mean field misses a positive peak near $x=1.67$. Neither point of maximum deviation was observed. Where velocity changes sharply, a small shift can lead to a large local error. These two examples cannot isolate displacement from amplitude error.
 
+\topic{Refining a sensor-based physical estimate}
+In this generator the logarithm of the initial heat field contains only modes 1--4 and a constant. Differentiating with respect to $x$ eliminates the constant. Eight sine and cosine coefficients $c$ therefore specify the initial velocity. Reconstruction has no access to the true coefficients or the test seeds.
+
+Let $d$ collect the observed velocities. The columns of $H$ evaluate these harmonics at the sensors, multiplying mode $k$ by $\exp(-\nu k^2t)$. This approximation retains viscous decay and omits nonlinear transport. It gives an initial estimate $c_0$. One Gauss--Newton step then accounts for how the nonlinear solution changes under small perturbations of the coefficients.
+
+\begin{equation}
+ c_0=(H^\mathsf{T}H+\lambda I)^{-1}H^\mathsf{T}d,\qquad
+ c_1=c_0+(J^\mathsf{T}J+\lambda I)^{-1}J^\mathsf{T}(d-F(c_0)).
+\end{equation}
+Here $F(c)$ evaluates solution (2) at the sensors, $J$ is its matrix of derivatives with respect to the eight coefficients at $c_0$, and $I$ is the identity matrix. The term with $\lambda=0.1$ limits changes along poorly constrained directions. Evaluating the solution for $c_1$ on the whole grid gives a field $b$ without using any hidden velocities.
+
+Networks trained from scratch predicted the correction $(u-b)/0.01$. The fixed divisor sets its numerical scale. DDPM took six channels comprising sparse measurements, the mask, $b$, the observed part of the correction, its noisy field and the noise level. The last two channels were zero for the CNN. A third network omitted the explicit mask channel while keeping $b$ and the sparse measurements. Both can carry indirect information about sensor locations. The original mask ablation had no physical estimate.
+
+\clearpage
+\art{correction}{Training and validation losses for the correction. Crosses mark the last epoch on logarithmic loss scales}
+Each model had 7,985 parameters. After two pilot epochs on 14 trajectories, all three networks were reinitialised and trained for 420 updates each. The validation minima fell at epoch 30 for DDPM and CNN and at epoch 25 with the mask channel disabled. The first two minima coincided with the budget limit. Including pilots and physical estimates for training, the runs used \CorrectionTime{} CPU seconds and peaked at \CorrectionPeak{} MiB.
+
+{\setlength{\tabcolsep}{3pt}\tabbox{more}{Errors for the field, hidden nodes and sensors, spread $D$ and error of the mean in thousandths of a velocity unit. Residual $R$ is unscaled}{rlrrrrrr}{\% & Method & Field & Hidden & Sensors & $D$ & Mean & $R$}}
+\clearpage
+\art{correction_density}{Field error and equation residual in original units at both observation densities for the physical estimate and three corrections}
+At 102 observations DDPM more than halves the error of the physical estimate. Omitting the mask channel raises the error above the initial 0.002092. Small sample spread does not guarantee accurate reconstruction.
+
+For the two trajectories with the highest average single-draw errors at 102 observations, the largest errors of the mean field occurred at hidden nodes in the initial layer. For case 178 the mean at node 34 was $-0.570$ against $-0.583$. For case 177 at node 19 it was $-0.497$ against $-0.509$. The initial layer contained six and nine observed nodes, respectively. As high frequencies decay, later measurements carry less information about the initial profile. These examples are consistent with that explanation but cannot establish causation.
+
+The original test results were already known. Reusing the trajectories illustrates how much the solution depends on the assumptions for this particular family of fields. Accuracy with a different initial spectrum or noisy measurements remains unknown.
+
 \recordcounts
 
 \unit{CONCLUSIONS}
-The CNN achieved the lowest field error at both densities. With 102 observed nodes, averaging three DDPM draws reduced RMSE from 0.0992 to 0.0958 compared with 0.0840 for the CNN. The mean single-draw DDPM residual was 0.3095 versus 0.4292 for the CNN. Sampling reveals variation in the estimates at a cost of 60 network calls for three fields versus one CNN call.
+At 102 measurements, the known frequencies alone enabled an RMSE of 0.002092. DDPM correction gave 0.000996 and CNN correction 0.000880. The physical estimate accounts for most of the reduction in error.
 
-Training on an Apple M2 CPU used one PyTorch thread. Including pilot fits, training took \TotalCPU{} CPU seconds and peak process memory was \Peak{} MiB. Running \texttt{make reproduce} with Python 3.12.14 and PyTorch 2.8.0 generates the data and repeats the study. Conclusions are restricted to the specified initial profile distribution, viscosity and noiseless measurement masks.
+In the original experiment the CNN achieved the lowest field error at both densities. With 102 observed nodes, averaging three DDPM draws reduced RMSE from 0.0992 to 0.0958 compared with 0.0840 for the CNN. The mean single-draw DDPM residual was 0.3095 versus 0.4292 for the CNN. Sampling reveals variation in the estimates at a cost of 60 network calls for three fields versus one CNN call.
+
+Training on an Apple M2 CPU used one PyTorch thread. Including pilot fits, the original training runs took \TotalCPU{} CPU seconds and peak process memory was \Peak{} MiB. Running \texttt{make reproduce} with Python 3.12.14 and PyTorch 2.8.0 generates the data and repeats the study. Conclusions are restricted to the specified initial profile distribution, viscosity and noiseless measurement masks.
 \unit{REFERENCES}
 
 \source{https://arxiv.org/abs/2406.17763}{Huang J., Yang G., Wang Z., Park J. J. DiffusionPDE: Generative PDE-Solving Under Partial Observation. Advances in Neural Information Processing Systems, vol. 37, 2024. arXiv 2406.17763.}
