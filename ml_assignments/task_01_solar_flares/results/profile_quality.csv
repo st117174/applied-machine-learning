@@ -1,0 +1,16 @@
+split,check,count,documented,first_row
+all,C_equals_0,884,884,1
+all,M_equals_5,1,0,972
+all,M_equals_6,0,1,
+all,zero_input_code,0,,
+all,zurich_A,0,,
+all,spot_area_1,1066,,1
+all,history_no_pass_yes,41,,265
+all,C_zero_with_M_or_X,19,,164
+train,C_zero_with_M_or_X,15,,164
+train,reference_profile,0,,
+train,zurich_H,238,,1
+train,H_distribution_X_mismatch,0,,
+train,zurich_B,133,,7
+train,B_largest_X_mismatch,2,,974
+train,history_large,0,,

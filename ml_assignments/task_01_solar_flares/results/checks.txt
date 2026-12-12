@@ -4,8 +4,15 @@ test_group_cv_and_nested_splits (test_analysis.TestFlareStudy.test_group_cv_and_
 test_inverse_transforms (test_analysis.TestFlareStudy.test_inverse_transforms) ... ok
 test_model_inputs_exclude_future_outputs (test_analysis.TestFlareStudy.test_model_inputs_exclude_future_outputs) ... ok
 test_partitions_are_disjoint_and_complete (test_analysis.TestFlareStudy.test_partitions_are_disjoint_and_complete) ... ok
+test_intercept_floor_without_events (test_counts.TestCountFit.test_intercept_floor_without_events) ... ok
+test_optimum_by_feasible_differences (test_counts.TestCountFit.test_optimum_by_feasible_differences) ... ok
+test_complete_dictionary (test_counts.TestCountStudy.test_complete_dictionary) ... ok
+test_grid_and_selection (test_counts.TestCountStudy.test_grid_and_selection) ... ok
+test_inner_membership_and_selected_scores (test_counts.TestCountStudy.test_inner_membership_and_selected_scores) ... ok
+test_outer_holdouts_and_paired_predictions (test_counts.TestCountStudy.test_outer_holdouts_and_paired_predictions) ... ok
+test_reloaded_model_and_weights (test_counts.TestCountStudy.test_reloaded_model_and_weights) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.025s
+Ran 13 tests in 1.241s
 
 OK
