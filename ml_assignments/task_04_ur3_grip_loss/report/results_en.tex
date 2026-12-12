@@ -1,0 +1,52 @@
+\setlength{\intextsep}{5pt}
+\captionsetup{skip=3pt}
+\section{Results and limitations}
+\subsection{Model comparison}
+All networks use ReLU and Adam with a learning rate of 0.003. B and B0 randomly drop 20\,\% of hidden activations on average during training. Table~\ref{t:models} gives depth and width, parameter count $K$, ranges of stopping epochs and refit steps, and total time for five refits. LR uses inverse regularisation strength 0.1. HGB uses 100 trees with up to five leaves and a learning rate of 0.08.
+\Tab{models}{Settings, fitting time and average precision by partition}
+
+Equal weights were selected for A and B. In the two-run screening of A on D, increasing the positive weight from 1 to $\sqrt{N/P}$ and $N/P$ within each training fold reduced AP from \ApLight{} to \ApHalf{} and \ApFull{}, respectively.
+\Tab{metrics}{Confusion counts at the 2\,\% limit on C and ranking metrics}
+
+On T, the combined detector fell between A and B in both true and false alarms (Table~\ref{t:metrics}). A achieved twice the AP of Raw despite lower recall. Downweighting temperature features raised AP from 0.118 for B0 to 0.298 for B.
+
+\NL
+\subsection{Ranking and alarm thresholds}
+\Fig[.90]{roc}{Recall versus false positive rate}
+\Fig[.90]{pr}{Precision as a function of recall}
+\Fig[.90]{alarms}{False alarms versus threshold. The vertical scale is logarithmic in one plus the false alarm count}
+
+Markers in Figures~\ref{f:roc}–\ref{f:alarms} show the operating points. LR issued no alarms on T. For the combined detector, 18 of 28 alarms were correct. At a 2\,\% false positive limit on the test curves, $R_2$ reached 0.398 for the combined detector and 0.009 for LR. These curves were used only for comparison.
+
+\NL
+\subsection{Transfer between sessions}
+\Fig[.84]{transfer}{Average precision, recall and false positive rate with 95\,\% intervals}
+Figure~\ref{f:transfer} uses 2,000 resamples of whole cycles, drawn with replacement separately for cycles with and without grip loss. On T, the paired interval for the AP difference ranged from \LinearLO{} to \LinearHI{} against LR and from \TreeLO{} to \TreeHI{} against HGB.
+\Fig[.86]{thermal}{Error rates by T0 temperature. Counts in parentheses give group sizes}
+The combined detector identified 8 of 45 positive records at 35–37~$^\circ$C and 10 of 68 at or above 37~$^\circ$C (Figure~\ref{f:thermal}). Warming coincided with changes in operating conditions.
+\Tab{levels}{Limits on C and FPR in percent. Cycle and run counts refer to T}
+At the primary limit, all five positive cycles and all eight runs were detected on I. On T, raising the limit from 2 to 5\,\% increased the number of cycles detected from 18 to 24 of 29. False alarms affected 30 of 108 negative cycles, up from 8 (Table~\ref{t:levels}).
+
+\NL
+\subsection{Updating the detector with recent observations}
+The last 48 cycles form set L. Of its 1,915 records, 55 are positive and occur in 12 cycles. Because L is part of T, the results of these tests cannot be added.
+
+Of the preceding 89 cycles in T, 70 were randomly assigned to extend D and 19 to extend C, stratifying by the presence of grip loss. I remained unused. First, only the threshold of the original detector was recalibrated. All models were then fitted from scratch on 131 cycles and calibrated on 40 others. Mean validation AP on the enlarged development set was \FreshA{} for A, \FreshB{} for B and \FreshMix{} for their equal-weight combination.
+\Tab{update}{Results on L. Numbers in column headings indicate calibration limits in percent. The last two columns count detected cycles and negative cycles with false alarms at the 5\,\% limit}
+
+At the 2\,\% limit, recalibration alone added three true alarms and 11 false alarms (Table~\ref{t:update}). It left the ranking unchanged. After refitting, AP increased by \GainDiff{}. The paired 95\,\% interval for this increase extended from \GainLO{} to \GainHI{}. It captures variation in the composition of cycles with predictions held fixed. This experiment cannot separate the effects of sample size and similarity between operating conditions.
+
+At the primary threshold of \LTHRESHOLD{} the updated combination detected \LTP{} of 55 positive records with \LFN{} misses and \LFP{} false alarms. The stricter 0.5\,\% limit retained \STP{} detections with \SFP{} false alarms on L. This advantage was observed after testing and needs independent verification.
+
+At a threshold of \WTHRESHOLD{} the broader review identified \WCYCLESHIT{} of 12 cycles with a recorded loss. It would also require reviewing \WCYCLESFALSE{} of 36 cycles without any loss. A small fraction of false alarms per record can therefore impose a substantial workload when whole cycles are reviewed.
+
+\Structural{CONCLUSION}
+Motor currents and joint speeds identify a subset of recorded grip losses. On the later session the combined detector achieved an average precision of \TAP{}, compared with 0.063 for logistic regression. At the primary threshold, gradient boosting detected 21 positive records with eight false alarms, compared with \TTP{} detections and \TFP{} false alarms for the combined detector. The two operating thresholds yielded different false positive rates on T. With a common 2\,\% false positive limit on the ROC curves, the combination reached 0.398 recall versus 0.381 for boosting. The choice of detector depends on the false alarm allowance.
+
+The network using a low gripper current indicator issued fewer false alarms. The network using joint current and speed features detected more positive records. Averaging the scores retained some of each property. On L, after the update, the difference in AP between the combination and B was \JointDiff{}, with a paired 95\,\% interval from \JointLO{} to \JointHI{}. The data do not establish a consistent ranking advantage over the individual network.
+
+Adding recent labelled data produced the largest observed change in ranking performance on the last 48 cycles. The primary limit yielded \LTP{} detections. Broadening the review increased this count to \WTP{} while raising false alarms from \LFP{} to \WFP{}. If only part of a long run is detected, cycle coverage can exceed record-level recall.
+
+The detector can help prioritise sections of the recording for inspection. Evaluation on another shift requires new observations with documented operating conditions, physical event boundaries and a predefined cost for missed detections and false alarms.
+
+The experiment ran on one thread of an \Device{} processor with Python 3.14.3 and PyTorch 2.15.0. Training and diagnostics took \WallTime{}~s before verification and typesetting. The \NumFits{} fits include control experiments. Final models used random seeds 11, 23, 37, 53 and 71. Data splits, fitted parameters and thresholds were saved before the corresponding test metrics were computed.

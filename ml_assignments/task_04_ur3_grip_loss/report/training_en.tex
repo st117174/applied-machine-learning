@@ -1,0 +1,25 @@
+\section{Model selection and training diagnostics}
+\input{\resdir/training_values.tex}
+\subsection{Control experiments}
+To test whether a network could learn a curved boundary, we sampled points uniformly from $[-1,1]^2$. Points $(x_1,x_2)$ within the disk \mbox{$x_1^2+x_2^2<0.64$} received positive labels. We used 2,400 points for training, 800 for validation and 1,000 for testing. We compared a network with two hidden layers of 32 units and $\tanh$ activations against a constant score equal to the positive fraction in training.
+
+At a threshold of 0.5, mean balanced accuracy over five runs was \TrCircle{} for the network and \TrPrior{} for the constant rule. Shuffling labels within each partition reduced the network's score to \TrPermuted{}. Over 50 further permutations the mean was \TrShuffleMean{} with a standard deviation of \TrShuffleSD{}. Once the link to the coordinates was broken, the network showed no consistent advantage. On the UR3 development set D, shuffling only the training labels reduced AP for network~A from \TrWithLabels{} to \TrWithoutLabels{}.
+
+\subsection{Network size and overfitting}
+Table~\ref{t:sizes} reports the median best epoch and mean minimum validation BCE for the 19 original signals. We averaged scores from two runs before computing AP in each of three folds and then averaged AP across folds. The gap $\Delta$ is the mean validation loss minus training loss at stopping.
+\Tab{sizes}{Parameter counts and errors by network depth and width}
+Widening both layers from 32 to 64 units raised the gap from \TrGapBase{} to \TrGapWide{}. Adding a third layer at width 32 raised it to \TrGapDeep{}. The larger networks fitted the training data more closely with little change in the best validation loss, a sign of overfitting.
+
+\NL
+\subsection{Sensitivity to training settings}
+The reference network has two hidden layers of 32 units, ReLU activations, Adam, a learning rate of 0.003, a batch size of 64 and an L2 coefficient of $10^{-4}$. Figure~\ref{f:sensitivity} varies one setting at a time. Points and bars show the mean and range across three folds of D and two initialisations.
+\Fig[.92]{sensitivity}{Ranking error by architecture and training setting}
+Reducing the batch size to 16 raised mean AP for the pair of networks from \TrBaseAP{} to \TrBatchAP{}. On fold 2 with seed 11, BCE reached its minimum at epoch~\TrBaseEpoch{} for both ReLU (\TrBaseBCE{}) and $\tanh$ (\TrTanhBCE{}). Two other runs reached their minima at epoch~\TrWideEpoch{} with BCE of \TrBatchBCE{} for a batch size of 16 and \TrWideBCE{} for a width of 256. SGD reached \TrSgdBCE{} at epoch~\TrSgdEpoch{}. With Adam and an L2 coefficient of 0.01, the minimum was \TrPenaltyBCE{} at epoch~\TrPenaltyEpoch{}. At a learning rate of $3\cdot10^{-5}$, BCE was still \TrSlowBCE{} after 100 epochs. At 0.3 it peaked at \TrPeakBCE{}.
+
+\NL
+\subsection{Early stopping and weight dynamics}
+With fold 2 held out, inner validation BCE reached its minimum at epochs \TrAFirst{}–\TrALast{} for A and \TrBFirst{}–\TrBLast{} for B (Figure~\ref{f:learning}). The frequency of grip loss differed between validation (\TrStopPositive{} of \TrStopRows{}) and training (\TrFitPositive{} of \TrFitRows{}), limiting direct comparisons of loss levels.
+\Fig[.91]{learning}{Five initialisations of networks A and B. BCE on a logarithmic scale}
+Figure~\ref{f:norms} uses the square root of the sum of squared entries as the norm. Gradient norms are batch averages and weight norms are taken at epoch end.
+\Fig[.83]{norms}{Preliminary search. Layer norms on fold 2 with seed 11}
+The first layer norm in A rose from \TrStartNorm{} to \TrEndNorm{}. At a rate of 0.3 the reference network reached \TrFastNorm{} in one epoch. The BCE gradients vanished at epoch ten.

@@ -1,0 +1,11 @@
+\begingroup\fontsize{10.5}{12}\selectfont\singlespacing\setlength{\tabcolsep}{1.65pt}\renewcommand{\arraystretch}{1.06}
+\begin{tabular*}{\linewidth}{|@{\extracolsep{\fill}\hspace{4pt}}lcccccccccc|}\hline
+Model & Shape & $K$ & Batch & $\lambda$ & Stop & Steps & Time, s & D & I & T\\\hline
+LR & 19 & 20 & — & — & — & 35–38 & 0.01 & 0.243 & 0.103 & 0.063\\
+HGB & 100/5 & — & — & — & — & 100 & 0.21 & 0.206 & 0.450 & 0.327\\
+Raw & $2\times32$ & 1729 & 16 & $10^{-4}$ & 13–67 & 5–11 & 0.61 & 0.175 & 0.247 & 0.156\\
+A & $2\times32$ & 2433 & 16 & $10^{-4}$ & 13–79 & 2–10 & 0.49 & 0.303 & 0.425 & 0.314\\
+B0 & $2\times64$ & 7617 & 128 & $10^{-3}$ & 14–64 & 3–8 & 0.07 & 0.190 & 0.220 & 0.118\\
+B & $2\times64$ & 7617 & 128 & $10^{-3}$ & 15–97 & 7–11 & 0.16 & 0.273 & 0.399 & 0.298\\
+Mix & A+B & — & — & — & — & — & 0.65 & 0.308 & 0.413 & 0.300\\
+\hline\end{tabular*}\endgroup

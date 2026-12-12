@@ -1,0 +1,88 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[en]{ur3}
+\input{common.tex}
+\begin{document}
+\ReportTitle
+\ReportAbstract{UR3 MANIPULATOR, GRIP LOSS, NEURAL NETWORK, RARE EVENTS, TRANSFER ACROSS CYCLES}{
+This study examines whether 19 simultaneous sensor readings can identify a recorded loss of grip in a UR3 manipulator. Of 7,409 observations collected in one day, 243 carry a positive label. All records sharing a cycle identifier were assigned to the same partition.
+
+The detector combines two neural networks. One relates motor load to gripper current. The other captures how joint currents and speeds vary together. A separate set of cycles served to calibrate the threshold, allowing false alarms on up to 2\,\% of negative records.
+
+On unseen morning cycles the detector identified \ITP{} of 27 positive records with \IFP{} false alarms. After a long gap in recording it identified \TTP{} of 113 with \TFP{} false alarms. Its ranking advantage over the linear model persisted across sessions. Gradient boosting detected three more positive records with two fewer false alarms in the later session.
+
+A second experiment evaluated the effect of adding recently labelled cycles. On the last 48 cycles, average precision rose from \EAP{} to \LAP{}. At the primary threshold the updated detector identified \LTP{} of 55 positive records. It can help prioritise sections of the recording for review, although most positive records go undetected.}
+\ReportContents
+\Structural{ABBREVIATIONS AND NOTATION}
+\Term{A, B}{networks describing gripper state and joint motion, respectively}
+\Term{AP}{average precision, weighted by increments in recall}
+\Term{BA}{balanced accuracy}
+\Term{BCE}{binary cross-entropy, a loss for class probability estimates}
+\Term{C, D}{threshold calibration and model development cycles, respectively}
+\Term{FN, FP}{false negatives (missed positive records) and false positives (false alarms)}
+\Term{FPR}{false positive rate, the fraction of negative records flagged}
+\Term{HGB}{histogram-based gradient boosting}
+\Term{I}{interpolation test on unseen cycles from the morning session}
+\Term{L}{last 48 cycles in order of first appearance}
+\Term{LR}{logistic regression}
+\Term{Mix}{weighted average of the scores from networks A and B}
+\Term{MLP}{multilayer perceptron}
+\Term{$P$, $N$}{numbers of positive and negative records}
+\Term{PR}{precision–recall curve}
+\Term{$Q$, $R$}{precision and recall}
+\Term{Raw}{network using the 19 original signals}
+\Term{ROC}{receiver operating characteristic, recall versus false positive rate}
+\Term{T}{transfer test on the later session}
+\Term{TN, TP}{correctly classified negative and positive records}
+\Term{$\tau$}{alarm threshold}
+
+\vspace{8pt}
+The comparison~\cite{metrics} uses recall $R=TP/P$, false positive rate $FPR=FP/N$, precision $Q=TP/(TP+FP)$ and $BA=(R+1-FPR)/2$. A dash in the precision column denotes no alarms. The F1 score for each class is the harmonic mean of precision and recall. The tables report the mean F1 score across both classes (macro-F1).
+
+The ROC column gives the area under the ROC curve (ROC-AUC). The area under the PR curve (PR-AUC) is computed as a step integral. Each increase in recall as the threshold falls is multiplied by the corresponding precision and the products are summed. $R_2$ is the maximum recall on the ROC curve subject to $FPR\leq 0.02$.
+
+\Structural{INTRODUCTION}
+A low gripper current may accompany either a deliberate release or a loss of grip. A deliberate release may occur once the joints have stopped moving, whereas an object can slip while the arm is still in motion. Motor load and joint speed may therefore help distinguish different states associated with the same gripper current. These signals alone cannot establish the cause of any particular loss.
+
+The aim~\cite{task} is to measure how many positive records can be identified on other production cycles while limiting the number of false alarms. The measurements and the label refer to the same instant. The study does not attempt to predict a future failure.
+
+Logistic regression provides a linear baseline in which each signal has a fixed coefficient in the linear predictor. Two alternatives allow the effect of a current reading to depend on speed and other measurements. The first combines two neural networks that describe motion in different ways. The second builds a sequence of decision trees, each refining the predictions of the preceding ensemble.
+
+Three comparisons address distinct questions. Evaluating the individual networks and their combination on the same cycles tests whether their scores are complementary. Varying the threshold for a fixed set of scores measures the cost of detecting more positive records. Refitting the models once labels from the later session become available separates the effect of updating the training data from that of changing the threshold.
+
+This dataset has been used in earlier model comparisons. The present results are a re-evaluation on previously studied data. Each test excludes the corresponding cycles from training and threshold calibration. Independent confirmation will require observations from another shift.
+
+\input{data_en}
+\section{Grip loss detection methods}
+\subsection{Two representations of motion}
+Within each split, the preprocessing pipeline replaced missing values with training medians. After feature construction, each column was centred and scaled to unit variance. All preprocessing statistics were estimated on the fitting cycles alone.
+
+Let $i$ and $v$ denote the six joint currents and speeds, respectively, and $u$ the gripper current. Network A augments the 19 measurements with descriptors of load and motion
+\feat
+Here $J$ is measured in amperes, $v_0=0.01$ on the recorded speed scale, and $j=1,\ldots,6$ indexes the joints. The inverse hyperbolic sine compresses large speeds while retaining their sign. The indicator $g$ approaches one at low gripper currents. Its centre $u_0=0.125$~A was chosen from the early current distribution, with a transition width $b=0.008$~A. In D only \NumInterval{} of \NumTool{} readings lie between 0.10 and 0.15~A. The indicator distinguishes empirical current regimes. Together with the terms in~(\ref{eq:features}), the products of $g$ with $M$, $i$ and $v$ provide 22 additional inputs.
+
+Network B uses 52 inputs. The original measurements are supplemented by root mean square current and speed, absolute values for each joint, deviations from mean joint temperature, products $i_jv_j$ and the product of $u$ and root mean square speed. Another six inputs are $\asinh(v_j/m_j)$, where $m_j$ is the training median of $|v_j|$ with a lower bound of 0.001. The products describe joint variation of the signals and have no direct interpretation as mechanical power.
+
+Both networks multiply standardised temperature features by 0.05 to reduce sensitivity to warming. Network B0 retains these features at unit scale. The control network Raw uses the same architecture and training settings as A with only the 19 original measurements.
+
+Logistic regression (LR) uses the 19 original inputs. Histogram-based gradient boosting (HGB) bins the 41 inputs of A without downweighting temperatures and builds successive trees. Each node splits the observations into two groups using one condition. These splits allow the model to represent threshold effects.
+
+\NL
+\subsection{Training, combination and threshold selection}
+A multilayer perceptron (MLP) alternates weighted sums of inputs with nonlinear transformations~\cite{train}. The hidden layers apply the rectified linear unit (ReLU), which clips negative values to zero, or the hyperbolic tangent for comparison. A logistic output maps the result to a score $p$ between zero and one.
+
+Binary cross-entropy (BCE) is the mean of $-y\ln p-(1-y)\ln(1-p)$ for label $y$. It penalises confident errors. The training objective adds a penalty of $\lambda/2$ times the sum of squared parameters (L2 regularisation). Adam adapts step sizes based on past gradients. Stochastic gradient descent (SGD) uses momentum of 0.9. One pass over the training set defines an epoch.
+
+During initial screening on D, two folds were used for training and one for both early stopping and scoring. When comparing components and selecting the mixture weight, the outer fold was reserved for scoring alone. One fifth of the remaining cycles was held out for early stopping. The best weights were restored after 12 epochs without a reduction in validation BCE exceeding $10^{-5}$, up to 100 epochs. Each of five runs on all of D used the median best epoch across its three inner splits.
+
+Let $\bar p_{\mathrm A}$ and $\bar p_{\mathrm B}$ denote the five-run means for each network. Their weighted score is
+\mixeq
+The weight $\alpha$ was selected from 0.25, 0.50 and 0.75 by mean AP on the three held-out folds. Equal weights were preferred within one standard error of the highest mean. This error was estimated as the sample standard deviation of the three fold scores for the best weight divided by $\sqrt{3}$.
+
+An alarm is raised when $s\geq\tau$. The lowest threshold allowing false alarms on at most 2\,\% of negative records in C was used. A broader review includes all these alarms and uses a 5\,\% limit. These assumed budgets correspond to about 0.6 and 1.5 false alarms per 30 negative observations.
+
+A positive cycle counts as detected if an alarm coincides with a positive label on at least one record. The same rule applies to a run. Among cycles without grip loss, the analysis counts those with at least one false alarm.
+
+\input{training_en}
+\input{results_en}
+\input{references.tex}
+\end{document}

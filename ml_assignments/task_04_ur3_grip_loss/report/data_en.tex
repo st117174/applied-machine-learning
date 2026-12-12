@@ -1,0 +1,27 @@
+\section{Data and partitioning by cycle}
+\subsection{Sensor readings and grip status}
+The UR3 CobotOps dataset~\cite{uci} contains 7,409 observations recorded on 26 October 2022. In experiments with an OnRobot RG6 gripper, the authors varied the object mass (1, 2 or 3~kg), relative speed (60, 80 or 100\,\%) and gripping force (80, 100 or 120~N)~\cite{paper}. The published data do not identify the settings used in each cycle.
+
+The robot recorded 19 signals at each time step. These comprise the motor current (A), temperature ($^\circ$C) and angular velocity of each of six joints, plus the gripper current (A). The authors report joint speeds in degrees per second~\cite{paper}, whereas the controller function returns radians per second~\cite{speed}. It is unclear how the speed columns relate to this function, so the analysis retains the original numerical scale.
+
+A positive \texttt{grip\_lost} label indicates a recorded loss of grip. There are 243 such records (3.28\,\%). The record index, timestamp, cycle number and \texttt{Robot\_ProtectiveStop} flag are excluded from the input signals.
+
+No complete record is duplicated. In 46 records all readings are missing and in eight more only the first motor current is available. The analysis retains all 54 incomplete records, each with a negative label.
+
+\Fig{signals}{Gripper and joint J1 motor currents during warm-up}
+
+In cycle~15 (Figure~\ref{f:signals}), the gripper current stays close to 0.09~A immediately before grip loss and for most of the marked interval. During that run the J1 motor current ranges from $-3.07$ to $-1.35$~A. Similar gripper currents can therefore coincide with different motor loads, which motivates examining the signals together.
+
+\NL
+\subsection{Runs of positive labels and cycle groups}
+The median sampling interval is 1.005~s. Only 27 intervals exceed 2~s, a cutoff roughly twice the usual time step. A run is a maximal sequence of adjacent positive labels within a cycle, with consecutive readings at most 2~s apart. The 78 runs each contain up to 19 records. The number of distinct physical failures is unknown.
+
+Among successive readings in the same cycle at most 2~s apart, a positive label follows 68.5\,\% of positive labels and 1.09\,\% of negative labels. A random split of individual records could put parts of the same run in training and testing. All records sharing a \texttt{cycle} number therefore stay together. Nine numbers recur, so 249 contiguous segments form 240 groups. Of these, 51 contain positive labels.
+
+The longest pause (18,814.125~s) occurred during cycle~105. The transfer set T includes all of cycle~105, even the three readings taken before the pause, and all subsequent cycles. Joint temperatures were generally higher during this later period. The data cannot isolate the effects of object mass or speed.
+
+The morning cycles were split into five folds using random seed 2404. The split accounted for the number of positive records per cycle (0, \mbox{1–2}, \mbox{3–8} or at least 9). Only four morning cycles had at least nine positive records. None of these fell in fold C. Folds 2–4 form the development set D. Set C is reserved for selecting the threshold. Set I tests interpolation to other morning cycles. Every fold contains both classes (Table~\ref{t:samples}). Here $P$ denotes the number of positive records. The column ‘Marked’ counts cycles with at least one such record.
+
+\Tab{samples}{Distribution of records, cycles and runs of positive labels}
+
+The fraction of positive records in T is roughly half that in I (2.49\,\% versus 5.12\,\%). The difference is smaller at the cycle level. Grip loss was recorded in 29 of 137 cycles in T (21.2\,\%) and 5 of 21 in I (23.8\,\%). Long runs carry more weight when counting individual records, so we also count detections by cycle.

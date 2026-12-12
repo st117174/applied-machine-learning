@@ -1,0 +1,8 @@
+{
+  "cpu": "Apple M3",
+  "architecture": "arm64",
+  "platform": "Darwin",
+  "threads": 1,
+  "python": "3.14.3",
+  "seconds": 243.32510225000078
+}
