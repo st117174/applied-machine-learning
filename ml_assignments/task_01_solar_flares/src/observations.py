@@ -43,20 +43,20 @@ def hypotheses(train):
         low, high = np.quantile(delta, [0.025, 0.975], axis=0)
         for j, component in enumerate(COMPONENTS):
             rows.append(
-                dict(
-                    hypothesis=label,
-                    component=component,
-                    n1=left[0],
-                    n0=right[0],
-                    profiles1=exposed.sum(),
-                    profiles0=(~exposed).sum(),
-                    mean1=m1[j],
-                    mean0=m0[j],
-                    difference=m1[j] - m0[j],
-                    low=low[j],
-                    high=high[j],
-                    draws=len(draws),
-                )
+                {
+                    "hypothesis": label,
+                    "component": component,
+                    "n1": left[0],
+                    "n0": right[0],
+                    "profiles1": exposed.sum(),
+                    "profiles0": (~exposed).sum(),
+                    "mean1": m1[j],
+                    "mean0": m0[j],
+                    "difference": m1[j] - m0[j],
+                    "low": low[j],
+                    "high": high[j],
+                    "draws": len(draws),
+                }
             )
     return pd.DataFrame(rows)
 
@@ -79,22 +79,23 @@ def profile_noise(frame, split):
         between = (size * (means - y.mean()) ** 2).sum()
         total = ((y - y.mean()) ** 2).sum()
         rows.append(
-            dict(
-                split=split,
-                component=component,
-                n=len(y),
-                profiles=len(size),
-                repeated=(size > 1).sum(),
-                conflicting=(group.nunique() > 1).sum(),
-                mean=y.mean(),
-                within_sse=within,
-                between_sse=between,
-                total_sse=total,
-                min_rmse=np.sqrt(within / len(y)),
-                max_r2=between / total if total else np.nan,
-                pooled_variance=within / weights.sum() if weights.sum() else np.nan,
-                weighted_mean=np.average(means, weights=weights) if weights.sum() else np.nan,
-            )
+            {
+                "split": split,
+                "component": component,
+                "n": len(y),
+                "profiles": len(size),
+                "repeated": (size > 1).sum(),
+                "conflicting": (group.nunique() > 1).sum(),
+                "conflicting_rows": size[group.nunique() > 1].sum(),
+                "mean": y.mean(),
+                "within_sse": within,
+                "between_sse": between,
+                "total_sse": total,
+                "min_rmse": np.sqrt(within / len(y)),
+                "max_r2": between / total if total else np.nan,
+                "pooled_variance": within / weights.sum() if weights.sum() else np.nan,
+                "weighted_mean": np.average(means, weights=weights) if weights.sum() else np.nan,
+            }
         )
     return pd.DataFrame(rows)
 
@@ -158,7 +159,7 @@ def run():
     data = read_data()
     profiles, train, test, transfer = partitions(data)
     frame = responses(data, profiles)
-    parts = {"train": train, "test": test, "transfer": transfer}
+    parts = {"train": train, "test": test, "transfer": transfer, "full": np.arange(len(data))}
     bounds = pd.concat([profile_noise(frame.iloc[i], label) for label, i in parts.items()])
     OUT.mkdir(exist_ok=True)
     hypotheses(frame.iloc[train]).to_csv(OUT / "hypotheses.csv", index=False)

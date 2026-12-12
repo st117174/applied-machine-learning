@@ -45,11 +45,26 @@ def render(lang):
         zip(
             ["train", "cv", *SUBSETS],
             tr(
-                ["Обучение", "Подбор", "Внешние блоки", "Известные классы", "Класс F", "1969 г."],
-                ["Training", "Tuning", "Outer folds", "Known classes", "Class F", "1969"],
+                [
+                    "Обучение",
+                    "Подбор",
+                    "Внешние блоки",
+                    "Известные классы",
+                    "Класс F",
+                    "1969 г.",
+                ],
+                [
+                    "Training",
+                    "Tuning",
+                    "Outer folds",
+                    "Known classes",
+                    "Class F",
+                    "1969",
+                ],
             ),
         )
     )
+    names["full"] = tr("Все, 1978 г.", "All, 1978")
     labels = {
         "mean": tr("Среднее", "Mean"),
         "ols": tr("МНК, степень 1", "OLS, degree 1"),
@@ -153,7 +168,7 @@ def render(lang):
                     for c in ["mae", "rmse", "r2", "mean_y", "mean_p"]
                 ],
             ]
-            for k in names
+            for k in ["train", "cv", *SUBSETS]
         ],
     )
     comparison = read("comparison", "split", "model")
@@ -217,7 +232,14 @@ def render(lang):
                 names[k],
                 *[
                     fmt(parts.loc[k, c], 4)
-                    for c in ["baseline_brier", "brier", "extra_mse", "cross", "total", "auc"]
+                    for c in [
+                        "baseline_brier",
+                        "brier",
+                        "extra_mse",
+                        "cross",
+                        "total",
+                        "auc",
+                    ]
                 ],
             ]
             for k in SUBSETS
@@ -258,6 +280,76 @@ def render(lang):
             for t in bins.itertuples()
         ],
     )
+    transfer = read("novel", "split", "model")
+    full = read("comparison", "split", "model")
+    rows(
+        "novel",
+        [
+            [
+                names[split],
+                int(full.at[(split, "original"), "n"]),
+                fmt(full.at[(split, "mean"), "rmse"]),
+                fmt(full.at[(split, "original"), "rmse"]),
+                int(transfer.at[(split, "prediction"), "n"]),
+                fmt(transfer.at[(split, "mean"), "rmse"]),
+                fmt(transfer.at[(split, "prediction"), "rmse"]),
+            ]
+            for split in ("test", "transfer", "archive")
+        ],
+    )
+    methods = {
+        "mean": tr("Среднее обучения", "Training mean"),
+        "zero": tr("Ноль", "Zero"),
+        "sum_model": tr("Сумма двух прогнозов", "Two-component sum"),
+        "positive": tr("Гребневая с ограничениями", "Nonnegative ridge"),
+        "average_old": tr("Среднее двух моделей", "Average of both models"),
+        "morphology": tr("Группы категорий", "Grouped features"),
+        "partial_pooling": tr("Разные штрафы", "Differential penalties"),
+        "poisson_identity": tr("Потери по Пуассону", "Poisson loss"),
+        "selected_extension": tr("Выбор из трёх", "Selection among three"),
+    }
+    study = read("validation_metrics", "model")
+    rows(
+        "validation",
+        [
+            [label]
+            + [
+                fmt(study.at[key, col], 4)
+                for col in ("rmse", "r2", "mae", "mae_zero", "mae_active")
+            ]
+            for key, label in methods.items()
+        ],
+    )
+    limits = read("profile_noise", "split", "component").loc[("full", "count")]
+    ref = study.loc["positive"]
+    avg = study.loc["average_old"]
+    poisson = study.loc["poisson_identity"]
+    values = {
+        "variableRows": int(limits.conflicting_rows),
+        "singleProfiles": int(limits.profiles - limits.repeated),
+        "rmseBound": fmt(limits.min_rmse, 5),
+        "rBound": fmt(limits.max_r2, 5),
+        "withinError": fmt(ref.within_mse, 5),
+        "profileError": fmt(ref.profile_mse, 5),
+        "overallError": fmt(ref.rmse**2, 5),
+        "withinPercent": fmt(100 * ref.within_share, 2),
+        "remainingError": fmt(0.60**2 - ref.within_mse, 5),
+        "neededPercent": fmt(100 * (1 - (0.60**2 - ref.within_mse) / ref.profile_mse), 1),
+        "rmseGain": fmt(100 * (1 - avg.rmse / ref.rmse), 2),
+        "maeGain": fmt(100 * (1 - poisson.mae / ref.mae), 2),
+        "seriesMean": fmt(ref.observed_multiple, 2),
+        "seriesRidge": fmt(ref.forecast_multiple, 2),
+        "seriesPoisson": fmt(poisson.forecast_multiple, 2),
+        "seriesShare": fmt(100 * ref.multiple_share, 1),
+        "rmseDelta": fmt(avg.delta_rmse, 5),
+        "rmseLower": fmt(avg.rmse_low, 5),
+        "rmseUpper": fmt(avg.rmse_high, 5),
+    }
+    tables.extend(
+        r"\def" + "\\" + key + "{" + str(value).replace(",", "{,}") + "}"
+        for key, value in values.items()
+    )
+
     save("tables", "\n".join(tables))
 
     def panel(x, y, options, plots, width=".48", height="5.05"):
@@ -309,7 +401,11 @@ def render(lang):
         seq = []
         for (key, label), style in zip(
             scales.items(),
-            ["solid,mark=o,mark size=3pt", "dashed,mark=triangle,mark size=2.2pt", "dotted,mark=square*,mark size=1pt"],
+            [
+                "solid,mark=o,mark size=3pt",
+                "dashed,mark=triangle,mark size=2.2pt",
+                "dotted,mark=square*,mark size=1pt",
+            ],
             strict=True,
         ):
             group = var[var.scale == key]
@@ -343,7 +439,11 @@ def render(lang):
                 "xmin=-.05,xmax=1.86,xtick={0,0.5,1,1.5},ytick={-2,0,2,4,6,8}",
                 [
                     plot([0, 1.85], [0, 0 if residual else 1.85], "dashed,black,no marks"),
-                    plot(points[:, 0], points[:, 1], "only marks,mark=*,mark size=1pt,black!75"),
+                    plot(
+                        points[:, 0],
+                        points[:, 1],
+                        "only marks,mark=*,mark size=1pt,black!75",
+                    ),
                 ],
             )
         )
@@ -373,6 +473,31 @@ def render(lang):
         )
     )
     save("diagnostics", r"\hfill".join(panels[:2]) + "\n\n" + r"\hfill".join(panels[2:]))
+
+    # A horizontal interval is a paired resampling comparison at fixed predictions.
+    compared = [k for k in methods if k not in ("mean", "zero", "positive")][::-1]
+    marks = [plot([0, 0], [0.5, len(compared) + 0.5], "black,dashed,no marks")]
+    for i, key in enumerate(compared, start=1):
+        m = study.loc[key]
+        marks.append(plot([1000 * m.rmse_low, 1000 * m.rmse_high], [i, i], "black,thick,no marks"))
+        marks.append(plot([1000 * m.delta_rmse], [i], "only marks,mark=*,mark size=1.9pt"))
+    save(
+        "paired",
+        panel(
+            tr(
+                r"Разность RMSE, тысячные доли вспышки",
+                r"RMSE difference (thousandths of a flare)",
+            ),
+            "",
+            "ytick={1,2,3,4,5,6},yticklabels={"
+            + ",".join(methods[k] for k in compared)
+            + "},xmin=-8,xmax=10,ymin=.5,ymax=6.5,xtick={-8,-6,-4,-2,0,2,4,6,8,10},"
+            "xmajorgrids,grid style={gray!25},axis x line*=bottom,axis y line*=left",
+            marks,
+            width=".80",
+            height="5.35",
+        ),
+    )
 
 
 if __name__ == "__main__":

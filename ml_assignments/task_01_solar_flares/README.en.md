@@ -29,7 +29,23 @@ On the test of known classes the probabilities sum to 30.79 against 31 records w
 
 The main file from [UCI Solar Flare](https://doi.org/10.24432/C5530G) is `flare.data2` from 1978. All three future counts are excluded from the inputs. A profile is a combination of the ten input codes. All rows of a profile stay together during splitting and validation. Fourteen of 44 test profiles have different observed counts across records. Within-profile variation accounts for 76.6% of the selected model's squared error on this test. Dates and region identifiers are unavailable for individual records. The [data notes](data/README.md) cover sources, the CC BY 4.0 licence, checksums and data quality.
 
-All Zurich class F records are held out. The test on known classes uses 20% of the remaining profiles. Training uses three five-fold partitions of whole profiles. Within each outer training partition the search compares 2,304 pairs of settings. The subsequent comparison between procedures uses the same outer folds, limiting the independence of this evaluation. Earlier test scores were known. The search uses neither test outcomes nor the [published forecasts](reference/README.md). Evaluation on 1969 data measures transfer backwards in time.
+The primary experiment reserves every class F record for transfer and 44 of the remaining 216 profiles for the known-class test. Training uses three five-fold partitions of whole profiles. Within each outer training partition the search compares 2,304 pairs of settings. The subsequent comparison between procedures uses the same outer folds, limiting the independence of this evaluation. Earlier test scores were known. The search uses neither test outcomes nor the [published forecasts](reference/README.md). Evaluation on 1969 data measures transfer backwards in time.
+
+## Limits on prediction in the 1978 data
+
+The ten codes form 244 profiles across 1,066 records. Counts vary within 74 profiles that together account for 709 records. Records 142, 151 and 649, for instance, have identical predictors but counts of 0, 0 and 6. The best common forecast under squared error is 2. Even this value leaves a sum of squared errors of 24.
+
+Replacing each count with its observed profile mean gives an RMSE of 0.58891 and a coefficient of determination (R²) of 0.50305. These are sample bounds for deterministic functions of the ten codes. They use the outcomes of the records being scored. Means for new profiles are unknown. Neither training nor inference uses these full-sample means. Sections 3 and 13 derive the bounds and decompose the error.
+
+## Additional comparison on all 1,066 records
+
+This analysis includes class F and the original test records. Five repeated five-fold partitions give five forecasts per record, each made with the entire profile excluded from training. Pooling 5,330 forecasts provides matched comparisons. The original 227-record test retains its separate role.
+
+- Averaging the two-component sum and nonnegative ridge reduced RMSE from 0.76451 for ridge alone to 0.76304. The interval for the difference under profile resampling ran from −0.00521 to 0.00228. The gain was sensitive to the mix of profiles.
+- The linear model fitted with Poisson loss had an MAE of 0.4006, compared with 0.4194 for nonnegative ridge. MAE fell from 0.2535 to 0.2264 for zero counts and rose from 1.2250 to 1.2470 for positive counts.
+- Within-profile variation accounted for 59.34% of the squared error of nonnegative ridge. Distinguishing records with identical codes requires additional information about each region. These data cannot establish whether a history of C-class flares or magnetic field measurements would improve forecasts.
+
+[Design notes in Russian](VALIDATION.md) · [Counts by profile](results/profile_counts.csv) · [Sample bounds](results/profile_noise.csv) · [Row-level forecasts](results/validation_predictions.csv) · [Inner tuning](results/validation_search.csv) · [Pooled scores and intervals](results/validation_metrics.csv) · [Scores by repeat](results/validation_repeats.csv)
 
 ## Reproduction
 
@@ -45,6 +61,7 @@ make reproduce PYTHON=python
 | Command | Purpose |
 |---|---|
 | `make train PYTHON=python` | Fit all models from scratch, evaluate predictions and calculate intervals |
+| `make validation PYTHON=python` | Repeat only the additional comparison on the 1978 sample |
 | `make check PYTHON=python` | Verify partitions, numerical solutions, predictions and scores |
 | `make reports PYTHON=python` | Build both reports from saved results without fitting |
 

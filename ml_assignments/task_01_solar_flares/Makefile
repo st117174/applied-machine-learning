@@ -5,7 +5,7 @@ export OPENBLAS_NUM_THREADS := 1
 export VECLIB_MAXIMUM_THREADS := 1
 export MKL_NUM_THREADS := 1
 export OMP_NUM_THREADS := 1
-.PHONY: reproduce train check reports
+.PHONY: reproduce train validation check reports
 reproduce: train
 	$(MAKE) check
 	$(MAKE) reports
@@ -19,6 +19,12 @@ train:
 	$(PYTHON) src/scales.py
 	$(PYTHON) src/evaluate.py
 	$(PYTHON) src/compare.py
+	$(MAKE) validation
+
+validation:
+	@mkdir -p results
+	$(PYTHON) src/validation.py
+	$(PYTHON) src/precision.py
 
 check:
 	@$(PYTHON) -W error -m unittest discover -s tests -v > results/checks.txt 2>&1 || { cat results/checks.txt; exit 1; }

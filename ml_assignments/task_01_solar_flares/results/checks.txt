@@ -12,6 +12,12 @@ test_contrasts_by_resampling_rows_of_whole_profiles (test_observations.Observati
 test_profile_bounds (test_observations.ObservationTests.test_profile_bounds) ... ok
 test_profile_example (test_observations.ObservationTests.test_profile_example) ... ok
 test_quality (test_observations.ObservationTests.test_quality) ... ok
+test_conflicting_profiles_and_empirical_bound (test_validation.ValidationTests.test_conflicting_profiles_and_empirical_bound) ... ok
+test_error_decomposition_and_scores (test_validation.ValidationTests.test_error_decomposition_and_scores) ... ok
+test_inner_minima_and_predictions (test_validation.ValidationTests.test_inner_minima_and_predictions) ... ok
+test_outer_folds_and_training_means (test_validation.ValidationTests.test_outer_folds_and_training_means) ... ok
+test_paired_profile_intervals (test_validation.ValidationTests.test_paired_profile_intervals) ... ok
+test_poisson_identity_on_two_groups (test_validation.ValidationTests.test_poisson_identity_on_two_groups) ... ok
 test_blocks_and_refits (test_weighted.WeightedTests.test_blocks_and_refits) ... ok
 test_predictions_on_all_codes (test_weighted.WeightedTests.test_predictions_on_all_codes) ... ok
 test_selection_and_integrity (test_weighted.WeightedTests.test_selection_and_integrity) ... ok
@@ -19,6 +25,6 @@ test_variances_and_weighted_products (test_weighted.WeightedTests.test_variances
 test_weighted_optimality (test_weighted.WeightedTests.test_weighted_optimality) ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 5.049s
+Ran 25 tests in 6.224s
 
 OK

@@ -10,16 +10,16 @@
 \begin{center}Boda Aleksandr (Sándor) · Group 23.Б12-мм · st117174\end{center}
 
 \section{Research question}
-Given a description of a solar active region, the aim is to predict how many C-class flares it will produce in the following 24 hours [1]. Of the 1,066 records in the main dataset, 884 contain no such events. At the other extreme, a single record contains eight flares. Two distinct errors can contribute to a poor forecast. A model may misjudge how often regions produce any flares, or it may underestimate the number of events that follow the first.
+Given a description of a solar active region, the aim is to predict how many C-class flares it will produce in the following 24 hours [1]. Of the 1,066 records in the main dataset, 884 contain no such events. At the other extreme, one record contains eight flares. Two distinct errors can contribute to a poor forecast. A model may misjudge how often regions produce any flares, or it may underestimate the number of events that follow the first.
 
 Let $y$ denote the number of C-class flares per region per day. Define $u$ to be one if $y\ge1$ and zero otherwise. Let $v$ count all events after the first. For a vector of predictors $x$,
 \begin{equation}\label{eq:split}
 y=u+v,\quad v=\max(y-1,0),\qquad
 \mathbb E[y\mid x]=\mathbb P(y\ge1\mid x)+\mathbb E[v\mid x].
 \end{equation}
-For instance, a record with four flares contributes one to $u$ and three to $v$. Both terms on the right of Eq.~\eqref{eq:split} are estimated from all observations, including zero counts. The identity requires no assumption that the events are independent.
+For example, a record with four flares contributes one to $u$ and three to $v$. Both terms on the right of Eq.~\eqref{eq:split} are estimated from all observations, including zero counts. The identity requires no assumption that the events are independent.
 
-Does estimating the two terms separately help predict the count for a new combination of inputs? The comparison includes direct count regression and regressions fitted on transformed responses. Of particular interest are negative predictions, changes in the spread of errors with activity and transfer to sunspot groups of greater longitudinal extent.
+The primary question is whether estimating the two terms separately improves forecasts for unseen combinations of inputs. The comparison includes direct count regression and regressions fitted on transformed responses. The analysis examines negative forecasts, changes in residual variance with activity, transfer to larger sunspot groups and the error that remains when different counts share the same inputs.
 
 \subsection{Observations}
 Gary Bradshaw contributed the Solar Flare dataset to the University of California, Irvine (UCI) Machine Learning Repository in 1989 [2]. The main file, \texttt{flare.data2}, covers 19 August to 23 December 1978. UCI reports more extensive error correction for this period than for the earlier observations in \texttt{flare.data1}. The latter are used only to assess transfer.
@@ -44,13 +44,13 @@ Two hypotheses about higher mean flare counts were specified in advance. H1 conc
 
 \resulttable{tab:contrast}{Differences in the fraction of records with events and in the mean number of additional flares. Intervals for their sum use 2,000 samples of whole profiles drawn with replacement}{lrrrr}{
  & $\Delta\bar u$ & $\Delta\bar v$ & $\Delta\bar y$ & 95\% interval for $\Delta\bar y$\\\midrule\rowscontrast}
-In E, only 33 of 78 records contain events, yet additional flares average 0.744 per record (Table~\ref{tab:classes}). Additional events contribute more to both contrasts than first events do (Table~\ref{tab:contrast}). Only 29 records meet the threshold in H2 and the estimate is less precise. Neither comparison adjusts for the other factor.
+In E, additional flares average 0.744 per record (Table~\ref{tab:classes}). The differences in mean counts are 0.517 for H1 and 0.960 for H2. Both intervals lie above zero. Additional events contribute more to both differences than first events do (Table~\ref{tab:contrast}). Only 29 records meet the threshold in H2. Neither comparison adjusts for the other factor.
 
 \newpage
 \section{Evaluation design and limits on accuracy}
-There are no missing values in the main sample. The data contain 365 distinct complete records and 244 profiles. Counts vary within 74 profiles. The C-class frequency distribution agrees with the UCI codebook. Record 972 lists five M-class events, while the summary lists one count of six and none of five. The discrepancy concerns an excluded field.
+There are no missing values in the main sample. The data contain 365 distinct complete records and 244 profiles. Counts vary within 74 profiles covering \variableRows{} records. The C-class frequency distribution agrees with the UCI codebook. Record 972 lists five M-class events, while the summary lists one count of six and none of five. The discrepancy concerns an excluded field.
 
-Dates and region identifiers are unavailable for individual records. Identical rows might represent separate observations, so the analysis preserves their frequencies. All records of each profile stay together during splitting. All 43 class F records were reserved for the transfer test. A random 20\% of the remaining profiles were held out for testing on known classes (seed 251). This assesses interpolation within familiar types of region. It cannot measure forecasting performance at later dates.
+Dates and region identifiers are unavailable for individual records. Identical rows might represent separate observations, so the analysis preserves their frequencies. All records of each profile stay together during splitting. In the main experiment, all 43 class F records were reserved for the transfer test. A random sample of 44 of the remaining 216 profiles formed the known-class test (seed 251). This assesses interpolation within familiar types of region. It cannot measure forecasting performance at later dates.
 
 Let $m_i$ denote the forecast for record $i$ and $e_i=y_i-m_i$ its residual. For $n$ observations with mean $\bar y$, the mean absolute error, root mean squared error and coefficient of determination are
 \begin{equation}\label{eq:metrics}
@@ -66,11 +66,11 @@ A deterministic function of the ten codes assigns a single prediction $m_g$ to a
 \sum_{i\in g}(y_i-m_g)^2=
 \sum_{i\in g}(y_i-\bar y_g)^2+n_g(\bar y_g-m_g)^2 .
 \end{equation}
-The first term does not depend on the forecast. For example, records 142, 151 and 649 have the same profile \texttt{E S O 1 3 1 1 2 1 1} and counts of 0, 0 and 6. Even assigning their own mean of 2 yields a squared error sum of 24.
+The cross term vanishes on expansion because $\sum_{i\in g}(y_i-\bar y_g)=0$. The first term in Eq.~\eqref{eq:floor} is fixed and the second is minimised at $m_g=\bar y_g$. Records 142, 151 and 649 share the profile \texttt{E S O 1 3 1 1 2 1 1} but have counts of 0, 0 and 6. Predicting their mean of 2 still gives a sum of squared errors of 24.
 
 \resulttable{tab:profiles}{Bounds obtained by using each profile's own observed mean. The columns headed Repeated and Varying $y$ count profiles with multiple records and with different outcomes, respectively}{lrrrrrr}{
 Sample & Rows & Profiles & Repeated & Varying $y$ & Min. RMSE & Max. $R^2$\\\midrule\rowsprofiles}
-On the 227 records from known classes, the lower bound on RMSE is 0.628 (Table~\ref{tab:profiles}). It uses the outcomes of those same records and describes the distinctions that the codes can support in this particular sample. Such means are unavailable when forecasting a new profile. The bound also says nothing about the minimum error on a different population of regions.
+Across all 1,066 records the smallest possible RMSE is \rmseBound{} and the largest $R^2$ is \rBound{} (Table~\ref{tab:profiles}). The RMSE bound is 0.628 on the 227 known-class test records. These descriptive bounds use the outcomes of the records being scored. Means for new profiles are unknown and bounds for a different sample may differ.
 
 \newpage
 \section{Linear regression and model complexity}
@@ -96,7 +96,7 @@ All pairs reduce OLS training RMSE from 0.730 to 0.657 but increase validation R
 \resulttable{tab:held}{Control models on new profiles in known classes and on class F groups spanning more than $15^\circ$ in longitude}{lrrrrrr}{
 &\multicolumn{3}{c}{Known classes}&\multicolumn{3}{c}{Class F}\\
 Method & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$\\\midrule\rowsheld}
-Ridge has the lowest RMSE on known classes in Table~\ref{tab:held}, yet 11 of its 227 forecasts are negative. First- and second-degree OLS produce 57 and 107 negative forecasts. The unrestricted sum in Eq.~\eqref{eq:linear} can be negative even though all observed counts are nonnegative.
+Ridge with pairwise products has the lowest RMSE on known classes in Table~\ref{tab:held}, yet 11 of its 227 forecasts are negative. First- and second-degree OLS produce 57 and 107 negative forecasts. The unrestricted sum in Eq.~\eqref{eq:linear} can be negative even though all observed counts are nonnegative.
 
 To isolate the effect of the response scale, Ridge with individual indicators was used throughout. The penalty for each scale minimised RMSE in flare counts. Let $z$ denote a prediction on the fitted scale. For $y$, $\sqrt y$ and $\ln(1+y)$ the inverse transformations are $z$, $\max(0,z)^2$ and $\exp(z)-1$, respectively. No bias correction was applied.
 
@@ -109,10 +109,10 @@ Response & $\alpha$ & MAE & RMSE & MAE & RMSE & $m<0$ & Bias\\\midrule\rowsscale
 \end{center}
 The five groups in Fig.~\ref{fig:scales} are the same for all models. As the units on the left differ, compare ratios of the largest variance to the smallest. For raw counts, the square root and the logarithm these are 24.19, 7.56 and 9.13. On the count scale they are 24.19, 25.31 and 24.56.
 
-The square root reduces test MAE but raises RMSE (Table~\ref{tab:scales}). Its 19 negative root forecasts were set to zero before squaring. MAE falls from 0.140 to 0.035 for the 196 zero counts and rises from 1.417 to 1.648 for the 31 positive counts. Even the exact conditional mean of the square root, when squared, falls short of the mean count by the conditional variance of the square root.
+Both transformations lower test MAE but increase RMSE (Table~\ref{tab:scales}). The logarithm leaves 19 negative forecasts. The square-root model sets 19 negative values to zero before squaring. Its MAE falls from 0.140 to 0.035 for the 196 zero counts and rises from 1.417 to 1.648 for the 31 positive counts. The squared conditional mean of the square root falls short of the mean count by the conditional variance of the square root.
 
 \newpage
-\section{Estimating first and additional events}
+\section{Estimating first and additional events}\label{sec:sum}
 Two linear models of the form in Eq.~\eqref{eq:linear} are fitted to $u$ and $v$ from Eq.~\eqref{eq:split}. Their predictions are $\hat p$ and $\hat v$. The former estimates the probability of at least one C-class flare. The latter estimates additional flares per record over the full sample, including records with no events. The forecast $m=\hat p+\hat v$ remains linear in the combined coefficients.
 
 If two unconstrained Ridge fits use the same design and the same penalty, adding their predictions for $u$ and $v$ gives precisely the direct prediction for $y$. For a fixed design the Ridge solution is linear in the response vector. Decomposition becomes useful when the two terms call for different predictors, penalties or constraints.
@@ -144,16 +144,16 @@ The lowest tuning RMSE of 0.74783 came from two different designs. The occurrenc
 To assess selection, a new search was run within the other four folds before predicting each of the 15 outer folds. The outer validation profiles were absent from all inner partitions. This gives 2,388 predictions for 796 rows. Three predictions of the same record are treated as dependent. Outer-fold RMSE is 0.75583 for the jointly selected sum, 0.75688 for separate selection and 0.76311 for direct regression without weights. Joint selection therefore reduces RMSE by about 0.001 flares relative to separate selection.
 
 \subsection{Allowing for unequal variance}
-In the first outer partition, residual variance in the highest forecast group is 40 times that in the lowest group. This motivated a further experiment using weighted least squares. Let $n_c$ be the number of records of class $c$ in the current training fold, $\bar y_c$ its class mean, $s^2$ the overall sample variance and $c(i)$ the Zurich class of record $i$. Define
+In the first outer partition, residual variance in the highest forecast group is 40 times that in the lowest group. This motivated a further experiment using weighted least squares. Let $n_c$ be the number of records of class $c$ in the current training fold, $\bar y_c$ its class mean, $s^2$ the overall sample variance and $c(i)$ the Zurich class of record $i$. Define the smoothed class variance $D_c$ and the weight $w_i$ of record $i$ by
 \begin{equation}\label{eq:weights}
 D_c=\frac{\sum_{i\in c}(y_i-\bar y_c)^2+15s^2}{n_c-1+15},\qquad
 w_i=\frac{D_{c(i)}^{-a}}{\frac{1}{n}\sum_k D_{c(k)}^{-a}} .
 \end{equation}
-Adding 15 degrees of freedom shrinks estimates for small classes towards the overall variance. In the first term of Eq.~\eqref{eq:ridge}, each squared error is multiplied by $w_i$. The weights are equal for $a=0$. For $a=0.5$ and $a=1$, classes with large variance receive progressively less weight. Every row still contributes equally to evaluation.
+In Eq.~\eqref{eq:weights}, adding 15 degrees of freedom shrinks estimates for small classes towards the overall variance. In the first term of Eq.~\eqref{eq:ridge}, each squared error is multiplied by $w_i$. The weights are equal for $a=0$. For $a=0.5$ and $a=1$, classes with large variance receive progressively less weight. Every row still contributes equally to evaluation.
 
 Both terms in the sum share one exponent $a$. The direct search adds two designs with all individual levels except for pooling E and F, with and without all pairwise products. These allow lower contributions for some categories than for their neighbours. Outer-fold RMSE determines the choice between the unweighted sum, the sum with tuned weights and the expanded direct regression. This comparison is exploratory because earlier test results were already known.
 
-\textbf{Reproducibility.} The study used Python 3.12.14, NumPy 2.2.6, SciPy 1.15.3 and scikit-learn 1.6.1. The command \texttt{make reproduce} fits the models from scratch, checks forecasts and builds the reports. The command \texttt{make reports} rebuilds both documents from saved results using Tectonic.
+
 
 \newpage
 \section{Comparison of forecasts}
@@ -163,7 +163,7 @@ The unweighted sum has the lowest outer-fold RMSE in Table~\ref{tab:methods}. Si
 
 \resulttable{tab:selected}{Performance of the selected sum. The number of original records is $n$, with observed and predicted means $\bar y$ and $\bar m$. Tuning scores a fixed pair on the inner folds. The outer scores include repeated selection of the pair}{lrrrrrr}{
 Sample & $n$ & MAE & RMSE & $R^2$ & $\bar y$ & $\bar m$\\\midrule\rowsselected}
-On known classes the sum reduces RMSE by 0.0402 relative to the training mean. Its MAE is 0.3503 against 0.3357 for the prior model. In F the average count exceeds the training mean by a factor of more than three. The two means in the comparison differ, which explains how $R^2$ in Table~\ref{tab:selected} can be negative even though the forecast improves on the training mean.
+On known classes the sum reduces RMSE by 0.0402 relative to the training mean. Its MAE is 0.3503 against 0.3357 for the prior model. In class F the sum has an RMSE of 1.231, compared with 1.355 for the training mean and 1.189 for the mean of F itself. The latter is the reference in Eq.~\eqref{eq:metrics}, explaining the negative $R^2$ in Table~\ref{tab:selected}.
 
 \resulttable{tab:uncertainty}{Change in RMSE from the prior model and central 95\% intervals from resampling profiles. Negative values indicate a reduction in error}{lrrrr}{
 &\multicolumn{2}{c}{Sum}&\multicolumn{2}{c}{Weighted direct}\\
@@ -212,16 +212,76 @@ The largest absolute standardised coefficient was examined for each term. The mo
 
 \resulttable{tab:stable}{Coefficients before and after removing $q$. The row for $I_2$ describes the probability model, that for $I_3$ the additional count. The interval refers to the original coefficient $\beta$}{lrrrrlrr}{
 Feature & $\beta$ & $s_j\beta$ & 95\% interval & $P$, \% & $q$ & $r$ & $\beta_{-q}$\\\midrule\rowsstable}
-Both coefficients are positive in all 500 fits (Table~\ref{tab:stable}). Removing $I_2M$ changes the contribution of $I_2$ from 0.0184 to 0.0200. Removing $I_3S$ raises the coefficient of $I_3$ from 0.2710 to 0.3802. Some of the contribution assigned to the interaction shifts to the main effect. An individual coefficient does not describe the total contribution of a feature in the presence of interactions.
+Both coefficients exceed $10^{-8}$ in all 500 fits (Table~\ref{tab:stable}). Removing $I_2M$ changes the contribution of $I_2$ from 0.0184 to 0.0200. Removing $I_3S$ raises the coefficient of $I_3$ from 0.2710 to 0.3802. Some of the contribution assigned to the interaction shifts to the main effect. An individual coefficient does not describe the total contribution of a feature in the presence of interactions.
+\subsection{Unseen feature combinations}
+None of the 227 records in the known-class test or the 43 class F records shares a ten-code profile with the training data. Pooling categories and dropping constant columns can nevertheless map distinct profiles to the same feature vector. For the two-component model, a vector is new if no training record matches the indicators used by both components together.
 
-All 227 known-class and 43 class F records are new to training on their ten original codes. After pooling levels and removing constants, 84 and 17 records, respectively, have unseen feature vectors. On these 17 class F records RMSE is 0.995 against 0.898 for the training mean.
+\resulttable{tab:novel}{Transfer to unseen feature combinations. Each panel gives the sample size and the RMSE of the training mean and the two-component sum. The right panel excludes vectors already seen in training}{lrrrrrr}{
+&\multicolumn{3}{c}{All records}&\multicolumn{3}{c}{Unseen vectors only}\\
+Sample & $n$ & Mean & Sum & $n$ & Mean & Sum\\\midrule\rowsnovel}
+Among the 84 records with unseen vectors in known classes, the sum reduces RMSE from 1.037 to 0.977 relative to the training mean (Table~\ref{tab:novel}). The order reverses for the 17 such records in class F. The comparison for F thus depends on whether the encoded features also occur in training. The small number of new vectors limits the precision of this comparison.
 
-The second UCI file covers 13 February to 27 March 1969. Of 323 records, 71 shared profiles with 1978 and were excluded. The remaining 252 records cover 134 profiles. Only 95 have new vectors after encoding. On these, RMSE is 0.641 against 0.457 for the training mean. The model also loses to the mean on all 252 records. Transfer runs backwards in time and period effects cannot be separated from differences in data quality.
+The archive \texttt{flare.data1} covers 13 February to 27 March 1969. Of 323 records, 71 shared profiles with 1978 and were excluded. The remaining 252 records cover 134 distinct profiles. Of these records, 95 have unseen feature vectors. The training mean has lower RMSE than the sum on both subsets of the 1969 data. The model was trained on the later period. Differences between periods cannot be separated from differences in data quality.
 
+\newpage
+\section{Matched comparisons across the 1978 sample}
+This additional analysis compares methods on all 1,066 records, including class F and the original test set. Earlier evaluations were already available. These results therefore serve as an exploratory comparison. They provide no independent test of the model selected on the 796 training records and do not affect that choice.
+
+Five separate partitions each assigned whole profiles to five outer folds. In each of the 25 fits, the other four folds supplied the training data. Tuning used three inner five-fold partitions. All transformations were fitted within each training fold. The model predicting a given record never saw its profile in training. The scores pool 5,330 predictions, five per record. Predictions for the same record are dependent.
+
+The two-component sum from Section~\ref{sec:sum} was compared with nonnegative ridge regression. The latter uses eight fields, excluding both measures of historical complexity, plus six pooled indicators and six pairwise products. One product, for instance, identifies an asymmetric penumbra together with an intermediate or compact spot distribution. A third forecast gives equal weight to the sum and the ridge estimate.
+
+\subsection{Feature design and choice of loss}
+The first of three additional models uses 11 indicators of morphology, growth, area and activity, together with 22 pairwise products. The second adds indicators for individual categories. It penalises interactions and individual categories more heavily, particularly when they occur infrequently. This limits the influence of terms supported by few observations.
+
+The third model retains the same predictors and penalty structure but replaces squared error with Poisson loss for count data. The forecast $m_i$ is still linear in the coefficients as in Eq.~\eqref{eq:linear}. The objective is
+\begin{equation}\label{eq:poisson}
+\frac{1}{n}\sum_i (m_i-y_i\ln m_i)+
+\frac{\lambda}{2}\sum_j (a_j s_j\beta_j)^2 .
+\end{equation}
+In Eq.~\eqref{eq:poisson}, $s_j$ is the training standard deviation of feature $j$. As in the second model, the penalty multiplier $a_j$ is 1 for pooled indicators, 2 for products and 3 for individual levels, multiplied in each case by $\max(1,0.25/s_j)$. Constant features are removed. Coefficients are nonnegative, with $b\ge10^{-7}$ to keep the logarithm defined. This loss can target the mean without requiring the observed variance to equal the mean.
+
+\resulttable{tab:validation}{Pooled scores over five repeats and MAE conditional on the observed count. There are 884 records without flares and 182 with flares. The final row selects among the preceding three methods by inner RMSE}{lrrrrr}{
+Method & RMSE & $R^2$ & MAE & MAE, $y=0$ & MAE, $y>0$\\\midrule\rowsvalidation}
+
+\newpage
+\section{Uncertainty and limits on prediction}
+Averaging forecasts yields the lowest RMSE in Table~\ref{tab:validation}, a reduction of \rmseGain\% relative to nonnegative ridge. Each of 10,000 bootstrap samples contained 244 profiles drawn with replacement, including all records and all five forecasts per method for each sampled profile.
+
+\begin{center}
+\input{generated/paired_en}
+\figuretitle{fig:paired}{RMSE of each method minus that of nonnegative ridge regression, in thousandths of a flare per region per day. Dots show differences on the full sample. Lines span the central 95\% of differences under profile resampling}
+\end{center}
+The mean of the two forecasts differs from nonnegative ridge by $\rmseDelta$ flares in RMSE. The interval runs from $\rmseLower$ to $\rmseUpper$. Every interval in Fig.~\ref{fig:paired} crosses zero. Even with predictions held fixed, the ranking can change with the mix of profiles. The intervals do not account for refitting or selecting the best of several methods.
+
+The model fitted with Poisson loss reduces overall MAE by \maeGain\% relative to nonnegative ridge. MAE falls from 0.2535 to 0.2264 for zero counts but rises from 1.2250 to 1.2470 for positive counts. Zero counts are so frequent that predicting zero throughout gives the smallest MAE and the largest RMSE.
+
+Among the 70 records with two or more events, the observed mean is \seriesMean. The corresponding mean forecasts are \seriesRidge{} for ridge and \seriesPoisson{} for Poisson loss. These records account for \seriesShare\% of squared error for ridge. Grouping records by the observed outcome cannot establish bias conditional on the predictors.
+
+\subsection{Variation within profiles}
+Let $W$ be the mean squared deviation from the profile means and $T$ the mean squared deviation from the overall mean. Summing Eq.~\eqref{eq:floor} over profiles and dividing by the number of records $n$ gives the following bounds when $T>0$.
+\begin{equation}\label{eq:bounds}
+W=\frac{1}{n}\sum_g\sum_{i\in g}(y_i-\bar y_g)^2,\quad
+T=\frac{1}{n}\sum_i(y_i-\bar y)^2,\quad
+\mathrm{RMSE}\ge\sqrt W,\quad R^2\le 1-\frac{W}{T}.
+\end{equation}
+Profiles stay together in each repeat, so Eq.~\eqref{eq:bounds} also applies to the pooled scores. Of the mean squared error of \overallError{} for nonnegative ridge, \withinError{} (\withinPercent\%) reflects differences within profiles and \profileError{} reflects deviations of forecasts from profile means.
+
+A target RMSE of 0.60 leaves at most \mbox{$0.60^2-\withinError\approx\remainingError$} for the second term. It would have to fall by \neededPercent\%. Observed means are unavailable for new profiles. For the \singleProfiles{} profiles with just one record, the observed mean reproduces that record's outcome exactly. The bound in Table~\ref{tab:profiles} is therefore particularly optimistic for rare combinations.
+
+\newpage
 \section{Conclusions}
-For 227 records in known classes, the selected sum closely estimates how often flares occur. Most of the shortfall in the total comes from additional events. All 48,384 combinations of dictionary codes yield admissible forecasts, including combinations that may never occur in nature.
+In the 227 records from known classes, the two-component model predicts 30.79 records with flares against 31 observed. Additional flares account for 5.37 of the 5.58 events by which the total forecast falls short. Test RMSE is 0.71786 for the sum and 0.71450 for the previously published model. Weighted direct regression achieves 0.70270, but its advantage does not carry over to the outer folds or the 1969 archive.
 
-Test RMSE is 0.71786 for the selected sum and 0.71450 for the prior model. The additional weighted direct regression achieves 0.70270, but its advantage does not carry over to the outer folds or the earlier period. Distinguishing outcomes at identical codes requires more information about the region. The data do not establish a consistent gain on new observations.
+Unrestricted linear regression can yield negative counts. The spread of residuals increases with the level of activity. The square root and logarithm reduce differences in residual variance on the transformed scale. On returning to counts, the ratio of the largest residual variance to the smallest exceeds 24 for all three scales. Coefficient constraints give admissible forecasts for all 48,384 combinations of dictionary codes, even those unlikely to occur in nature. Across the 1978 sample, variation within profiles places an upper bound of \rBound{} on $R^2$. Averaging the two models lowers RMSE by \rmseGain\% relative to nonnegative ridge. The difference is sensitive to which profiles are sampled.
+
+\subsection{Information needed to distinguish similar regions}
+The prior activity code records three levels relative to M1. It does not specify the previous day's C-class count. Candidate predictors for distinguishing otherwise identical profiles include the numbers of C-class flares in the preceding 24 and 72 hours, the rate of change of spot area, and magnetic field measurements available at forecast time. Operational forecasting studies have examined prior activity and region evolution [7]. Any gain in accuracy for this particular count forecast would require a separate evaluation.
+
+Observation times and region identifiers would allow measurements to be linked across days. A later period could then be reserved to assess performance separately for returning regions and previously unseen ones. The original files do not provide these identifiers or timestamps.
+
+\subsection{Reproducibility}
+The study used Python 3.12.14, NumPy 2.2.6, SciPy 1.15.3 and scikit-learn 1.6.1. The additional outer splits used seeds 20261212--20261216. Profile resampling used seed 117174. The command \texttt{make reproduce} fits the models from scratch, checks forecasts and builds the reports. The command \texttt{make reports} rebuilds both documents from saved results using Tectonic.
 
 \section*{References}
 \small\raggedright\setlength{\parskip}{1pt}
@@ -230,5 +290,6 @@ Test RMSE is 0.71786 for the selected sum and 0.71450 for the prior model. The a
 \noindent [3] \href{https://www.sidc.be/educational/classification.php}{Royal Observatory of Belgium. Sunspot group and flare classifications}.\par
 \noindent [4] \href{https://doi.org/10.1007/BF00158405}{McIntosh P. S. The classification of sunspot groups. Solar Physics. 1990. Vol. 125. P. 251--267}.\par
 \noindent [5] \href{https://ckpeiika.github.io/lectures/ml2026/lecture_2.pdf}{Machine Learning in Mechanics. Lecture 2, Linear Regression}.\par
-\noindent [6] \href{https://github.com/st117174/applied-machine-learning/tree/f4758af9e4027bd38c0ebafdfcc2eb8115ba2d6d/ml_assignments/task_01_solar_flares}{Boda A. Predicting C-class solar flare counts. Reference predictions, revision f4758af}.
+\noindent [6] \href{https://github.com/st117174/applied-machine-learning/tree/f4758af9e4027bd38c0ebafdfcc2eb8115ba2d6d/ml_assignments/task_01_solar_flares}{Boda A. Predicting C-class solar flare counts. Reference predictions, revision f4758af}.\par
+\noindent [7] \href{https://doi.org/10.3847/1538-4357/ab2e11}{Leka K. D. et al. A Comparison of Flare Forecasting Methods. III. Systematic Behaviors of Operational Solar Flare Forecasting Systems. The Astrophysical Journal. 2019. Vol. 881. Art. 101}.
 \end{document}

@@ -1,0 +1,18 @@
+\begin{tikzpicture}
+\begin{axis}[width=.80\linewidth,height=5.35cm,xlabel={RMSE difference (thousandths of a flare)},ylabel={},ytick={1,2,3,4,5,6},yticklabels={Selection among three,Poisson loss,Differential penalties,Grouped features,Average of both models,Two-component sum},xmin=-8,xmax=10,ymin=.5,ymax=6.5,xtick={-8,-6,-4,-2,0,2,4,6,8,10},xmajorgrids,grid style={gray!25},axis x line*=bottom,axis y line*=left]
+\pgfkeys{/pgf/number format/use period}
+\addplot[black,dashed,no marks] coordinates {(0,0.5) (0,6.5)};
+\addplot[black,thick,no marks] coordinates {(-4.893963,1) (4.340253,1)};
+\addplot[only marks,mark=*,mark size=1.9pt] coordinates {(-0.2523713,1)};
+\addplot[black,thick,no marks] coordinates {(-4.998402,2) (4.251343,2)};
+\addplot[only marks,mark=*,mark size=1.9pt] coordinates {(-0.3407916,2)};
+\addplot[black,thick,no marks] coordinates {(-4.275827,3) (3.571287,3)};
+\addplot[only marks,mark=*,mark size=1.9pt] coordinates {(-0.2758551,3)};
+\addplot[black,thick,no marks] coordinates {(-5.565212,4) (6.387011,4)};
+\addplot[only marks,mark=*,mark size=1.9pt] coordinates {(0.576586,4)};
+\addplot[black,thick,no marks] coordinates {(-5.206459,5) (2.275642,5)};
+\addplot[only marks,mark=*,mark size=1.9pt] coordinates {(-1.473143,5)};
+\addplot[black,thick,no marks] coordinates {(-6.576192,6) (8.588905,6)};
+\addplot[only marks,mark=*,mark size=1.9pt] coordinates {(0.8407365,6)};
+\end{axis}
+\end{tikzpicture}
