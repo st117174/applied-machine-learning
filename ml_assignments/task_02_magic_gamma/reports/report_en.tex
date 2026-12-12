@@ -100,6 +100,15 @@ Quartiles of the training sample define four ranges for each feature. The bounda
 \tabbox{regimes}{Test errors of HGB by angle and brightness range. Rates are percentages within each class and range}{lrrrrrrr}{Feature & Group & $G$ & $L$ & Lost & $H$ & $B$ & Accepted}
 In the highest angle range 314 of 350 gamma rays were lost. In the lowest range 18 of 64 hadrons were accepted. This agrees with the overlap at small angles. The gamma loss rate was 61.0\,\% for the dimmest range and 11.0\,\% for the brightest. Separate groupings cannot isolate the effect of brightness at a given orientation.
 
+\topic{Relative measures of image geometry}
+We separated shape from size by adding the width-to-length ratio, the asymmetry projection and third-moment descriptors scaled by the corresponding axis lengths, and the distance from the centre in units of image length. Other predictors included the absolute values of the three asymmetry descriptors, the difference between the two pixel concentrations and the decimal logarithm of length times width in mm$^2$. Subtracting this logarithm from \texttt{fSize} yields a log brightness density up to an additive constant. A floor of 0.001 mm protects divisions and logarithms. These transformations require no orientation angle.
+
+On the original four folds we compared the original HGB, five settings with the extra features, and the mean of their five probability estimates. At a learning rate of 0.05, we varied the number of iterations (170--320), leaf limit (15--63), squared leaf penalty (0--4), minimum leaf size (20--50) and background weight (1 or 2). Without the angle, mean $R_5$ selected 170 iterations, at most 63 leaves, penalty 3, minimum leaf size 20 and equal weights. With the angle, averaging ranked first.
+
+\tabbox{more}{Mean $R_5$ and standard deviation $s$ across four folds, in percent. Each validation threshold $t$ accepts 67 of 1,343 background events. Signal counts show detections and misses, followed by recall $R$ in percent and F1}{lrrrrrrr}{Inputs, model & $R_5$ & $s$ & $t$ & TP & FN & $R$ & F1}
+
+Table~\ref{tab:more} uses probability thresholds throughout, including for the original fit. At the same false alarm count, the revised models retained 41 additional validation gamma rays without the angle and 122 with it. Recall also varied more across folds without the angle. As validation determined the thresholds, the gains need confirmation on new events. The original comparison remains the only evaluation on the test set.
+
 \recordcounts
 \unit{CONCLUSIONS}
 Using the same validation rule, the ten-feature model retained \FinalRecall\,\% of the test gamma rays. Retuning without the angle retained \NineRecall\,\%, while the angular cut alone retained \AngleRecall\,\%. Orientation had the highest permutation importance. Shape and brightness complemented orientation in the low-background region of the ROC curve.

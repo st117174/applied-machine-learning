@@ -28,3 +28,7 @@ The [UCI files](data/README.md) are included. Row identifiers start at one. The 
 The file `results/predictions.csv` stores test scores. The four confusion counts, performance measures and curve areas are in `results/metrics.csv`. The precision–recall results include both trapezoidal area and stepwise average precision. The forest replicates and boosting stages are in `results/seeds.csv` and `results/stages.csv`.
 
 [Study protocol](PROTOCOL.md) · [Requirements checklist](CHECKLIST.md) · [Results](results) · [Source code](src)
+
+## Image geometry
+
+[Four-fold results](results/geometry_cv.csv) and [validation metrics](results/geometry_metrics.csv) supplement the primary experiment. With 67 false alarms among 1,343 background events, validation recall rose from 45.94 to 47.61% without the angle and from 60.30 to 65.25% with it. The additional models have no test scores. The [pipelines](results/geometry.joblib) use keys (9, 4) and (10, 6) for the selected fits. Apply each threshold to the class 1 probability.
