@@ -1,234 +1,234 @@
 \documentclass[11pt,a4paper]{article}
 \input{layout}
 \usepackage[english]{babel}
-\hypersetup{pdftitle={SPbU. Predicting C-class solar flare counts},pdfauthor={Boda Aleksandr (Sándor)}}
-\input{generated/hyp_en}
-\input{generated/fit_en}
-\input{generated/holdout_en}
-\input{generated/target_en}
-\input{generated/stability_en}
-\input{generated/spread_en}
-\input{generated/outcomes_en}
-\input{generated/noise_en}
-\input{generated/tuning_en}
-\input{generated/forecast_en}
-\input{generated/more_en}
-\input{generated/residual_en}
-\input{generated/support_en}
+\input{generated/tables_en}
+\hypersetup{pdftitle={SPbU. Forecasting daily C-class solar flare counts},pdfauthor={Boda Aleksandr (Sándor)}}
 \begin{document}
 \university{Saint Petersburg State University (SPbU)}
 {Machine Learning in Mechanics · Assignment 1 · Variant 25}
-{Predicting C-class solar flare counts}
+{Forecasting daily C-class solar flare counts}
 \begin{center}Boda Aleksandr (Sándor) · Group 23.Б12-мм · st117174\end{center}
 
+\section{Research question}
+Given a description of a solar active region, the aim is to predict how many C-class flares it will produce in the following 24 hours [1]. Of the 1,066 records in the main dataset, 884 contain no such events. At the other extreme, a single record contains eight flares. Two distinct errors can contribute to a poor forecast. A model may misjudge how often regions produce any flares, or it may underestimate the number of events that follow the first.
 
-\section{Research question and observations}
-Given a description of a solar active region, the aim is to predict the mean number of C-class flares it will produce in the next 24 hours [1]. A prediction of 0.3 corresponds to about three events per ten comparable observations. The expected count can be fractional and can exceed one. It cannot be negative.
+Let $y$ denote the number of C-class flares per region per day. Define $u$ to be one if $y\ge1$ and zero otherwise. Let $v$ count all events after the first. For a vector of predictors $x$,
+\begin{equation}\label{eq:split}
+y=u+v,\quad v=\max(y-1,0),\qquad
+\mathbb E[y\mid x]=\mathbb P(y\ge1\mid x)+\mathbb E[v\mid x].
+\end{equation}
+For instance, a record with four flares contributes one to $u$ and three to $v$. Both terms on the right of Eq.~\eqref{eq:split} are estimated from all observations, including zero counts. The identity requires no assumption that the events are independent.
 
-Most records contain no C-class flares, while a few contain several. Can a linear model represent both kinds of activity? Two approaches are considered. One transforms the response before fitting the model. The other constrains the coefficients so that the predicted count is positive. A separate test asks whether the fitted relationship holds for groups spanning more than $15^\circ$ in longitude.
+Does estimating the two terms separately help predict the count for a new combination of inputs? The comparison includes direct count regression and regressions fitted on transformed responses. Of particular interest are negative predictions, changes in the spread of errors with activity and transfer to sunspot groups of greater longitudinal extent.
 
-\subsection{Data source and physical interpretation}
-Gary Bradshaw contributed the Solar Flare dataset to the University of California, Irvine (UCI) Machine Learning Repository in 1989 [3]. The main file, \texttt{flare.data2}, contains 1,066 observations from 19 August to 23 December 1978. UCI reports more extensive error correction for this file than for the 1969 records. Each observation consists of ten categorical predictors and three outcomes. The response $y$ counts C-class flares per region over the next 24 hours.
+\subsection{Observations}
+Gary Bradshaw contributed the Solar Flare dataset to the University of California, Irvine (UCI) Machine Learning Repository in 1989 [2]. The main file, \texttt{flare.data2}, covers 19 August to 23 December 1978. UCI reports more extensive error correction for this period than for the earlier observations in \texttt{flare.data1}. The latter are used only to assess transfer.
 
-The first three codes describe the structure of the sunspot group [4, 5]. The penumbra is the lighter zone surrounding the dark core of a spot. In the modified Zurich classification, B denotes a bipolar group without a penumbra, C a group with a penumbra at one end, and D, E and F groups with penumbrae at both ends. Class D spans at most $10^\circ$ in longitude, E spans more than $10^\circ$ and at most $15^\circ$, and F spans more than $15^\circ$. H denotes a unipolar group with a penumbra. There are no class A observations in the 1978 data. The letter C in the group code describes morphology and has a different meaning from C in the flare count.
+Solar flares produce an increase in X-ray emission. The C, M and X classes correspond to successive ranges of peak soft X-ray flux measured at Earth [3]. The counts for all three classes refer to the same future interval and are excluded from the input features. In 19 records with $y=0$, the region produced M- or X-class flares. A zero response rules out C-class events alone.
 
-The second code describes the penumbra of the largest spot. It can be absent (X), rudimentary (R), small (S or A) or large (H or K). A north--south diameter of $2.5^\circ$ separates the two size categories. Codes A and K indicate asymmetry. The third code describes how densely spots fill the space between the ends of the group. The categories are open (O), intermediate (I) and compact (C), with X indicating that the distinction does not apply.
-
-The next five codes record whether activity has declined or remained unchanged, whether the group is decaying, stable in size or growing, its flare activity in the preceding 24 hours, its history of structural complexity and whether it became complex during the current passage across the solar disc. The final two predictors classify the area of the region and that of the largest spot. The threshold for spot area is 5, with no unit given in the codebook. All 1978 observations fall on the same side of this threshold.
-
-Flare classes C, M and X are defined by peak soft X-ray flux at Earth [4]. M1 is the lower threshold of class M. The M- and X-class counts cover the same future interval as $y$ and are excluded from the predictors. In 19 records with $y=0$, the region produced at least one M- or X-class flare. A zero response therefore does not imply a lack of flare activity.
+The forecast is expressed in C-class flares per region per 24 hours. An expected count of 0.3 corresponds to three events per ten comparable observations on average. Predictions are scored without rounding.
 
 \newpage
-\section{Sampling design and physical hypotheses}
-A profile is a combination of the ten input codes. There are no missing values. The C-class frequencies match the UCI codebook. Record 972 lists five M-class events, while the codebook lists one count of six and none of five. This field is excluded. The 1,066 observations comprise 365 distinct complete records and 244 profiles. For 74 profiles the C-class count varies between observations. Without individual dates or region identifiers, it is impossible to distinguish a duplicate entry from a new observation with identical codes. The analysis retains the original frequencies and assigns all records of a given profile to the same partition.
+\section{Sunspot morphology and flare activity}
+The first three of ten input codes describe the sunspot group [3, 4]. A penumbra is the lighter zone surrounding the dark core of a spot. In the modified Zurich classification, B denotes a bipolar group without a penumbra, C a group with a penumbra at one end, and D, E and F groups with penumbrae at both ends. Class D spans at most $10^\circ$ in longitude, E spans more than $10^\circ$ and at most $15^\circ$, and F spans more than $15^\circ$. H denotes a unipolar group with a penumbra. Class A is absent from the main sample. The letter C in the group code has a different meaning from C in the flare class.
 
-All class F records were reserved for a transfer test. A random 20\% of the remaining profiles were held out for testing within familiar classes (random seed 251). This measures interpolation within known types of region. It cannot assess forecasting at later dates. Both tests from 1978 had already been used to evaluate a previous model. The split and the selection criterion were retained, so the two tests do not provide independent confirmation of the redesign.
+The second code describes the penumbra of the largest spot. It can be absent (X), rudimentary (R), small (S or A) or large (H or K). A north--south diameter of $2.5^\circ$ separates the size categories. A and K indicate asymmetry. The third code describes how densely spots fill the space between the ends of the group. The categories are open (O), intermediate (I) and compact (C). The distinction does not apply to X.
 
-\resulttable{tab:noise}{Profiles with repeated records and with different counts. The last two columns give bounds on the error and the fraction of variation explained in each sample}{lrrrrrr}{
-Sample & Rows & Profiles & Repeated & Varying $y$ & Min. RMSE & Max. $R^2$\\\midrule\rowsnoise}
-Suppose all $n_g$ observations with profile $g$ receive the same prediction $m_g$. If $\bar y_g$ is their observed mean, then
-\begin{equation}\label{eq:profile}
-\sum_{i\in g}(y_i-m_g)^2 =
-\sum_{i\in g}(y_i-\bar y_g)^2 + n_g(\bar y_g-m_g)^2 .
-\end{equation}
-The first term is independent of the forecast. For example, records 142, 151 and 649 all have profile \texttt{E S O 1 3 1 1 2 1 1}, yet their counts are 0, 0 and 6. Even assigning their own mean of 2 gives a squared error sum of 24. Table~\ref{tab:noise} uses each profile's own outcomes to calculate the bounds. These means are unavailable at prediction time. The bounds apply only to the observations in each sample.
+The next five fields record whether activity has declined or remained unchanged, whether the group is decaying, stable in size or growing, its flare activity in the preceding 24 hours, its history of structural complexity and whether it became complex during the current passage across the solar disc. The final fields classify the area of the region and that of the largest spot. The threshold for spot area is 5, with no unit given in the codebook. This code is constant in 1978.
 
-\subsection{Morphology and recent flare activity}
-Two hypotheses were specified in advance. H1 predicts a higher mean C-class count for groups with penumbrae at both ends (D/E/F). H2 predicts a higher mean following activity at or above the M1 flare threshold in the preceding 24 hours (codes 2 and 3). Code 1 denotes activity below M1. Only D and E contribute to the first group in H1 during training. For both comparisons, subscript 1 denotes the group of interest and 0 the remaining training records.
+A profile is a combination of the ten codes. The two hypotheses were examined on the 796 training records alone. The following section describes how whole profiles were assigned to partitions and why class F was held out.
 
-\resulttable{tab:hyp}{Training means and differences in counts per region per day. Intervals use 2,000 samples drawn with replacement from whole profiles}{lrrrrrr}{
- & $n_1$ & $n_0$ & $\bar y_1$ & $\bar y_0$ & Difference & 95\% interval\\\midrule\rowshyp}
-Both differences in Table~\ref{tab:hyp} are positive. Only 29 training records meet the activity threshold in H2, and the interval is wider. Neither comparison adjusts for the other factor. These associations do not establish a causal effect of morphology or previous activity.
+\resulttable{tab:classes}{Training sample by Zurich class. The two frequency columns count records with at least one and at least two flares. Bars denote means and $s_y^2$ is the sample variance of the count}{lrrrrrrrr}{
+Class & Rows & Profiles & $y\ge1$ & $y\ge2$ & $\bar u$ & $\bar v$ & $\bar y$ & $s_y^2$\\\midrule\rowsclasses}
+Two hypotheses about higher mean flare counts were specified in advance. H1 concerns D/E/F groups (D and E in training). H2 concerns regions with activity at or above M1, the lower threshold of class M, during the previous 24 hours. Codes 2 and 3 were compared with code 1. In each case the contrast subtracts the mean for the remaining rows from that for the group of interest.
+
+\resulttable{tab:contrast}{Differences in the fraction of records with events and in the mean number of additional flares. Intervals for their sum use 2,000 samples of whole profiles drawn with replacement}{lrrrr}{
+ & $\Delta\bar u$ & $\Delta\bar v$ & $\Delta\bar y$ & 95\% interval for $\Delta\bar y$\\\midrule\rowscontrast}
+In E, only 33 of 78 records contain events, yet additional flares average 0.744 per record (Table~\ref{tab:classes}). Additional events contribute more to both contrasts than first events do (Table~\ref{tab:contrast}). Only 29 records meet the threshold in H2 and the estimate is less precise. Neither comparison adjusts for the other factor.
 
 \newpage
-\section{Estimation and performance measures}
-Under squared error loss the optimal prediction is the conditional mean of the count given the inputs. As in Eq.~\eqref{eq:profile}, predicting another value adds the squared distance from the mean to the conditional variance. A natural baseline without predictors is the mean in the training partition. It is 0.281 flares per region per day on the full set of 796 training records.
+\section{Evaluation design and limits on accuracy}
+There are no missing values in the main sample. The data contain 365 distinct complete records and 244 profiles. Counts vary within 74 profiles. The C-class frequency distribution agrees with the UCI codebook. Record 972 lists five M-class events, while the summary lists one count of six and none of five. The discrepancy concerns an excluded field.
 
-\subsection{Linear models and interactions}
-Each category is represented by an indicator that equals one when the category is present and zero otherwise. The codes have no numerical scale. For a vector of codes $x$, let $\phi_j(x)$ be an indicator or a product of indicators. A model with $p$ features has the form
-\begin{equation}\label{eq:linear}
-m(x)=b+\sum_{j=1}^p\beta_j\phi_j(x).
-\end{equation}
-Here $b$ is the intercept and $\beta_j$ is the contribution of feature $j$ when it is present. A product captures an additional contribution when both indicators are present. Such interactions preserve linearity in the coefficients [2].
+Dates and region identifiers are unavailable for individual records. Identical rows might represent separate observations, so the analysis preserves their frequencies. All records of each profile stay together during splitting. All 43 class F records were reserved for the transfer test. A random 20\% of the remaining profiles were held out for testing on known classes (seed 251). This assesses interpolation within familiar types of region. It cannot measure forecasting performance at later dates.
 
-Ordinary least squares (OLS) minimises the sum of squared residuals $e_i=y_i-m(x_i)$. The first design omits one reference category per field. The second adds interactions of D/E/F with growth and with prior activity at or above M1, together with the combination of past complexity and large area. This last combination never occurs in training, so its indicator is removed as a constant. The third design includes all pairwise products of the original indicators. This is the full second-degree expansion because squaring an indicator leaves it unchanged.
-
-After constant columns are removed, the three designs have 20, 22 and 160 columns, respectively. Their ranks after centring are 19, 21 and 109. For example, Zurich class H occurs exactly when the distribution is X in training. Since X is the reference level, the indicators for H and the remaining distribution levels O, I and C sum to one before centring. When the least squares solution is ambiguous, the fit uses the coefficient vector of minimum Euclidean norm on standardised predictors. The data cannot uniquely identify the individual effects of dependent columns.
-
-\subsection{Regularisation and error measures}
-Regularisation penalises large coefficients. Each feature is centred and divided by its training standard deviation. Ridge regression penalises the sum of squared coefficients. Lasso penalises the sum of absolute coefficients and can set some to zero. Elastic Net combines the two penalties. The intercept is unpenalised. The entire transformation, including encoding, feature expansion and removal of constant columns, is fitted separately in every training partition.
-
-For $n$ observations with mean $\bar y$, the mean absolute error (MAE), root mean squared error (RMSE) and coefficient of determination ($R^2$) are
+Let $m_i$ denote the forecast for record $i$ and $e_i=y_i-m_i$ its residual. For $n$ observations with mean $\bar y$, the mean absolute error, root mean squared error and coefficient of determination are
 \begin{equation}\label{eq:metrics}
-\mathrm{MAE}=\frac{\sum_i|e_i|}{n},\qquad
-\mathrm{RMSE}=\sqrt{\frac{\sum_i e_i^2}{n}},\qquad
+\mathrm{MAE}=\frac{1}{n}\sum_i|e_i|,\quad
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_i e_i^2},\quad
 R^2=1-\frac{\sum_i e_i^2}{\sum_i(y_i-\bar y)^2}.
 \end{equation}
-Both errors are in flares per region per day. The primary criterion, RMSE, gives more weight to large errors. A negative $R^2$ indicates greater squared error than a constant prediction equal to the evaluation sample's own mean. This mean is unknown in advance and generally differs from the training mean.
+Both errors are expressed in flares per region per day. The primary criterion, RMSE, gives more weight to large errors. Negative $R^2$ indicates greater squared error than a forecast equal to the evaluation sample's own mean. The baseline uses only the training mean, which is 0.281 for the full training set.
+
+\subsection{Different outcomes for identical inputs}
+A deterministic function of the ten codes assigns a single prediction $m_g$ to all $n_g$ observations with profile $g$. Writing $\bar y_g$ for their observed mean gives
+\begin{equation}\label{eq:floor}
+\sum_{i\in g}(y_i-m_g)^2=
+\sum_{i\in g}(y_i-\bar y_g)^2+n_g(\bar y_g-m_g)^2 .
+\end{equation}
+The first term does not depend on the forecast. For example, records 142, 151 and 649 have the same profile \texttt{E S O 1 3 1 1 2 1 1} and counts of 0, 0 and 6. Even assigning their own mean of 2 yields a squared error sum of 24.
+
+\resulttable{tab:profiles}{Bounds obtained by using each profile's own observed mean. The columns headed Repeated and Varying $y$ count profiles with multiple records and with different outcomes, respectively}{lrrrrrr}{
+Sample & Rows & Profiles & Repeated & Varying $y$ & Min. RMSE & Max. $R^2$\\\midrule\rowsprofiles}
+On the 227 records from known classes, the lower bound on RMSE is 0.628 (Table~\ref{tab:profiles}). It uses the outcomes of those same records and describes the distinctions that the codes can support in this particular sample. Such means are unavailable when forecasting a new profile. The bound also says nothing about the minimum error on a different population of regions.
 
 \newpage
-\section{Model complexity and prediction error}
-Training profiles were divided into five folds. Each fold was held out in turn while the model was fitted to the other four. This cross-validation procedure gives every training row a prediction made without its profile. The choice of degree and penalty minimises the pooled RMSE, giving each observation equal weight. Reusing the selection folds for assessment can make this estimate optimistic.
+\section{Linear regression and model complexity}
+An indicator equals one when a category is present and zero otherwise. The category codes have no numerical scale. Let $\phi_j$ denote an indicator or a product of indicators, $\beta_j$ its contribution and $b$ the intercept. With $J$ features the forecast is linear in its coefficients [5],
+\begin{equation}\label{eq:linear}
+m(x)=b+\sum_{j=1}^J\beta_j\phi_j(x).
+\end{equation}
+Ordinary least squares (OLS) minimises the sum of squared residuals. One reference category is omitted per field. The individual indicators are supplemented either by three products or by all pairwise products. The three products link D/E/F to growth and to previous activity at or above M1, and penumbral asymmetry to unchanged activity. They capture additional effects of joint occurrence. All pairs give a second-degree expansion since squaring an indicator leaves it unchanged.
 
-\resulttable{tab:fit}{Training and five-fold cross-validation scores. For each regularised method the table shows the setting with the lowest validation RMSE}{lrrrrrr}{
-&\multicolumn{3}{c}{Training}&\multicolumn{3}{c}{Cross-validation}\\
+Ridge regression penalises the sum of squared coefficients. Lasso penalises the sum of absolute coefficients and can set some to zero. Elastic Net combines both penalties with a mixing weight of 0.5 on the absolute term. The intercept is unpenalised. Each of five profile groups is held out in turn. Encoding, feature expansion, removal of constant columns, centring and division by the standard deviation are fitted within each training partition. Degree and penalty minimise pooled RMSE on the held-out folds.
+
+\resulttable{tab:fit}{Fit to the 796 training rows and five-fold cross-validation by profile}{lrrrrrr}{
+&\multicolumn{3}{c}{Training}&\multicolumn{3}{c}{Validation}\\
 Method & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$\\\midrule\rowsfit}
-\resulttable{tab:hold}{Performance of the same models on the two 1978 test sets}{lrrrrrr}{
-&\multicolumn{3}{c}{Familiar classes}&\multicolumn{3}{c}{Class F}\\
-Method & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$\\\midrule\rowsholdout}
-Adding every pairwise product to OLS reduces training RMSE from 0.730 to 0.657 but increases validation RMSE from 0.768 to 1.035 (Table~\ref{tab:fit}). This gap indicates overfitting. The targeted physical interactions have little effect on validation RMSE. Ridge selected degree two with $\alpha=1000$ added as the penalty multiplier in the sum of squares objective. Lasso and Elastic Net selected individual indicators with penalties of 0.02 and 0.08 relative to half the mean squared error. The Elastic Net mixing weight on the absolute penalty was 0.5.
-
 \begin{center}
 \input{generated/curve_en}
-\figuretitle{fig:ridge}{Ridge cross-validation RMSE in flares per region per day. The horizontal axis shows the penalty strength on a logarithmic scale}
+\figuretitle{fig:curve}{Second-degree Ridge. Training and validation errors across the five partitions as a function of penalty strength $\alpha$ on a logarithmic scale}
 \end{center}
-Stronger regularisation lowers the second-degree model's RMSE from 1.032 to 0.759 (Fig.~\ref{fig:ridge}). For degree one, increasing $\alpha$ from 100 to 1,000 raises RMSE slightly, from 0.762 to 0.764. Ridge has the lowest RMSE on familiar classes in Table~\ref{tab:hold}, but 11 of its 227 predictions are negative. First- and second-degree OLS produce 57 and 107 negative predictions, respectively.
+All pairs reduce OLS training RMSE from 0.730 to 0.657 but increase validation RMSE from 0.768 to 1.035 (Table~\ref{tab:fit}). This is evidence of overfitting. In Fig.~\ref{fig:curve}, increasing the penalty from 0.1 to 1,000 reduces validation RMSE from 1.032 to 0.759 as training error rises. Lasso and Elastic Net selected individual indicators and penalties of 0.02 and 0.08 relative to half the mean squared error. The Ridge penalty of 1,000 is relative to the sum of squared errors.
 
 \newpage
-\section{Effect of the response scale}
-Of the 1,066 observations in the main file, 884 have a zero response. The square root and $\ln(1+y)$ compress large counts. A given error in flare counts then carries less weight at high activity than at low activity. This changes what the fitted model estimates on the original scale.
+\section{Negative forecasts and response transformations}
+\resulttable{tab:held}{Control models on new profiles in known classes and on class F groups spanning more than $15^\circ$ in longitude}{lrrrrrr}{
+&\multicolumn{3}{c}{Known classes}&\multicolumn{3}{c}{Class F}\\
+Method & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$\\\midrule\rowsheld}
+Ridge has the lowest RMSE on known classes in Table~\ref{tab:held}, yet 11 of its 227 forecasts are negative. First- and second-degree OLS produce 57 and 107 negative forecasts. The unrestricted sum in Eq.~\eqref{eq:linear} can be negative even though all observed counts are nonnegative.
 
-The comparison uses Ridge with individual indicators throughout. For each response scale the penalty was chosen by RMSE after transforming the prediction back to a count. With $z$ denoting the prediction on the fitted scale, the three rules are
-\begin{equation}\label{eq:inverse}
-m=\begin{cases}
-z & \text{for a fit to } y,\\
-\max(0,z)^2 & \text{for a fit to } \sqrt y,\\
-\exp(z)-1 & \text{for a fit to } \ln(1+y).
-\end{cases}
-\end{equation}
-A negative estimate of the square root is set to zero before squaring. For the logarithmic fit, a negative $z$ still gives a negative count after inversion. All scores use unrounded predictions.
+To isolate the effect of the response scale, Ridge with individual indicators was used throughout. The penalty for each scale minimised RMSE in flare counts. Let $z$ denote a prediction on the fitted scale. For $y$, $\sqrt y$ and $\ln(1+y)$ the inverse transformations are $z$, $\max(0,z)^2$ and $\exp(z)-1$, respectively. No bias correction was applied.
 
-\resulttable{tab:target}{Ridge on three response scales. The last two columns give the percentage of negative predictions and the mean signed error $m-y$ on familiar classes}{lrrrrrrr}{
-&&\multicolumn{2}{c}{Validation}&\multicolumn{4}{c}{Familiar classes}\\
-Response & $\alpha$ & MAE & RMSE & MAE & RMSE & $m<0$, \% & Bias\\\midrule\rowstarget}
-The square root reduces test MAE from 0.314 to 0.256 but raises RMSE from 0.719 to 0.753 (Table~\ref{tab:target}). For the \ZeroCount{} records without C-class flares, MAE falls from \RawZero{} to \RootZero{}. For the \ActiveCount{} records with events, it rises from \RawActive{} to \RootActive{}. Zero counts dominate the sample, whereas large errors on days with several flares have a disproportionate effect on RMSE.
+\resulttable{tab:scales}{Comparison of response scales. The last columns give the number of negative forecasts and the mean signed error $m-y$ on known classes}{lrrrrrrr}{
+&&\multicolumn{2}{c}{Validation}&\multicolumn{4}{c}{Test on known classes}\\
+Response & $\alpha$ & MAE & RMSE & MAE & RMSE & $m<0$ & Bias\\\midrule\rowsscales}
+\begin{center}
+\input{generated/scales_en}
+\figuretitle{fig:scales}{Residual variance on each fitted scale (left) and in squared flare counts after inversion (right). Groups are quintiles of the 796 validation forecasts from Ridge on raw counts}
+\end{center}
+The five groups in Fig.~\ref{fig:scales} are the same for all models. As the units on the left differ, compare ratios of the largest variance to the smallest. For raw counts, the square root and the logarithm these are 24.19, 7.56 and 9.13. On the count scale they are 24.19, 25.31 and 24.56.
 
-Even an exact estimate of the conditional mean of the square root generally gives a biased estimate of the mean count when squared. At fixed $x$, the difference equals the conditional variance of the square root,
-\begin{equation}\label{eq:root}
-\mathbb E[y\mid x] - \bigl(\mathbb E[\sqrt y\mid x]\bigr)^2
-= \operatorname{Var}(\sqrt y\mid x).
-\end{equation}
-For the logarithmic transformation, convexity of the exponential implies the same direction of bias. The analysis uses no correction for inverse transformation. The errors of the fitted regression also contribute to the observed bias.
-
-\resulttable{tab:spread}{Residual variances on each fitted scale in five groups ordered by the raw Ridge prediction. The table includes the number of negative $z$ values out of 796 and the ratio of the largest variance to the smallest}{lrrrrrrr}{
-Response & $z<0$ & 1 & 2 & 3 & 4 & 5 & Ratio\\\midrule\rowsspread}
-Quintiles of the raw Ridge predictions divide the observations into five groups of roughly equal size. The groups are identical across the rows of Table~\ref{tab:spread}. Since the variances have different units, the relevant comparison is between within-scale ratios. The square root and logarithm reduce this ratio from 24.19 to 7.56 and 9.13, respectively, but increase test RMSE from 0.719 to 0.753 and 0.729.
+The square root reduces test MAE but raises RMSE (Table~\ref{tab:scales}). Its 19 negative root forecasts were set to zero before squaring. MAE falls from 0.140 to 0.035 for the 196 zero counts and rises from 1.417 to 1.648 for the 31 positive counts. Even the exact conditional mean of the square root, when squared, falls short of the mean count by the conditional variance of the square root.
 
 \newpage
-\section{A linear model for a nonnegative mean}
-No class F observation enters training. Under ordinary indicator coding, the constant F column drops out and F shares its main effect with the reference class B. These groups differ in structure. A shared indicator for E and F captures the longitudinal extent above $10^\circ$ common to both. Holding the other codes fixed, the model assigns the same forecast to E and F. This is a testable assumption about extrapolation beyond $15^\circ$.
+\section{Estimating first and additional events}
+Two linear models of the form in Eq.~\eqref{eq:linear} are fitted to $u$ and $v$ from Eq.~\eqref{eq:split}. Their predictions are $\hat p$ and $\hat v$. The former estimates the probability of at least one C-class flare. The latter estimates additional flares per record over the full sample, including records with no events. The forecast $m=\hat p+\hat v$ remains linear in the combined coefficients.
 
-\subsection{Representation of sunspot groups}
-Three sets of binary features are compared. The first retains individual levels except for pooling E and F. The second uses nested indicators for C/D/E/F, D/E/F and E/F. For the largest spot it records a mature penumbra (S/A/H/K), asymmetry (A/K) and large size (H/K). Two indicators distinguish intermediate or compact groups (I/C) and compact groups alone (C). Other features record unchanged activity, decay, growth, prior activity at or above M1 and activity exceeding a single M1 event. The final four fields each contribute both level indicators.
+If two unconstrained Ridge fits use the same design and the same penalty, adding their predictions for $u$ and $v$ gives precisely the direct prediction for $y$. For a fixed design the Ridge solution is linear in the response vector. Decomposition becomes useful when the two terms call for different predictors, penalties or constraints.
 
-The third design adds interactions. Each of four indicators (D/E/F, E/F, asymmetry and I/C) is multiplied separately by the indicators of unchanged activity, previous activity at or above M1 and growth. Three further products pair D/E/F with asymmetry, I/C and large area. This lets the increment associated with growth differ between shorter and longer groups, for example. Of the 36 columns, 34 vary in the training data.
+\subsection{Representing morphology and activity}
+Three nested indicators $I_1,I_2,I_3$ denote C/D/E/F, D/E/F and E/F, respectively. The last identifies groups spanning more than $10^\circ$ with penumbrae at both ends. Sharing the indicator allows the contribution to be estimated from E while F is held out. It assumes equal predictions for E and F when all other codes match. In the control design the individual F indicator is constant in training and drops out.
 
-\subsection{Coefficient constraints and loss functions}
-Let $u_j$ and $s_j$ denote the training mean and standard deviation of a nonconstant feature $\phi_j$, and let $w_j=s_j\beta_j$. Equation~\eqref{eq:linear} can be written as
-\begin{equation}\label{eq:positive}
-m(x)=\underbrace{b+\sum_j w_j u_j/s_j}_{\text{intercept after centring}}
-+\sum_j w_j\frac{\phi_j(x)-u_j}{s_j},
-\qquad b\ge10^{-8},\quad w_j\ge0.
+The first design uses $I_1,I_2,I_3$ alone. The second adds an indicator $S$ of unchanged activity and its products with each $I_j$. The third adds growth, prior activity at or above M1 and activity exceeding one M1 event, together with the corresponding products with $I_j$.
+
+The fourth design includes all main effects without products. The additional features identify a mature penumbra (S/A/H/K), large size (H/K), asymmetry (A/K) and type K, intermediate or compact distribution (I/C), compact distribution alone (C), past complexity, complexity during the current passage, large region area and large spot area. The fifth design pairs each $I_j$ with the other descriptors. The sixth uses every pairwise product. Constant and exactly duplicated columns are removed within each training fold.
+
+\subsection{Constrained regression}
+For a response $t$ equal to $u$, $v$ or $y$ and its predictor $f$, the objective is
+\begin{equation}\label{eq:ridge}
+\frac{1}{n}\sum_i\bigl(t_i-f(x_i)\bigr)^2+\lambda\sum_j(s_j\beta_j)^2,
+\qquad b\ge0,\quad\beta_j\ge0.
 \end{equation}
-The terms involving $u_j$ cancel, leaving $b$ and nonnegative contributions. The small lower bound keeps the logarithm defined. This guarantees a positive forecast without clipping. Requiring each coefficient to be nonnegative is stronger than requiring a positive prediction and may rule out useful negative effects.
+Here $\lambda$ sets the penalty strength and $s_j$ is the training standard deviation of indicator $j$. Its standardised coefficient is $s_j\beta_j$. Centring transfers the mean contribution of the features to the intercept. The constraints apply to coefficients before centring.
 
-Writing $m_i=m(x_i)$, the model minimises the average loss with a quadratic penalty of strength $\lambda$,
-\begin{equation}\label{eq:loss}
-\frac{1}{n}\sum_i\ell(y_i,m_i)+\frac{\lambda}{2}\sum_j w_j^2,\qquad
-\ell(y,m)\in\left\{\tfrac12(y-m)^2,\ m-y\ln m\right\}.
-\end{equation}
-The second loss is the negative Poisson log likelihood up to terms independent of $m$. At fixed $x$, the derivative of its expectation with respect to $m$ is $1-\mathbb E[y\mid x]/m$. For a positive conditional mean the expected loss without a penalty is therefore minimised at that mean. This argument does not require the variance to equal the mean. The logarithm is part of the loss only. The predicted mean itself is the linear combination in Eq.~\eqref{eq:positive}.
+The probability fit also requires $b+\sum_j\beta_j\le1$. Since all features are binary, $0\le\hat p\le1$ and $\hat v\ge0$ for every input. The model never clips the sum. The constraints can rule out useful negative effects. The positive penalty gives a unique solution even when indicators are linearly dependent.
 
 \newpage
-\section{Selection and performance on unseen profiles}
-Three feature sets, two losses and eight values of $\lambda$ from 0.001 to 3 give 48 configurations. Each was evaluated on three five-fold partitions of whole profiles. The first retained the original allocation. In the other two, profiles were shuffled with seeds 25101 and 25102. The pooled RMSE includes all three predictions per record.
+\section{Selection using training profiles}
+Eight values of $\lambda$ from 0.001 to 3 were tested for each of the six designs in Eq.~\eqref{eq:ridge}. With 48 candidates for each term, the search covers 2,304 pairs. Each pair is scored by RMSE of the sum on three five-fold partitions of whole profiles. The first uses GroupKFold without shuffling to balance fold sizes by row count. The other two shuffle profiles with seeds 25101 and 25102. Every record carries equal weight in the pooled error.
 
-\resulttable{tab:tuning}{Selected penalties and minimum validation RMSE for the two losses}{lrrrr}{
-&\multicolumn{2}{c}{Squared loss}&\multicolumn{2}{c}{Poisson loss}\\
-Features & $\lambda$ & RMSE & $\lambda$ & RMSE\\\midrule\rowstuning}
-The lowest validation error occurs with interactions, Poisson loss and $\lambda=1$ (Table~\ref{tab:tuning}). Relative to individual levels, this design reduces RMSE by 0.0065 under the same loss. Once interactions are present, replacing squared loss with Poisson loss reduces RMSE by only 0.0010. At $\lambda=3$ the error is 0.7499, so the data give little evidence for a precise optimum.
+The lowest tuning RMSE of 0.74783 came from two different designs. The occurrence model uses all pairs with $\lambda=3$. Removing duplicates and constants leaves 100 features. For additional events, the search selected the seven features of the second design with $\lambda=0.3$. Selecting each term by its own prediction error gives a total RMSE of 0.74943. Direct prediction over the same six designs yields 0.75280.
 
-Nested cross-validation evaluates the entire selection procedure. Each of 15 outer folds was predicted after a fresh search on the other four. Inner partitions were rebuilt using only those four folds. Interactions were selected in 14 of the 15 searches. The exact final configuration was selected in nine.
+\subsection{Nested cross-validation}
+To assess selection, a new search was run within the other four folds before predicting each of the 15 outer folds. The outer validation profiles were absent from all inner partitions. This gives 2,388 predictions for 796 rows. Three predictions of the same record are treated as dependent. Outer-fold RMSE is 0.75583 for the jointly selected sum, 0.75688 for separate selection and 0.76311 for direct regression without weights. Joint selection therefore reduces RMSE by about 0.001 flares relative to separate selection.
 
-\resulttable{tab:forecast}{Performance of the nonnegative model. The number of original records is $n$, with predicted and observed means $\bar m$ and $\bar y$. Outer folds assess the selection procedure}{lrrrrrr}{
-Sample & $n$ & MAE & RMSE & $R^2$ & $\bar m$ & $\bar y$\\\midrule\rowsforecast}
-RMSE increases from 0.74967 during tuning to 0.75617 in the outer folds. The previous Elastic Net procedure was also refitted in every outer training partition. It uses a wider search than the initial comparison in Table~\ref{tab:fit}. Its five inner folds selected among the three OLS feature sets, ten penalties from 0.005 to 0.32 and five mixing weights from 0.1 to 0.9 on the absolute penalty. The full training data selected the physical interactions, a penalty of 0.2 and a mixing weight of 0.1.
+\subsection{Allowing for unequal variance}
+In the first outer partition, residual variance in the highest forecast group is 40 times that in the lowest group. This motivated a further experiment using weighted least squares. Let $n_c$ be the number of records of class $c$ in the current training fold, $\bar y_c$ its class mean, $s^2$ the overall sample variance and $c(i)$ the Zurich class of record $i$. Define
+\begin{equation}\label{eq:weights}
+D_c=\frac{\sum_{i\in c}(y_i-\bar y_c)^2+15s^2}{n_c-1+15},\qquad
+w_i=\frac{D_{c(i)}^{-a}}{\frac{1}{n}\sum_k D_{c(k)}^{-a}} .
+\end{equation}
+Adding 15 degrees of freedom shrinks estimates for small classes towards the overall variance. In the first term of Eq.~\eqref{eq:ridge}, each squared error is multiplied by $w_i$. The weights are equal for $a=0$. For $a=0.5$ and $a=1$, classes with large variance receive progressively less weight. Every row still contributes equally to evaluation.
 
-The new procedure has lower RMSE in all three repetitions. The previous and new values are 0.758 and 0.752 in the first, 0.771 and 0.751 in the second, and 0.774 and 0.766 in the third. Pooled MAE falls from 0.412 to 0.387. The largest reduction occurs for zero counts, where MAE falls from 0.244 to 0.215. For positive counts it changes little, from 1.277 to 1.274.
+Both terms in the sum share one exponent $a$. The direct search adds two designs with all individual levels except for pooling E and F, with and without all pairwise products. These allow lower contributions for some categories than for their neighbours. Outer-fold RMSE determines the choice between the unweighted sum, the sum with tuned weights and the expanded direct regression. This comparison is exploratory because earlier test results were already known.
 
-Ranking was assessed by the area under the receiver operating characteristic curve (ROC AUC). This is the fraction of pairs in which a record with events receives a higher forecast than one without events, with half credit for ties. On familiar classes the score increased from 0.700 to 0.728. In class F it fell from 0.532 to 0.505, close to chance. The forecast used for ranking is an expected count and need not be a probability.
+\textbf{Reproducibility.} The study used Python 3.12.14, NumPy 2.2.6, SciPy 1.15.3 and scikit-learn 1.6.1. The command \texttt{make reproduce} fits the models from scratch, checks forecasts and builds the reports. The command \texttt{make reports} rebuilds both documents from saved results using Tectonic.
 
 \newpage
-\section{Residual patterns}
-For the first outer partition, each of the 796 records has one prediction made without its profile. Sorting by this prediction gives five groups of roughly equal size. Tied predictions remain together.
+\section{Comparison of forecasts}
+\resulttable{tab:methods}{RMSE in flares per region per day. The baseline uses the training mean. The prior model is a linear fit with Poisson loss [6]. In the last two columns the exponent $a$ is tuned in the inner folds}{lrrrrr}{
+Sample & Mean & Prior & Sum & Weighted sum & Weighted direct\\\midrule\rowsmethods}
+The unweighted sum has the lowest outer-fold RMSE in Table~\ref{tab:methods}. Since these folds were used to choose between procedures, they do not provide an independent assessment of that final choice. On the full training sample the weighted sum selected $a=1$ and direct regression selected $a=0.5$. The latter uses the fifth design with $\lambda=1$. On known classes its RMSE is 0.01180 lower than that of the prior model and its MAE is 0.0100 lower (0.3257 versus 0.3357). The RMSE difference changes sign in the outer folds. The test did not determine the final choice.
+
+\resulttable{tab:selected}{Performance of the selected sum. The number of original records is $n$, with observed and predicted means $\bar y$ and $\bar m$. Tuning scores a fixed pair on the inner folds. The outer scores include repeated selection of the pair}{lrrrrrr}{
+Sample & $n$ & MAE & RMSE & $R^2$ & $\bar y$ & $\bar m$\\\midrule\rowsselected}
+On known classes the sum reduces RMSE by 0.0402 relative to the training mean. Its MAE is 0.3503 against 0.3357 for the prior model. In F the average count exceeds the training mean by a factor of more than three. The two means in the comparison differ, which explains how $R^2$ in Table~\ref{tab:selected} can be negative even though the forecast improves on the training mean.
+
+\resulttable{tab:uncertainty}{Change in RMSE from the prior model and central 95\% intervals from resampling profiles. Negative values indicate a reduction in error}{lrrrr}{
+&\multicolumn{2}{c}{Sum}&\multicolumn{2}{c}{Weighted direct}\\
+Sample & Difference & Interval & Difference & Interval\\\midrule\rowsuncertainty}
+Each of 5,000 samples drawn with replacement included complete profiles with all records and all repeated predictions from both methods. This way of estimating variability is called the bootstrap. The predictions are held fixed, so the intervals omit some of the uncertainty associated with fitting and selecting the procedure.
+
+For the sum, the outer-fold difference is $-0.00034$ and the interval in Table~\ref{tab:uncertainty} includes zero. In two of the three repetitions the sum had higher error than the prior model. The observed change is too small to establish a consistent improvement.
+
+\newpage
+\section{First and additional flares}
+Linearity of expectation allows predictions to be summed over records. The sum of probabilities estimates how many records contain at least one event. The sum of the $\hat v$ values estimates the number of additional events. Without dates and region identifiers these totals describe the records in the file. They cannot be interpreted as counts of distinct flares on the Sun over the observation period.
+
+\resulttable{tab:totals}{Observed and expected totals across records. The columns for $u$ and $\hat p$ refer to first events, those for $v$ and $\hat v$ to additional events. The last column gives the prior model's total forecast}{lrrrrrrr}{
+Sample & $\sum u$ & $\sum\hat p$ & $\sum v$ & $\sum\hat v$ & $\sum y$ & $\sum m$ & Prior\\\midrule\rowstotals}
+For known classes the shortfall in the total falls from 10.41 to 5.58 (Table~\ref{tab:totals}). Additional events account for 5.37 of that shortfall. Agreement between 30.79 and 31 concerns the average event rate. It does not show how well the model identifies individual regions that will produce flares.
+
+Define the two residuals as $d_i=u_i-\hat p_i$ and $h_i=v_i-\hat v_i$. A bar denotes an average over the evaluation records. Since $e_i=d_i+h_i$,
+\begin{equation}\label{eq:error}
+\overline{e^2}=\overline{d^2}+\overline{h^2}+2\overline{dh}.
+\end{equation}
+The mean squared error of the probability estimate, $\overline{d^2}$, is the Brier score. Its baseline $B_0$ uses the event frequency in the training partition. Ranking is assessed by the area under the receiver operating characteristic curve (ROC AUC). This is the fraction of pairs in which a record with events receives a higher probability than one without events, with half credit for ties.
+
+\resulttable{tab:parts}{Probability error, additional-event error and cross term in the mean squared count error. The last column measures ranking by the probability of at least one event}{lrrrrrr}{
+Sample & $B_0$ & $\overline{d^2}$ & $\overline{h^2}$ & $2\overline{dh}$ & $\overline{e^2}$ & ROC AUC\\\midrule\rowsparts}
+On known classes the Brier score is 14.4\% below the constant baseline. Additional events contribute the largest of the three terms in Eq.~\eqref{eq:error}. The positive cross term makes the total mean squared error larger than the sum of the two individual mean squared errors.
+
+In class F, first events are underestimated by 5.66 and additional events are overestimated by 11.12. The Brier score is lower than the baseline, yet ROC AUC is 0.5325, close to chance (Table~\ref{tab:parts}). The model captures some of the increase in activity but distinguishes poorly between individual regions in this class.
+
+\newpage
+\section{Residual analysis}
+In the first outer partition, each of the 796 records has one forecast made without its profile. Quintiles of the predicted counts define five groups. Tied forecasts remain together.
 
 \begin{center}
-\input{generated/diagnostic_en}
-\figuretitle{fig:diagnostic}{Top row shows observations and residuals against forecasts. Below are the variance against the mean in five groups and the mean residual by Zurich class. Dashed lines mark equality on the left and zero residual on the right. Identical points overlap}
+\input{generated/diagnostics_en}
+\figuretitle{fig:diagnostics}{The top row shows observed counts and residuals against forecasts. Below are variance against mean for five groups and mean residuals by Zurich class. Dashed lines mark equality on the left and zero residual on the right. Identical points overlap}
 \end{center}
-\resulttable{tab:residual}{Counts and residuals by predicted level. Means are in flares per region per day and sample variances $s^2$ in squared units}{lrrrrrr}{
+\resulttable{tab:residual}{Mean forecasts, observations and residuals by forecast group. Sample variances are in squared counts per region per day}{lrrrrrr}{
 Group & $n$ & $\bar m$ & $\bar y$ & $\bar e$ & $s_y^2$ & $s_e^2$\\\midrule\rowsresidual}
-The bands of residuals in Fig.~\ref{fig:diagnostic} correspond to integer counts. The lowest band has $y=0$ and $e=-m$. In this partition predictions never exceed 1.79, yet the largest count is eight. The model underestimates rare bursts of activity. On the familiar-class test, 13 records with at least two flares account for 79.9\% of the squared error.
+The bands in Fig.~\ref{fig:diagnostics} arise from integer counts. The lowest corresponds to $e=-m$ when there are no events. Predictions in this partition do not exceed 1.77, yet the maximum count is eight. The mean residual changes sign across groups. In E the mean underprediction is 0.174. The fifth group has a variance of 2.119 and a mean of 0.881 (Table~\ref{tab:residual}). Within repeated training profiles the pooled variance is 0.405 against a mean count of 0.223 with the same weights $n_g-1$.
 
-The mean residual changes sign across groups (Table~\ref{tab:residual}), but the model underpredicts class E by 0.237 flares on average (78 records). Residual variance rises from 0.046 in the second group to 1.995 in the fifth. Even within repeated profiles in training, the pooled variance is 0.405 against a mean count of 0.223 with the same weights $n_g-1$. Residual variance is far from constant. Equality of the variance and the mean is a property of the Poisson distribution and is not required by OLS. Unequal variance alone does not establish bias in the OLS estimates.
-
-\newpage
-\section{Transfer across classes and periods}
-The earlier file, \texttt{flare.data1}, covers 13 February to 27 March 1969. Of 323 records, 71 were excluded because their profiles also occurred in 1978. Predictions for the remaining 252 records (134 profiles) were saved before the response column was read. The test runs backwards in time. Period effects cannot be separated from differences in data quality.
-
-\resulttable{tab:more}{Difference $\Delta$ between the new RMSE and the reference RMSE. Negative values favour the new model}{llrrr}{
-Sample & Reference & Its RMSE & $\Delta$ & 95\% interval\\\midrule\rowsmore}
-The intervals in Table~\ref{tab:more} use the bootstrap, a procedure that estimates variability by resampling the data with replacement. Each of 5,000 samples draws complete profiles with all their records and repeated predictions for both models. The endpoints are the 2.5th and 97.5th percentiles of the differences. Predictions are held fixed, so these intervals omit some of the uncertainty associated with refitting. On familiar classes, the difference from Elastic Net is small relative to the spread of these estimates.
-
-For class F, mean signed error $m-y$ changed from $-0.416$ to $+0.027$. Turning off the E/F indicator and its products while holding all coefficients fixed yields a bias of $-0.345$ and an RMSE of 1.254. Sharing the extent indicator helped recover the average level of activity. However, MAE increased from 0.927 for Elastic Net to 0.986. On the 21 records with no C-class events it rose from 0.511 to 0.946. On the 22 records with events it fell from 1.323 to 1.025.
-
-\resulttable{tab:support}{Additional check on feature vectors absent from training after the final model's transformations. The last three columns report RMSE}{lrrrrr}{
-Sample & Rows & Vectors & Mean & Elastic Net & New model\\\midrule\rowssupport}
-Distinct profiles can become identical when categories are pooled and constants removed. Only 125 of the 252 earlier records are new to training on the nine varying fields, and 109 after all transformations. In F only 18 of 43 records have unseen feature vectors. On that subset RMSE exceeds that of Elastic Net by 0.091 (Table~\ref{tab:support}). For all 43 class F records, $R^2=-0.085$ and the interval for the RMSE difference from Elastic Net includes zero. This additional check did not enter model selection.
-
-For 1969, the predicted mean of 0.349 is more than twice the observed mean of 0.159 (Table~\ref{tab:forecast}). RMSE exceeds that of the constant training mean by 0.109 flares. The data do not support applying the fitted model to another period without re-estimating its coefficients.
+The data give little support to constant error variance. Equality of variance and mean is a property of the Poisson distribution and is not required by OLS. Unequal variance alone does not establish bias in the OLS estimates. On known classes, 13 records with at least two events account for 79.8\% of the squared error. The first term of Eq.~\eqref{eq:floor} accounts for 76.6\% of the same total. These percentages refer to different decompositions and cannot be added.
 
 \newpage
-\section{Coefficient stability and forecast limits}
-The analysis focuses on the three largest absolute standardised coefficients $w_j$. Let $W$ indicate E/F, $B$ indicate D/E/F, $A$ denote an asymmetric penumbra and $S$ unchanged activity. The letters in Table~\ref{tab:stability} stand for binary features, with pairs denoting their products.
+\section{Coefficient stability and transfer}
+The largest absolute standardised coefficient was examined for each term. The model was refitted with fixed settings on 500 bootstrap samples of training profiles. Since coefficients are constrained to be nonnegative, $P$ denotes the percentage of estimates above $10^{-8}$. Sensitivity was assessed by dropping the column $q$ with the largest absolute correlation $r$ with the feature and refitting. Let $M$ indicate a mature penumbra.
 
-The model was refitted with the chosen settings on 400 bootstrap samples of complete training profiles. Since coefficients are constrained to be nonnegative, the relevant measure is how often an estimate exceeds numerical zero. For each feature, the column $q$ with the largest absolute correlation $r$ with that feature was also removed. Coefficients were then refitted on the full training sample.
+\resulttable{tab:stable}{Coefficients before and after removing $q$. The row for $I_2$ describes the probability model, that for $I_3$ the additional count. The interval refers to the original coefficient $\beta$}{lrrrrlrr}{
+Feature & $\beta$ & $s_j\beta$ & 95\% interval & $P$, \% & $q$ & $r$ & $\beta_{-q}$\\\midrule\rowsstable}
+Both coefficients are positive in all 500 fits (Table~\ref{tab:stable}). Removing $I_2M$ changes the contribution of $I_2$ from 0.0184 to 0.0200. Removing $I_3S$ raises the coefficient of $I_3$ from 0.2710 to 0.3802. Some of the contribution assigned to the interaction shifts to the main effect. An individual coefficient does not describe the total contribution of a feature in the presence of interactions.
 
-\resulttable{tab:stability}{Contributions in flares per region per day before ($\beta$) and after ($\beta_{-q}$) omitting column $q$. The interval refers to $\beta$. The percentage $P$ counts estimates with $\beta>10^{-8}$}{lrrrrlrr}{
-Feature & $w$ & $\beta$ & 95\% interval & $P$, \% & $q$ & $r$ & $\beta_{-q}$\\\midrule\rowsstability}
-Omitting $WS$ raises the coefficient of $W$ from 0.227 to 0.251. Omitting $BS$ raises the coefficient of $AS$ from 0.172 to 0.194. The estimates retain their order of magnitude. The total contribution of $W$ depends on other features. For instance, unchanged activity adds the $WS$ term of 0.173 to the main contribution of 0.227. An isolated coefficient cannot identify the causal effect of group size.
+All 227 known-class and 43 class F records are new to training on their ten original codes. After pooling levels and removing constants, 84 and 17 records, respectively, have unseen feature vectors. On these 17 class F records RMSE is 0.995 against 0.898 for the training mean.
+
+The second UCI file covers 13 February to 27 March 1969. Of 323 records, 71 shared profiles with 1978 and were excluded. The remaining 252 records cover 134 profiles. Only 95 have new vectors after encoding. On these, RMSE is 0.641 against 0.457 for the training mean. The model also loses to the mean on all 252 records. Transfer runs backwards in time and period effects cannot be separated from differences in data quality.
 
 \section{Conclusions}
-The constrained linear model produces positive forecasts for all 48,384 combinations of codes in the dictionary, including combinations that may never occur on the Sun. Outer-fold RMSE falls from 0.767 to 0.756 flares per region per day. On familiar classes, the difference from the previous model is only 0.00045. Ridge achieves lower RMSE there (0.696 versus 0.715), but with no sign constraint it gives negative predictions in 4.8\% of cases.
+For 227 records in known classes, the selected sum closely estimates how often flares occur. Most of the shortfall in the total comes from additional events. All 48,384 combinations of dictionary codes yield admissible forecasts, including combinations that may never occur in nature.
 
-Variation within identical profiles accounts for 77.3\% of the final model's squared error on the familiar-class test. Distinguishing outcomes with identical codes requires additional information about the region. For class F, the predicted mean approaches the observed mean, yet individual predictions remain imprecise. On the earlier period the model loses its advantage over a constant forecast.
-
-\textbf{Reproducibility.} The calculations used Python 3.12.14, NumPy 2.2.6, SciPy 1.15.3 and scikit-learn 1.6.1. The command \texttt{make reproduce} fits all models from scratch, checks the results and builds both reports. The command \texttt{make reports} rebuilds the two documents from saved results using Tectonic.
+Test RMSE is 0.71786 for the selected sum and 0.71450 for the prior model. The additional weighted direct regression achieves 0.70270, but its advantage does not carry over to the outer folds or the earlier period. Distinguishing outcomes at identical codes requires more information about the region. The data do not establish a consistent gain on new observations.
 
 \section*{References}
+\small\raggedright\setlength{\parskip}{1pt}
 \noindent [1] \href{https://ckpeiika.github.io/pages/ml-assignments.html\#variant-25}{Course assignments. Assignment 1, variant 25, Solar Flares}.\par
-\noindent [2] \href{https://ckpeiika.github.io/lectures/ml2026/lecture_2.pdf}{Machine Learning in Mechanics. Lecture 2, Linear Regression}.\par
-\noindent [3] \href{https://doi.org/10.24432/C5530G}{Solar Flare. UCI Machine Learning Repository, 1989. DOI 10.24432/C5530G}. Variable definitions in \texttt{flare.names}. Licensed under CC BY 4.0.\par
-\noindent [4] \href{https://www.sidc.be/educational/classification.php}{Royal Observatory of Belgium. Sunspot Group Classification}.\par
-\noindent [5] \href{https://doi.org/10.1007/BF00158405}{McIntosh P. S. The classification of sunspot groups. Solar Physics. 1990. Vol. 125. P. 251--267}.
+\noindent [2] \href{https://doi.org/10.24432/C5530G}{Solar Flare. UCI Machine Learning Repository, 1989. DOI 10.24432/C5530G}. Codebook \texttt{flare.names}. CC BY 4.0.\par
+\noindent [3] \href{https://www.sidc.be/educational/classification.php}{Royal Observatory of Belgium. Sunspot group and flare classifications}.\par
+\noindent [4] \href{https://doi.org/10.1007/BF00158405}{McIntosh P. S. The classification of sunspot groups. Solar Physics. 1990. Vol. 125. P. 251--267}.\par
+\noindent [5] \href{https://ckpeiika.github.io/lectures/ml2026/lecture_2.pdf}{Machine Learning in Mechanics. Lecture 2, Linear Regression}.\par
+\noindent [6] \href{https://github.com/st117174/applied-machine-learning/tree/f4758af9e4027bd38c0ebafdfcc2eb8115ba2d6d/ml_assignments/task_01_solar_flares}{Boda A. Predicting C-class solar flare counts. Reference predictions, revision f4758af}.
 \end{document}

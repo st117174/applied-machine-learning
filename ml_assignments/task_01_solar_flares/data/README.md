@@ -13,9 +13,9 @@ The first line of each file gives the observation period. Row numbers in the res
 | File | Period in the header | Records | Distinct profiles | Role |
 |---|---|---:|---:|---|
 | [flare.data2](flare.data2) | 19 August – 23 December 1978 | 1,066 | 244 | Primary sample. UCI reports more extensive error correction for this period. |
-| [flare.data1](flare.data1) | 13 February – 27 March 1969 | 323 | 157 | Earlier period reserved for a separate evaluation of the fitted models. |
+| [flare.data1](flare.data1) | 13 February – 27 March 1969 | 323 | 157 | Earlier period used as a transfer check in both studies. |
 
-The [1978 split](../results/splits.csv) assigns entire profiles to training (796 records), testing within the represented Zürich classes (227) or testing on class F (43). The [1969 split](../results/archive_split.csv) excludes 71 records from 23 profiles also present anywhere in 1978. The remaining 252 records cover 134 distinct profiles. The [evaluation script](../src/score_counts.py) saves predictions before reading the 1969 response column.
+The [1978 split](../results/splits.csv) assigns entire profiles to training (796 records), testing within the represented Zürich classes (227) or testing on class F (43). The [1969 split](../results/archive_split.csv) excludes 71 records from 23 profiles also present anywhere in 1978. The remaining 252 records cover 134 distinct profiles. The [evaluation script](../src/evaluate.py) saves predictions before reading the 1969 response column. Both test sets and the earlier archive have been evaluated in previous studies.
 
 Profile separation applies to the ten recorded codes. The tenth code, area of the largest spot, is always 1 in 1978, so it drops out of the fitted design. In 1969 it equals 2 in 244 of the 252 retained records. Comparing only the first nine fields, 127 retained records match a training profile, 43 match one of the two 1978 test sets and 82 have no match in 1978. The comparison evaluates transfer to an earlier period under different data correction practices. Neither file identifies individual regions or gives a date for each record, so chronological forecasting and independence of observations cannot be established.
 

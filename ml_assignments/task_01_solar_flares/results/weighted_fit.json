@@ -1,0 +1,35 @@
+{
+  "procedure": "original",
+  "outer_rmse": {
+    "original": 0.7558308913819526,
+    "weighted": 0.7566460233450809,
+    "direct": 0.7625777363119037
+  },
+  "selected": [
+    {
+      "power": 1.0,
+      "first": 34,
+      "extra": 12,
+      "count": 19,
+      "rmse": 0.7468674932808158,
+      "direct_rmse": 0.7520331550524004,
+      "outer": -1
+    },
+    {
+      "power": 0.5,
+      "first": 40,
+      "extra": 11,
+      "count": 33,
+      "rmse": 0.7473363641749481,
+      "direct_rmse": 0.7519285317622387,
+      "outer": -1
+    }
+  ],
+  "elapsed_seconds": 70.515,
+  "hashes": {
+    "VARIANCE.md": "4f76114b14ecc2cd2afb71d46576ebf898169f63e62017f90ec488552b0fadb3",
+    "results/weighted.joblib": "1e10b85339a5fa85b5696e0abf9e0eb4d957636b459b971662726e05e55c4148",
+    "results/weighted_outer.csv": "f667349ec48e5b0bad4320bd415b3c3886e09b0930622517e64807382dbd7e03",
+    "results/weighted_search.csv": "9c9b437e564181e77de2916ad821927f10c84b3556acb35ec6a6aa398c7fb43f"
+  }
+}

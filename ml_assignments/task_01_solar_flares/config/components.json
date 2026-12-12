@@ -1,0 +1,29 @@
+{
+  "designs": [
+    "ends",
+    "persistence",
+    "activity",
+    "structure",
+    "cross",
+    "pairs"
+  ],
+  "penalties": [
+    3,
+    1,
+    0.3,
+    0.1,
+    0.03,
+    0.01,
+    0.003,
+    0.001
+  ],
+  "folds": 5,
+  "seeds": [
+    null,
+    25101,
+    25102
+  ],
+  "resampling_seed": 25161,
+  "model_resamples": 500,
+  "paired_resamples": 5000
+}

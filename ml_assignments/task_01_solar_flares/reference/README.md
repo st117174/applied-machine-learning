@@ -1,0 +1,5 @@
+# SPbU · Paired comparison with the earlier count model
+
+[Published forecasts](https://github.com/st117174/applied-machine-learning/blob/f4758af9e4027bd38c0ebafdfcc2eb8115ba2d6d/ml_assignments/task_01_solar_flares/results/count_predictions.csv) belong to the preceding nonnegative linear fit with Poisson loss. The archived table is included without changes. Column `count` contains that model's predictions. The earlier Elastic Net column `previous` does not enter the comparison.
+
+SHA-256 of `count_predictions.csv` is `dbe0acaa253dcea0c35204044eefaed4c4b66be1beaffe7193afdc0463c42591`. Neither training script reads this file. [Evaluation](../src/evaluate.py) verifies the hash and joins forecasts by sample, record, profile, outcome, repetition and fold only after new predictions are fixed. The previous [source revision](https://github.com/st117174/applied-machine-learning/tree/f4758af9e4027bd38c0ebafdfcc2eb8115ba2d6d/ml_assignments/task_01_solar_flares) contains the original training code and dependencies.

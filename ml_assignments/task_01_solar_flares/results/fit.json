@@ -1,0 +1,43 @@
+{
+  "choices": [
+    40,
+    10,
+    32
+  ],
+  "setting": [
+    [
+      "pairs",
+      3
+    ],
+    [
+      "persistence",
+      0.3
+    ],
+    [
+      "cross",
+      3
+    ]
+  ],
+  "separate": [
+    25,
+    10,
+    32
+  ],
+  "mean": 0.2814070351758794,
+  "occurrence": 0.1620603015075377,
+  "rows": 796,
+  "profiles": 172,
+  "hashes": {
+    "config/components.json": "bd552a004f5b560683f793042daa7029e6c0754224bc1f901517e211f0fca271",
+    "config/experiment.json": "a4289747901ba6ba710dfc621e476272eacdc9db859705436782adf89438c8a4",
+    "PROTOCOL.md": "32288a3384370f511821377c9bf8d4f4d13e684fcbb8ccb97cd7a2b88ebb6eed",
+    "results/model.joblib": "1304dd4ae522e543f58276f49812383fd2ad2ff5edb4529d53efd2ea557657c9",
+    "results/separate.joblib": "6cc3de1fe26a1221befedf23342b9c1ec5a672cc23acddbb270828a59ecad1cb",
+    "results/outer.csv": "9463a4f909667861ebe74c8c2f4099e3c27b884366e2c16779013edd0a9df11c",
+    "results/validation.npz": "e7b49fcbccd4c887eaa64b446281b3568b8f39fb402b6fbfbf565a491e7281f8"
+  },
+  "seconds": 54.423,
+  "python": "3.12.14",
+  "platform": "Darwin",
+  "machine": "arm64"
+}

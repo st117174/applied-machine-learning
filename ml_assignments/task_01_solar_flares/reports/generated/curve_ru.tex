@@ -1,9 +1,9 @@
 \begin{tikzpicture}
-\begin{axis}[width=.85\linewidth,height=5.1cm,xmode=log,log basis x=10,xlabel={Сила штрафа $\alpha$},ylabel={RMSE, вспышки},legend pos=north east,ymajorgrids,grid style={gray!25}]
+\begin{axis}[width=.84\linewidth,height=5.05cm,xlabel={Штраф $\alpha$},ylabel={RMSE, вспышки},xmode=log,log basis x=10,ymajorgrids,grid style={gray!30},legend pos=north east]
 \pgfkeys{/pgf/number format/use comma}
-\addplot[black,mark=o] coordinates {(0.1,0.767565) (1,0.767454) (10,0.766573) (100,0.761761) (1000,0.764209)};
-\addlegendentry{Степень 1}
-\addplot[black,dashed,mark=triangle] coordinates {(0.1,1.03192) (1,1.01391) (10,0.937177) (100,0.815375) (1000,0.759125)};
-\addlegendentry{Степень 2}
+\addplot[black,dashed,mark=square*] coordinates {(0.1,0.6422303) (1,0.6423129) (10,0.6435144) (100,0.6532993) (1000,0.6871818)};
+\addlegendentry{Обучение}
+\addplot[black,mark=o] coordinates {(0.1,1.03192) (1,1.013913) (10,0.937177) (100,0.8153751) (1000,0.7591249)};
+\addlegendentry{Проверка}
 \end{axis}
 \end{tikzpicture}

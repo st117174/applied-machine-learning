@@ -1,27 +1,45 @@
-"""Predict future C-class counts for one documented UCI feature vector."""
+"""Predict the 24-hour C-class count for the ten codes in the UCI dictionary."""
 
 import argparse
+import json
 
 import joblib
 import pandas as pd
 
-from data import FIELDS, OUT
+from compare import load_procedure
+from data import CATEGORIES, FIELDS, OUT
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("codes", nargs=10, help=", ".join(FIELDS))
-    version = parser.add_mutually_exclusive_group()
-    version.add_argument(
-        "--previous", action="store_true", help="Use the expanded Elastic Net fit"
+    parser.add_argument(
+        "--method",
+        choices=["selected", "original", "weighted", "direct"],
+        default="selected",
+        help="Select by training validation, or inspect a fixed comparison procedure",
     )
-    version.add_argument(
-        "--original", action="store_true", help="Use the original additive fit"
+    parser.add_argument(
+        "--details", action="store_true", help="Include the occurrence and excess forecasts"
     )
     args = parser.parse_args()
-    name = "model" if args.original else "refined" if args.previous else "count"
-    model = joblib.load(OUT / f"{name}.joblib")
-    print(f"{model.predict(pd.DataFrame([args.codes], columns=FIELDS))[0]:.6f}")
+    for feature, code, levels in zip(FIELDS, args.codes, CATEGORIES, strict=True):
+        if code not in levels:
+            parser.error(f"{feature}: expected one of {levels}")
+    x = pd.DataFrame([args.codes], columns=FIELDS)
+    name, weighted = load_procedure()
+    if args.method != "selected":
+        name = args.method
+    model = joblib.load(OUT / "model.joblib") if name == "original" else weighted
+    first, extra, direct = model.components(x)[0]
+    value = direct if name == "direct" else first + extra
+    if args.details:
+        output = dict(procedure=name, expected_count=value)
+        if name != "direct":
+            output.update(event_probability=first, expected_excess=extra)
+        print(json.dumps(output, indent=2))
+    else:
+        print(f"{value:.6f}")
 
 
 if __name__ == "__main__":

@@ -4,38 +4,36 @@ Boda Aleksandr (Sándor) · Group 23.Б12-мм · st117174
 
 [Assignment 1, variant 25](https://ckpeiika.github.io/pages/ml-assignments.html#variant-25) · [English report](reports/report_en.pdf) · [Russian report](reports/report_ru.pdf) · [Русское описание](README.ru.md)
 
-## Objective and findings
+## Forecast
 
-Ten categorical descriptors of a solar active region are used to estimate the mean number of C-class flares it will produce in the next 24 hours. An estimate of 0.3 corresponds to about three events per ten comparable observations. The analysis evaluates predictions without rounding.
+The model uses ten categorical descriptors of a solar active region to predict the number of C-class flares it will produce in the following 24 hours. It estimates the probability of at least one event and the mean number of additional events separately. A record with four events contributes 1 and 3. A record without events contributes two zeros. Adding the two predictions gives the expected count per record. Predictions are scored without rounding.
 
-The forecast is linear in its coefficients. Each feature indicates a category or a combination of categories. For example, a shared indicator allows the model to estimate the contribution of a large longitudinal extent from class E while all class F observations are held out. The transfer test examines this assumption. Coefficient constraints guarantee a positive forecast without clipping.
+Both terms are linear in their coefficients. The occurrence model uses binary features with all pairwise products. The additional count model uses group morphology, unchanged activity and their interactions. Constraints keep probabilities between zero and one and counts nonnegative. An alternative weighted regression predicts the count directly, giving less weight to classes with high variance during fitting.
 
-The selection criterion is root mean squared error (RMSE), in flares per region per day. Lower values indicate smaller errors under this criterion. The constant baseline predicts the training mean. The previous Elastic Net model penalises both the absolute values and the squares of the coefficients.
+## Results on matched records
 
-| Sample | Records | Mean RMSE | Previous Elastic Net RMSE | New model RMSE |
-|---|---:|---:|---:|---:|
-| Outer validation folds | 796 | 0.82312 | 0.76744 | 0.75617 |
-| Unseen profiles in familiar classes | 227 | 0.75809 | 0.71495 | 0.71450 |
-| Class F | 43 | 1.35452 | 1.27682 | 1.23852 |
-| Earlier observations from 1969 | 252 | 0.45182 | 0.56744 | 0.56110 |
+The selection criterion is root mean squared error (RMSE), in flares per region per day. Each row has equal weight during evaluation. Lower values indicate smaller errors. The prior model is the previously published linear regression with Poisson loss.
 
-On familiar classes, the difference from the previous model is only 0.00045. Resampling whole profiles gives an interval for the difference that includes zero. Ridge regression with all pairwise products achieves a lower RMSE of 0.69570, but 11 of its 227 predictions are negative. The test results were excluded from model selection.
+| Sample | Records | Training mean | Prior model | Sum | Weighted sum | Weighted direct |
+|---|---:|---:|---:|---:|---:|---:|
+| Outer validation folds | 796 | 0.82312 | 0.75617 | 0.75583 | 0.75665 | 0.76258 |
+| Known classes | 227 | 0.75809 | 0.71450 | 0.71786 | 0.71569 | 0.70270 |
+| Class F | 43 | 1.35452 | 1.23852 | 1.23132 | 1.22637 | 1.22408 |
+| 1969 archive | 252 | 0.45182 | 0.56110 | 0.53244 | 0.53428 | 0.57846 |
 
-On class F, mean signed error moved from −0.416 to +0.027, while mean absolute error increased from 0.927 to 0.986. On the 1969 sample the constant training mean has lower RMSE than either fitted model. The results do not support transferring the fitted coefficients unchanged to a different period.
+The outer training folds selected the unweighted sum. Its RMSE differs from the prior model by −0.00034. The interval for that difference under profile resampling includes zero. On known classes the chosen sum increased test RMSE by 0.00336. Weighted direct regression reduced it by 0.01180 and reduced mean absolute error (MAE) from 0.3357 to 0.3257. Its advantage did not persist in the outer folds or the 1969 archive. The Ridge control achieved test RMSE of 0.69570 but produced 11 negative predictions in 227 records.
 
-## Data and evaluation
+On the test of known classes the probabilities sum to 30.79 against 31 records with events. The forecast for additional events totals 19.63 against 25 observed. The total forecast is 50.42 for 56 actual flares, compared with 45.59 for the prior model. Agreement in aggregate does not imply accurate forecasts for individual regions.
 
-The main sample is `flare.data2` from 1978 in the [UCI Solar Flare dataset](https://doi.org/10.24432/C5530G). All three future counts are excluded from the predictors. The [data notes](data/README.md) document provenance, the CC BY 4.0 licence, file checksums and data quality.
+## Data and model selection
 
-A profile is a combination of ten input codes. All rows of a profile stay together during splitting and validation. Of the 44 test profiles in familiar classes, 14 have different observed counts across records. Variation within profiles accounts for 77.3% of the new model's squared error on this test. Individual dates and region identifiers are unavailable. Grouping by profile cannot guarantee independence between physical regions.
+The main file from [UCI Solar Flare](https://doi.org/10.24432/C5530G) is `flare.data2` from 1978. All three future counts are excluded from the inputs. A profile is a combination of the ten input codes. All rows of a profile stay together during splitting and validation. Fourteen of 44 test profiles have different observed counts across records. Within-profile variation accounts for 76.6% of the selected model's squared error on this test. Dates and region identifiers are unavailable for individual records. The [data notes](data/README.md) cover sources, the CC BY 4.0 licence, checksums and data quality.
 
-The [study protocol](PROTOCOL.md) describes the three successive experiments. Training compares 48 configurations of the nonnegative model. The selected design uses interactions, Poisson loss and a quadratic penalty of strength 1. The loss targets the conditional mean without assuming that variance equals the mean. Selection is repeated inside each of 15 outer folds. The three forecasts per row are treated as dependent.
-
-Results for both 1978 tests were known from earlier work. For a separate transfer test, 71 rows in `flare.data1` with profiles present anywhere in 1978 were excluded. The initial evaluation saved forecasts before reading the 1969 outcomes. After feature transformation, 109 of the remaining 252 rows have vectors absent from training. Scores for this subset are an additional diagnostic that did not affect the model.
+All Zurich class F records are held out. The test on known classes uses 20% of the remaining profiles. Training uses three five-fold partitions of whole profiles. Within each outer training partition the search compares 2,304 pairs of settings. The subsequent comparison between procedures uses the same outer folds, limiting the independence of this evaluation. Earlier test scores were known. The search uses neither test outcomes nor the [published forecasts](reference/README.md). Evaluation on 1969 data measures transfer backwards in time.
 
 ## Reproduction
 
-Run the following commands in this directory. The study used Python 3.12.14, Make and Tectonic 0.17.0. The first run requires internet access to install the libraries and fetch TeX packages and New Computer Modern fonts. All input data are included.
+Run the following commands in this directory. The study used Python 3.12.14, Make and Tectonic 0.17.0. The data and fitted models are included. Internet access is needed to install dependencies and fetch TeX packages and New Computer Modern fonts on first use.
 
 ```sh
 python3.12 -m venv .venv
@@ -46,21 +44,22 @@ make reproduce PYTHON=python
 
 | Command | Purpose |
 |---|---|
-| `make train PYTHON=python` | Fit all models from scratch, compare forecasts and compute error intervals |
-| `make check PYTHON=python` | Test the implementation, verify partitions and recompute predictions and metrics from saved fits |
-| `make reports PYTHON=python` | Regenerate tables, figures and both reports from saved results without training |
+| `make train PYTHON=python` | Fit all models from scratch, evaluate predictions and calculate intervals |
+| `make check PYTHON=python` | Verify partitions, numerical solutions, predictions and scores |
+| `make reports PYTHON=python` | Build both reports from saved results without fitting |
 
-The following example uses the field order in the [UCI codebook](data/flare.names) and returns 0.075787 flares per day. Use `--previous` for the previous Elastic Net or `--original` for the initial additive fit.
+The example follows the input order in the [UCI codebook](data/flare.names). The first command returns 0.102049 flares to six decimal places and shows both terms. The second returns 0.089984 from the weighted direct regression. Use `--method weighted` to inspect the weighted sum.
 
 ```sh
-python src/predict.py H A X 1 3 1 1 1 1 1
+python src/predict.py H A X 1 3 1 1 1 1 1 --details
+python src/predict.py H A X 1 3 1 1 1 1 1 --method direct
 ```
 
 ## Research materials
 
-- [Settings](config/counts.json), [initial grid](config/experiment.json), [dependencies](requirements.txt) and [assignment checklist](CHECKLIST.md).
-- [Model](src/count_model.py), [training](src/train_counts.py), [evaluation](src/score_counts.py), [profile audit](src/profile_audit.py) and [tests](tests).
-- [Run parameters and checksums](results/count_selection.json), [fitted model](results/count.joblib), [coefficients](results/count_coefficients.csv) and [stability analysis](results/count_stability.csv).
-- [Fold assignments](results/count_folds.csv), [search results](results/count_search.csv), [choices by outer fold](results/count_choices.csv) and [archive split](results/archive_split.csv). In the search table `outer=-1` denotes selection on the entire training partition.
-- [Predictions](results/count_predictions.csv), [metrics](results/count_metrics.csv), [paired intervals](results/count_intervals.csv), [feature overlap](results/count_support.csv) and [control models](results/metrics.csv). Residuals are observed minus predicted counts. Bias uses the opposite sign.
+- [Protocol](PROTOCOL.md), [variance experiment](VARIANCE.md), [assignment checklist](CHECKLIST.md), [settings](config) and [dependencies](requirements.txt).
+- [Model](src/components.py), [selection](src/train.py), [weighted procedures](src/weighted.py), [controls](src/controls.py) and [tests](tests).
+- [Fitted sum](results/model.joblib), [weighted fits](results/weighted.joblib), [selected settings](results/fit.json) and [comparison of procedures](results/weighted_fit.json). The value `outer=-1` in the search tables denotes the full training partition.
+- [Main scores](results/metrics.csv) and [weighted comparison](results/comparison.csv). In the first table `direct` denotes the unweighted direct fit over six designs. In the second table and the command line it denotes the extended search over eight designs with tuned weights. The label `prior` refers to the previous publication and `original` to the new unweighted sum.
+- [Error components](results/components.csv), [event totals](results/totals.csv), [errors by count](results/by_count.csv), [intervals for the sum](results/intervals.csv) and [direct forecast intervals](results/direct_intervals.csv). Residuals are observed minus predicted counts. Bias uses the opposite sign.
 - [English source](reports/report_en.tex) and [Russian source](reports/report_ru.tex). The root [report.pdf](report.pdf) is a copy of the Russian report.

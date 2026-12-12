@@ -1,18 +1,24 @@
-test_candidate_choice (test_analysis.TestFlareStudy.test_candidate_choice) ... ok
-test_final_predictions_and_metrics (test_analysis.TestFlareStudy.test_final_predictions_and_metrics) ... ok
-test_group_cv_and_nested_splits (test_analysis.TestFlareStudy.test_group_cv_and_nested_splits) ... ok
-test_inverse_transforms (test_analysis.TestFlareStudy.test_inverse_transforms) ... ok
-test_model_inputs_exclude_future_outputs (test_analysis.TestFlareStudy.test_model_inputs_exclude_future_outputs) ... ok
-test_partitions_are_disjoint_and_complete (test_analysis.TestFlareStudy.test_partitions_are_disjoint_and_complete) ... ok
-test_intercept_floor_without_events (test_counts.TestCountFit.test_intercept_floor_without_events) ... ok
-test_optimum_by_feasible_differences (test_counts.TestCountFit.test_optimum_by_feasible_differences) ... ok
-test_complete_dictionary (test_counts.TestCountStudy.test_complete_dictionary) ... ok
-test_grid_and_selection (test_counts.TestCountStudy.test_grid_and_selection) ... ok
-test_inner_membership_and_selected_scores (test_counts.TestCountStudy.test_inner_membership_and_selected_scores) ... ok
-test_outer_holdouts_and_paired_predictions (test_counts.TestCountStudy.test_outer_holdouts_and_paired_predictions) ... ok
-test_reloaded_model_and_weights (test_counts.TestCountStudy.test_reloaded_model_and_weights) ... ok
+test_constant_inputs (test_components.ComponentTests.test_constant_inputs) ... ok
+test_direct_constrained_minimum (test_components.ComponentTests.test_direct_constrained_minimum) ... ok
+test_exported_fit (test_components.ComponentTests.test_exported_fit) ... ok
+test_training_fit (test_components.ComponentTests.test_training_fit) ... ok
+test_interactions_and_inverse (test_controls.ControlTests.test_interactions_and_inverse) ... ok
+test_least_squares_and_sparse_penalties (test_controls.ControlTests.test_least_squares_and_sparse_penalties) ... ok
+test_pair_design_is_fitted_per_fold (test_controls.ControlTests.test_pair_design_is_fitted_per_fold) ... ok
+test_scores_and_grid (test_controls.ControlTests.test_scores_and_grid) ... ok
+test_transformed_ridge_by_normal_equations (test_controls.ControlTests.test_transformed_ridge_by_normal_equations) ... ok
+test_class_variation (test_observations.ObservationTests.test_class_variation) ... ok
+test_contrasts_by_resampling_rows_of_whole_profiles (test_observations.ObservationTests.test_contrasts_by_resampling_rows_of_whole_profiles) ... ok
+test_profile_bounds (test_observations.ObservationTests.test_profile_bounds) ... ok
+test_profile_example (test_observations.ObservationTests.test_profile_example) ... ok
+test_quality (test_observations.ObservationTests.test_quality) ... ok
+test_blocks_and_refits (test_weighted.WeightedTests.test_blocks_and_refits) ... ok
+test_predictions_on_all_codes (test_weighted.WeightedTests.test_predictions_on_all_codes) ... ok
+test_selection_and_integrity (test_weighted.WeightedTests.test_selection_and_integrity) ... ok
+test_variances_and_weighted_products (test_weighted.WeightedTests.test_variances_and_weighted_products) ... ok
+test_weighted_optimality (test_weighted.WeightedTests.test_weighted_optimality) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 1.241s
+Ran 19 tests in 5.049s
 
 OK
