@@ -197,7 +197,14 @@ def render(e):
     ):
         for j, s in enumerate(main.itertuples()):
             a = h[h.key == s.key]
-            b.plot(a.epoch, a[col], color=str(0.15 * j), lw=1, ls=["-", "--", ":", "-.", "-"][j])
+            b.plot(
+                a.epoch,
+                a[col],
+                color=str(0.15 * j),
+                lw=1,
+                ls=["-", "--", ":", "-.", "-"][j],
+                label=str(s.seed),
+            )
             b.scatter(s.stop, a[col].iloc[-1], c="k", marker="x", s=14, lw=0.9)
             if col == "valid":
                 b.scatter(
@@ -210,6 +217,7 @@ def render(e):
                     zorder=4,
                 )
         b.set(title=title, xlabel=t("Эпоха", "Epoch"))
+    ax[1, 0].legend(ncol=2, loc="upper left", columnspacing=0.7, handlelength=1.6)
     e.save(fig, "learning")
     fig, ax = panels(2, height=1.88)
     for b, key in zip(ax, ["width256", "lr0.1"]):
@@ -223,7 +231,7 @@ def render(e):
             xlabel=t("Эпоха", "Epoch"),
             ylabel=t("Потери", "Loss"),
         )
-        b.legend(loc="best")
+    ax[1].legend(loc="upper right")
     e.save(fig, "failure")
     fig, ax = panels(2, height=3.85, rows=2)
     for j, part in enumerate(["test", "late"]):
