@@ -1,0 +1,89 @@
+\documentclass[12pt,a4paper]{article}
+\newif\ifru\rufalse
+\def\langcode{en}
+\usepackage[english]{babel}
+\input{layout}
+\input{generated/values_en}
+\begin{document}
+\makecover{6}{25}{Adapting Bonsai 2 2B for short answers on the Russian chemistry examination}
+\abstractpage{CHEMISTRY, UNIFIED STATE EXAMINATION, LANGUAGE MODEL, LOW-RANK ADAPTATION}
+
+This study tests whether short-answer formatting transfers from practice exercises to official demonstration papers for Russia's Unified State Examination. The 2026 and 2027 documents contain 67 eligible items when all alternatives are counted. After adaptation, the number of outputs containing only digits and an optional decimal comma rose from six to 47. Only two answers matched the keys. Scores were 1 out of 42 and 1 out of 43 across all alternatives, or 1 out of 35 and 0 out of 36 using the first alternative at each number.
+\contentspage
+\unit{INTRODUCTION}
+Part one of the Russian chemistry examination accepts numbers, sets of option indices and ordered sequences. A response can name the right substance and lose credit through extraneous text. Conversely, a well-formed string can encode an incorrect choice.
+
+The study measures how output format and raw examination marks change when a small subset of parameters in Bonsai 2 2B is adapted [1, 2]. To distinguish these effects, we first compare instructions and stopping rules with the original weights. Both models then use the selected settings on identical inputs extracted from complete papers published by the Federal Institute for Educational Measurements (FIPI) [3, 4].
+
+\topic{Exam papers and scoring rules}
+Both complete papers were reserved for testing before experimentation. Part one covers items 1--28. Numbers 19, 20, 24 and 28 each have two alternatives, and number 25 has three. Suffixes a, b and c follow printed order. We score each alternative separately. As a candidate would encounter one question per number, we also report a score using only the first alternatives.
+
+Exclusions cover extended responses 29--34 and item 16 in 2026, where drawn bonds determine substituent positions. The 2027 scheme at number 16 can be read from text. Both versions of item 21 remain eligible because the acidity scale only illustrates the question. Of the 67 inputs, \Distinct{} have distinct extracted texts. Repeated questions from the two years remain together in the test set.
+
+Items 6--8, 14, 15 and 22--24 carry two raw marks. A single substitution in a string of the required length earns one mark. Other errors earn zero. The remaining items carry one mark for a correct answer. Digit order is immaterial for 1, 3, 4, 11--13 and 18. Keys come from printed page 21 of each document [3, 4]. Missing items receive zero.
+
+The scorer removes surrounding whitespace only. A separate count records strings consisting of digits with an optional comma between two groups of digits. This numeric syntax test does not check the required length, range of indices or rounding precision.
+
+\topic{Question extraction and practice data}
+The program accepts the original PDF with a text layer. It splits facing pages at the centre and identifies question numbers in the left margin. Glyph positions determine lines, with indices anchored to nearby characters and reaction conditions aligned with arrows. The nine-cell table retains its numbering in row order. Shared context includes the list of elements for items 1--3, the explanation of acidity on the pH scale for item 21, and rounding rules and chlorine mass for items 26--28.
+
+Extraction stops before part two or the scoring section. Text hashes verify identical inputs to both models. Scoring loads the keys separately. All 67 eligible items were found. Matching hashes establish consistency but cannot rule out errors in the linear representation of chemical schemes. Complete PDFs with their reference tables remain available locally. Scans are unsupported.
+
+Training comprises 32 exercises each on molar masses, selecting two metals and matching elements to families. Keys follow from integer atomic masses and stoichiometric indices or explicit property lists. Validation uses six items each on counting atoms, selecting metal hydroxides and classifying hydrocarbons. Three further questions are reserved for demonstration.
+
+This split tests the transfer of answer formats across exercise types. Training includes neither decimal commas nor four-digit matches. We cannot exclude prior exposure to individual examination questions during pretraining of the base model.
+
+\topic{Model and adaptation method}
+The experiment uses the language component of the Prism ML Ternary Bonsai 2 2B transformer. A transformer maps text fragments called tokens to vectors that incorporate the preceding context. The last vector determines the scores of possible next tokens. The base revision [2] is
+
+\begin{center}\small\texttt{1c6cbae21f8c38830ce337972b46fdae7b18eaaa}\end{center}
+
+The original file occupies 1,200,284,784 bytes. The official MLX release packs ternary weights into two-bit groups of 128 values. The supplied runtime applies matching Hadamard transforms, orthogonal changes of the input basis.
+
+The update targets 12 output rows representing ten digits, the comma and the end-of-response token. Let $h$ be a vector of 2,048 hidden coordinates and $\ell$ the original token scores before normalisation. For the selected indices $J$ the update is
+
+\begin{equation}
+ \ell'_J=\ell_J+hAB,\qquad A\in\mathbb R^{2048\times8},\quad B\in\mathbb R^{8\times12}.
+\end{equation}
+
+The product has rank at most eight. Only the 16,480 output adapter parameters are trained. Base weights and other scores remain fixed, leaving the full vocabulary available for generation. During training, the hidden states for each question and correct answer prefix are computed once. The contribution of untouched rows to the exponential normaliser is retained exactly as one log sum per position.
+
+The objective is the mean negative log probability of the correct next token at 326 answer positions including termination. Adam uses gradient moments with step size 0.002, batches of 32 positions and seed 625. At evaluation the highest-scoring next token is selected using the previously generated tokens.
+
+\topic{Choosing the instruction and checkpoint}
+Instruction A requests a short answer. Instruction B specifies a number or a sequence of digits without explanation or units. Setting C keeps the same wording and adds a newline as a stopping condition. The limit is 16 tokens in all cases. The original conversation template is used with the separate reasoning mode disabled.
+
+On validation, instruction A often elicited an explanation. With B, the base model printed 3 twice on separate lines for ozone. This prompted the test of setting C before evaluating either exam paper. C yielded two correct answers instead of zero. Each exact match earns one of 18 validation marks. Ties are resolved by the number of numeric outputs.
+\tabbox{validation}{Validation results. Epoch zero denotes the original weights. The last three columns count correct answers by task type.}{lrrrrrr}{Setting & Epoch & Marks & Numeric & Number & Choice & Match}
+\art{validation}{Training loss and validation counts for setting C. Adapted checkpoints were scored at epochs 1, 4 and 8.}
+The final checkpoint ranked highest among the three adapters. At epoch eight it matched the original score and raised the numeric count from ten to 18. Minimum training loss at epoch seven alone cannot establish performance on chemistry questions.
+\topic{Results on held-out papers}
+Both models received identical questions and setting C. They generated answers without access to the keys. The results file retains both original outputs for every item.
+\tabbox{scores}{Items, numeric outputs, fully correct answers, raw marks obtained and maximum possible marks.}{lllrrrrr}{Items & Year & Model & Total & Numeric & Correct & Marks & Max.}
+Including all alternatives gives a gain of one mark on each paper. With first alternatives alone, only the 2026 score increases. The expanded totals cannot be converted to the official 100-point scale.
+
+In 2026 the adapted model solved item 11 by selecting options 2 and 5, propane and octane, as homologues of hexane. However, the string 25 occurred \Common{} times across the two documents. It also appeared for question 11 in 2027, where the key is 12. Such repetition limits any inference about chemical knowledge.
+
+The other success was 2027 alternative 28b, with an output and key of 20. For 2026 item 2 the adapted model returned 351 against a key of 135. The indices matched as a set, but the question required decreasing oxidising strength. The incorrect order earned zero marks.
+
+\topic{Reloading the adapter}
+Three fresh Russian questions were used after selection. The first asks for the nuclear charge of argon in elementary charge units. The second asks for the indices of negatively charged particles in ascending order from $\mathrm{Na^+}$, $\mathrm{F^-}$, $\mathrm{Ca^{2+}}$, $\mathrm{Cl^-}$ and $\mathrm{Ne}$. The third matches hydrogen, oxygen and nitrogen to 1) $\mathrm{O_2}$, 2) $\mathrm{N_2}$ and 3) $\mathrm{H_2}$.
+\tabbox{new}{Reference keys and outputs after reloading the saved adapter.}{rrr}{Question & Key & Output}
+The first answer misses the proton count of 18. The second selects a neutral atom instead of chloride. Only the formula matching is correct. These three examples check the saved weights but are too few to estimate accuracy.
+
+The study ran on the Apple M2 graphics processor with MLX 0.32.0 and Python 3.12.14. Computing hidden states took \Encode{} seconds. Optimisation on those states took \Tune{} seconds. Loading the model, training and generating validation outputs through selection took \Total{} seconds in all. MLX reported peak memory of \Peak{} MiB. The adapter file occupies \Size{} bytes.
+
+Run \texttt{make reproduce} for the full experiment and both reports. The command \texttt{python src/solve.py --new} reproduces the example outputs. For a complete exam use \texttt{python src/solve.py --pdf exam.pdf}, replacing \texttt{exam.pdf} with the document path. The \texttt{--base} option disables the adapter.
+\recordcounts
+\unit{CONCLUSIONS}
+Across 67 inputs, adaptation yielded 41 additional numeric strings and two additional correct answers. The change is consistent with learning the output format and favouring a handful of repeated strings. It offers little evidence of a general ability to solve chemistry problems.
+
+The experiment covers few practice task types, shares questions across the two test documents and adapts only the output layer. Dependence on the FIPI page layout also limits transfer of the extraction procedure to other papers.
+\unit{REFERENCES}
+
+\source{https://ckpeiika.github.io/pages/ml-assignments.html\#problem6-variant-25}{\both{Машинное обучение в механике. Задание 6, вариант 25. СПбГУ.}{Machine Learning in Mechanics. Assignment 6, variant 25. SPbU.}}
+\source{https://huggingface.co/prism-ml/Ternary-Bonsai-2-2B-mlx-2bit/tree/1c6cbae21f8c38830ce337972b46fdae7b18eaaa}{Prism ML. Ternary Bonsai 2 2B. MLX 2-bit. Model card, weights and runtime. 2026.}
+\source{https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2026/hi_11_2026.zip}{\both{ФИПИ. Демонстрационный вариант ЕГЭ по химии 2026 г. Часть 1 и система оценивания.}{FIPI. Chemistry demonstration paper 2026. Part one and marking scheme.}}
+\source{https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/hi_11_2027.zip}{\both{ФИПИ. Демонстрационный вариант ЕГЭ по химии 2027 г. Часть 1 и система оценивания.}{FIPI. Chemistry demonstration paper 2027. Part one and marking scheme.}}
+\finishpaper
+\end{document}

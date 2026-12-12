@@ -1,0 +1,13 @@
+validation 0 0 (0, 0)
+validation 1 0 (0, 0)
+validation 2 0 (2, 10)
+encoded 1
+encoded 17
+encoded 33
+encoded 49
+encoded 65
+encoded 81
+validation 2 1 (1, 18)
+validation 2 4 (1, 18)
+validation 2 8 (2, 18)
+{'version': 2, 'epoch': 8, 'validation': [2, 18], 'revision': '1c6cbae21f8c38830ce337972b46fdae7b18eaaa', 'max_tokens': 16, 'seconds': 41.91382283397252, 'peak_mib': 877.5581665039062, 'device': 'Device(gpu, 0)'}

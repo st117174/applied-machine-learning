@@ -1,0 +1,13 @@
+2026 True 33 15.734805208980106
+2026 False 33 28.180154791043606
+2027 True 34 24.735250124998856
+2027 False 34 24.786057999997865
+ year   model  count  points  maximum  full  valid scope
+ 2026 adapted     33       1       42     1     22   all
+ 2026    base     33       0       42     0      2   all
+ 2027 adapted     34       1       43     1     25   all
+ 2027    base     34       0       43     0      4   all
+ 2026 adapted     27       1       35     1     17 first
+ 2026    base     27       0       35     0      1 first
+ 2027 adapted     28       0       36     0     20 first
+ 2027    base     28       0       36     0      3 first
