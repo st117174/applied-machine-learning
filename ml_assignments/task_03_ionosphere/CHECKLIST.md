@@ -8,3 +8,8 @@
 | Три метода, размеры, индексы, расстояния объединения и соседей | results/clusters.csv, distances.csv, assignments.csv |
 | Предметные графики и последующая сверка классов | reports/figures/, results/labels.csv, separation.csv |
 | Две версии отчёта, сборка и проверка | reports/, README.ru.md, README.en.md, Makefile, src/check.py |
+
+## Дополнительная проверка
+
+- Восстановление пар по остальным каналам, параметры внутренних блоков и внешние ошибки — src/extension.py, results/pair_grid.csv, pair_predictions.csv, pair_metrics.csv.
+- Повторная подгонка всех преобразований и сверка сохранённых решений — results/refit_clusters.csv, src/verify_extension.py. Веса двадцати моделей — results/pair_models.joblib.

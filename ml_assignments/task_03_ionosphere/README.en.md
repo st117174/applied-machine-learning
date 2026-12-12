@@ -22,3 +22,7 @@ Run `make check PYTHON=python` to check the saved results. Run `make reports PYT
 The [UCI data](data/README.md) are included. Separate routines in src/experiment.py perform held-out reconstruction and descriptive clustering of all 351 records. Indices in splits.csv start at zero. The loadings.csv file lists direction coefficients, factor loadings and noise variances. Comparison with labels is the last step.
 
 [Study protocol](PROTOCOL.md) · [Requirements checklist](CHECKLIST.md) · [Results](results) · [Source code](src)
+
+## Held-out channel pairs
+
+[Inner selection](results/pair_grid.csv) and [outer evaluation](results/pair_metrics.csv) give a mean error near 0.400 for penalised PCA and FA, compared with 0.539 for mean imputation. Each split and method in the [saved fits](results/pair_models.joblib) maps to a scaler and a prediction matrix. Both hidden inputs have zero weight for that pair. [Refitting the projections](results/refit_clusters.csv) produced one to three DBSCAN groups.

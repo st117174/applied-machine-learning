@@ -81,6 +81,18 @@ Group 1 of KM contains 85 bad returns out of 99. Good returns predominate in gro
 For each held-out coordinate we computed the between-class sum of squares $B=\sum_c n_c(\bar z_c-\bar z)^2$, where $n_c$ is the size of class $c$ and $\bar z_c$ and $\bar z$ are the class and sample means of that coordinate. Dividing $B$ by the total sum of squared deviations gives the fraction of variation associated with differences in class means.
 \art{contrast}{Between-class fractions and corresponding sums of squares by component, averaged over held-out subsets.}
 The third axis has the largest mean fraction, \Third. The first two together account for \LabelShare\% of $B$ summed over axes and splits. A low-variance axis can have an appreciable relative fraction with little absolute contribution, as seen for axis 15 in the right panel.
+\topic{Prediction of an unobserved complex pair}
+Ordinary PCA reconstruction has access to every measurement. To test how much information other channels provide, we withheld both components of each pair from 2 to 17 in turn on the held-out rows. Each prediction used 30 standardised measurements. Complete training rows supplied means and scales. Every channel contributed once per split to the prediction error.
+
+For PCA we estimated the coordinates by least squares on the visible channels. A penalty on the sum of squared coordinates limits the effect of poorly constrained directions. For FA we used the conditional mean of the missing values given the observed channels, accounting for channel-specific noise variances.
+
+Within each training set, three grouped folds selected the PCA dimension (2, 5 or 10), penalty multiplier (0, 0.1 or 1) and, separately, the FA dimension (2, 3 or 5) by masked prediction error. All 20 splits selected five components with penalty 0.1 and five factors.
+
+\tabbox{more}{Original-scale RMSE on hidden channels over 20 splits. The unpenalised reference uses five components}{lrrrr}{Method & Mean & Std. dev. & Minimum & Maximum}
+The penalty reduced mean RMSE by 0.0049 in Table~\ref{tab:more}. FA outperformed penalised PCA on 11 of the 20 splits. The splits overlap, and a difference of less than 0.0001 in the means gives little reason to prefer either approach.
+
+Refitting the scaling and five components on each training subset gave a mean ARI against the full partition of 0.947 for KMeans and 0.799 for Ward clustering. With the radius recomputed from the median neighbour distance, DBSCAN returned two groups 13 times, three groups six times and one group once. On average, it labelled 35.8\,\% of observations as noise.
+
 \recordcounts
 \unit{CONCLUSIONS}
 The complex returns contain reproducible shared variation, particularly in the real channels of pairs 8 and 11. Two dimensions retain less than half of total variance and omit the direction with the largest relative class contrast. Additional components reduce reconstruction error on unseen records.
