@@ -1,0 +1,15 @@
+{
+  "mode": "draft",
+  "epoch": 6,
+  "validation": [
+    12,
+    10
+  ],
+  "revision": "1c6cbae21f8c38830ce337972b46fdae7b18eaaa",
+  "max_tokens": 12,
+  "draft_limit": 384,
+  "peak_mib": 3414.022964477539,
+  "device": "Device(gpu, 0)",
+  "seconds": 308.4908810419729,
+  "by_row": false
+}

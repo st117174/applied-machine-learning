@@ -1,10 +1,13 @@
 """Generate answers without reading the answer keys."""
 
-import argparse, hashlib, json
+import argparse
+import hashlib
+import json
 from pathlib import Path
-from extract import parse, identify
+
+from extract import identify, parse
 from language import Chemistry
-from resources import ROOT, OUT
+from resources import OUT, ROOT
 
 
 def generate(engine, items, base=False):
@@ -35,13 +38,23 @@ def main():
     group.add_argument("--pdf", type=Path)
     group.add_argument("--new", action="store_true")
     arg.add_argument("--base", action="store_true")
+    arg.add_argument("--original", action="store_true", help="Run the original 16-token experiment")
     opts = arg.parse_args()
     items = new_questions() if opts.new else parse(opts.pdf)
     if opts.pdf and identify(opts.pdf) == 2026:
         items.pop("16", None)
     if not items:
         raise ValueError("No questions identified in PDF text layer")
-    for row in generate(Chemistry(), items, opts.base):
+    if opts.original:
+        stream = generate(Chemistry(), items, opts.base)
+    else:
+        from decoder import Solver, load_delta
+        from decoder import generate as paired
+
+        cfg = json.loads((OUT / "chemistry_selection.json").read_text())
+        model = {"base": None} if opts.base else {"adapted": load_delta()}
+        stream = paired(Solver(Chemistry()), items, cfg["mode"], model, cfg["by_row"])
+    for row in stream:
         print(json.dumps(row, ensure_ascii=False), flush=True)
 
 

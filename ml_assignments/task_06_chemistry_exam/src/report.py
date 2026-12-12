@@ -1,12 +1,28 @@
 """Validation curves and paired scores from the recorded language-model runs."""
 
 import json
+
 import pandas as pd
-from reporting import build, panels, read, OUT, ROOT
+
+from reporting import OUT, ROOT, build, panels, read
 
 
 def render(e):
     f, t = e.fmt, e.tr
+    refinement = read("chemistry_history")
+    whole = read("sequence_history")
+    fig, ax = panels(2, height=2.48)
+    for axis, history, title in zip(
+        ax,
+        [whole, refinement],
+        [t("Целая последовательность", "Whole sequence"), t("По одной букве", "Row by row")],
+    ):
+        axis.plot(history.epoch, history.train, "k-o", ms=3, label=t("Обучение", "Training"))
+        axis.plot(history.epoch, history.valid, "k--s", ms=3, label=t("Проверка", "Validation"))
+        axis.set(xlabel=t("Эпоха", "Epoch"), title=title, xticks=history.epoch, ylim=(0.25, 2.1))
+        axis.legend(loc="lower left", ncol=2, fontsize=7)
+    ax[0].set_ylabel(t("Потери на токен", "Loss per token"))
+    e.save(fig, "adaptation")
     cfg = json.loads((OUT / "selection.json").read_text())
     val = read("validation")
     scores = read("scores")

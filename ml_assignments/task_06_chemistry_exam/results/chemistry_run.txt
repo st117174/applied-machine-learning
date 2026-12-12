@@ -1,0 +1,22 @@
+2026 10 answers 33.3 s
+2026 20 answers 68.5 s
+2026 30 answers 103.0 s
+2026 40 answers 119.6 s
+2026 50 answers 153.3 s
+2026 60 answers 184.3 s
+2027 70 answers 16.9 s
+2027 80 answers 46.2 s
+2027 90 answers 81.7 s
+2027 100 answers 116.8 s
+2027 110 answers 138.6 s
+2027 120 answers 179.6 s
+2027 130 answers 202.1 s
+   year    model  count  points  maximum  full  valid  scope
+0  2026  adapted     33       5       42     3     33    all
+1  2026     base     33       4       42     3     33    all
+2  2027  adapted     34       1       43     1     34    all
+3  2027     base     34       2       43     1     34    all
+4  2026  adapted     27       5       35     3     27  first
+5  2026     base     27       4       35     3     27  first
+6  2027  adapted     28       1       36     1     28  first
+7  2027     base     28       2       36     1     28  first

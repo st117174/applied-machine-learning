@@ -1,0 +1,58 @@
+validation old 5 1.41
+validation old 10 2.85
+validation old 15 3.82
+validation old 20 5.61
+validation old 25 6.93
+validation old 30 8.23
+validation direct 5 0.95
+validation direct 10 1.9
+validation direct 15 2.95
+validation direct 20 3.92
+validation direct 25 4.86
+validation direct 30 5.8
+validation draft 5 24.39
+validation draft 10 45.46
+validation draft 15 58.64
+validation draft 20 66.86
+validation draft 25 74.54
+validation draft 30 84.75
+validation points and correct [('old', (0, 0)), ('direct', (3, 3)), ('draft', (12, 10))]
+features 0
+features 50
+features 100
+features 150
+features 200
+features 250
+features 300
+features 0
+1 (12, 10, -1.7384014129638672)
+3 (12, 10, -1.5513166189193726)
+6 (12, 10, -1.450003981590271)
+{'mode': 'draft', 'epoch': 6, 'validation': [12, 10], 'revision': '1c6cbae21f8c38830ce337972b46fdae7b18eaaa', 'max_tokens': 12, 'draft_limit': 384, 'peak_mib': 3414.022964477539, 'device': 'Device(gpu, 0)', 'seconds': 308.4908810419729}
+8 1 1
+9 0 1
+10 0 0
+11 0 0
+12 0 0
+13 0 0
+14 0 0
+15 0 1
+16 0 1
+17 0 1
+        score  full
+by_row
+False       1     1
+True        5     3
+True
+features 0 513 MiB active
+features 50 518 MiB active
+features 100 523 MiB active
+features 150 525 MiB active
+features 200 527 MiB active
+features 250 531 MiB active
+features 300 536 MiB active
+features 0 538 MiB active
+1 (16, 12, -1.7162202596664429)
+3 (16, 12, -1.422048568725586)
+6 (16, 12, -1.3609795570373535)
+{'by_row': True, 'mode': 'draft', 'epoch': 6, 'validation': [16, 12], 'revision': '1c6cbae21f8c38830ce337972b46fdae7b18eaaa', 'max_tokens': 12, 'draft_limit': 384, 'peak_mib': 1683.0408210754395, 'device': 'Device(gpu, 0)', 'seconds': 213.824885250011}

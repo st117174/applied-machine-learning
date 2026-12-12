@@ -1,0 +1,9 @@
+year,model,count,points,maximum,full,valid,scope
+2026,adapted,33,5,42,3,33,all
+2026,base,33,4,42,3,33,all
+2027,adapted,34,1,43,1,34,all
+2027,base,34,2,43,1,34,all
+2026,adapted,27,5,35,3,27,first
+2026,base,27,4,35,3,27,first
+2027,adapted,28,1,36,1,28,first
+2027,base,28,2,36,1,28,first

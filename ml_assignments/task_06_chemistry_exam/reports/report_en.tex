@@ -7,8 +7,7 @@
 \begin{document}
 \makecover{6}{25}{Adapting Bonsai 2 2B for short answers on the Russian chemistry examination}
 \abstractpage{CHEMISTRY, UNIFIED STATE EXAMINATION, LANGUAGE MODEL, LOW-RANK ADAPTATION}
-
-This study tests whether short-answer formatting transfers from practice exercises to official demonstration papers for Russia's Unified State Examination. The 2026 and 2027 documents contain 67 eligible items when all alternatives are counted. After adaptation, the number of outputs containing only digits and an optional decimal comma rose from six to 47. Only two answers matched the keys. Scores were 1 out of 42 and 1 out of 43 across all alternatives, or 1 out of 35 and 0 out of 36 using the first alternative at each number.
+This study evaluates short answers on two chemistry demonstration papers for Russia’s Unified State Examination. The 67 eligible questions include all printed alternatives. The original Bonsai 2 2B output adapter produced two fully correct responses. Generating a preliminary solution and then constraining the short answer yielded four complete and two partial solutions for six raw marks out of 85. With the procedure held fixed, adapting the last block left the total unchanged.
 \contentspage
 \unit{INTRODUCTION}
 Part one of the Russian chemistry examination accepts numbers, sets of option indices and ordered sequences. A response can name the right substance and lose credit through extraneous text. Conversely, a well-formed string can encode an incorrect choice.
@@ -29,9 +28,9 @@ The program accepts the original PDF with a text layer. It splits facing pages a
 
 Extraction stops before part two or the scoring section. Text hashes verify identical inputs to both models. Scoring loads the keys separately. All 67 eligible items were found. Matching hashes establish consistency but cannot rule out errors in the linear representation of chemical schemes. Complete PDFs with their reference tables remain available locally. Scans are unsupported.
 
-Training comprises 32 exercises each on molar masses, selecting two metals and matching elements to families. Keys follow from integer atomic masses and stoichiometric indices or explicit property lists. Validation uses six items each on counting atoms, selecting metal hydroxides and classifying hydrocarbons. Three further questions are reserved for demonstration.
+The original training set comprises 32 exercises each on molar masses, selecting two metals and matching elements to families. Keys follow from integer atomic masses and stoichiometric indices or explicit property lists. Validation uses six items each on counting atoms, selecting metal hydroxides and classifying hydrocarbons. Three further questions are reserved for demonstration.
 
-This split tests the transfer of answer formats across exercise types. Training includes neither decimal commas nor four-digit matches. We cannot exclude prior exposure to individual examination questions during pretraining of the base model.
+This split tests the transfer of answer formats across exercise types. The original set includes neither decimal commas nor four-digit matches. We cannot exclude prior exposure to individual examination questions during pretraining of the base model.
 
 \topic{Model and adaptation method}
 The experiment uses the language component of the Prism ML Ternary Bonsai 2 2B transformer. A transformer maps text fragments called tokens to vectors that incorporate the preceding context. The last vector determines the scores of possible next tokens. The base revision [2] is
@@ -57,7 +56,7 @@ On validation, instruction A often elicited an explanation. With B, the base mod
 \tabbox{validation}{Validation results. Epoch zero denotes the original weights. The last three columns count correct answers by task type.}{lrrrrrr}{Setting & Epoch & Marks & Numeric & Number & Choice & Match}
 \art{validation}{Training loss and validation counts for setting C. Adapted checkpoints were scored at epochs 1, 4 and 8.}
 The final checkpoint ranked highest among the three adapters. At epoch eight it matched the original score and raised the numeric count from ten to 18. Minimum training loss at epoch seven alone cannot establish performance on chemistry questions.
-\topic{Results on held-out papers}
+\topic{Initial results on held-out papers}
 Both models received identical questions and setting C. They generated answers without access to the keys. The results file retains both original outputs for every item.
 \tabbox{scores}{Items, numeric outputs, fully correct answers, raw marks obtained and maximum possible marks.}{lllrrrrr}{Items & Year & Model & Total & Numeric & Correct & Marks & Max.}
 Including all alternatives gives a gain of one mark on each paper. With first alternatives alone, only the 2026 score increases. The expanded totals cannot be converted to the official 100-point scale.
@@ -66,19 +65,80 @@ In 2026 the adapted model solved item 11 by selecting options 2 and 5, propane a
 
 The other success was 2027 alternative 28b, with an output and key of 20. For 2026 item 2 the adapted model returned 351 against a key of 135. The indices matched as a set, but the question required decreasing oxidising strength. The incorrect order earned zero marks.
 
-\topic{Reloading the adapter}
+\topic{Reloading the first adapter}
 Three fresh Russian questions were used after selection. The first asks for the nuclear charge of argon in elementary charge units. The second asks for the indices of negatively charged particles in ascending order from $\mathrm{Na^+}$, $\mathrm{F^-}$, $\mathrm{Ca^{2+}}$, $\mathrm{Cl^-}$ and $\mathrm{Ne}$. The third matches hydrogen, oxygen and nitrogen to 1) $\mathrm{O_2}$, 2) $\mathrm{N_2}$ and 3) $\mathrm{H_2}$.
 \tabbox{new}{Reference keys and outputs after reloading the saved adapter.}{rrr}{Question & Key & Output}
 The first answer misses the proton count of 18. The second selects a neutral atom instead of chloride. Only the formula matching is correct. These three examples check the saved weights but are too few to estimate accuracy.
 
 The study ran on the Apple M2 graphics processor with MLX 0.32.0 and Python 3.12.14. Computing hidden states took \Encode{} seconds. Optimisation on those states took \Tune{} seconds. Loading the model, training and generating validation outputs through selection took \Total{} seconds in all. MLX reported peak memory of \Peak{} MiB. The adapter file occupies \Size{} bytes.
 
-Run \texttt{make reproduce} for the full experiment and both reports. The command \texttt{python src/solve.py --new} reproduces the example outputs. For a complete exam use \texttt{python src/solve.py --pdf exam.pdf}, replacing \texttt{exam.pdf} with the document path. The \texttt{--base} option disables the adapter.
+Run \texttt{make reproduce} for the full experiment and both reports. The command \texttt{python src/solve.py --new --original} reproduces the example outputs. For a complete exam use \texttt{python src/solve.py --pdf exam.pdf --original}, replacing \texttt{exam.pdf} with the document path. The \texttt{--base} option disables the adapter.
+\topic{Sources of error in the original experiment}
+Series I denotes the initial procedure and series II the revised procedure with format constraints. All 67 questions reached the model. A separate comparison with the official FIPI keys confirmed the scores. We partitioned the outputs into four mutually exclusive categories. A syntax check came first, followed by a comparison with the length of the key, counting the decimal comma. Length was compared only after generation. Even a string of the correct length may encode a wrong option, ordering or rounded value.
+
+\tabbox{audit}{Breakdown of 67 answers per system. Other errors include incorrect or partially correct numeric responses of the same length as the key}{lrrrr}{System & Invalid & Length & Other errors & Correct}
+
+The original adapter produced 20 strings outside the numeric format. Thirteen of the remaining 47 differed in length from their keys. Even among the 34 numeric answers of the expected length, 32 failed to earn full credit. The model returned 25 on 15 occasions and 453 on 11. Together these two strings account for 26 of the 67 responses.
+
+Every target in the 96 original training examples contained two or three characters. The adapter adjusted the scores of just twelve output tokens. Numeric formatting improved on validation without any corresponding gain in marks. This pattern is consistent with a preference for a few short responses. It cannot identify a unique cause for each error. Recovering a question number also does not establish that every chemical formula survived conversion to text.
+
+\topic{Separate generation of the solution and answer}
+The second study uses the same Bonsai revision and the same two PDFs. Repeated administrative text about filling in the answer sheet was removed before generation. Rounding instructions, shared data and option lists were retained. The wording and layout determine which symbols can follow a partial answer. For example, when two distinct indices out of five may be supplied in either order, the first is chosen from 1 to 4 and the second from the higher indices up to 5. When the number of applicable options is unspecified, the model decides when to stop. If the question prescribes a decimal precision, that precision fixes the number of fractional digits.
+
+The new training set has 332 original exercises covering 132 matching tables, 80 numerical problems, 64 multiple selections, 32 pairs of unknowns and 24 ordering problems. Keys follow from formula composition, specified properties, indices after shuffling the options or arithmetic. A further 30 independently written questions form the validation set. The one-substitution rule applies to two-mark responses as in the examination. The maximum is 38 marks.
+
+\tabbox{phase}{Validation on 30 exercises. The first four rows use the original weights. The last three differ only in the adapter checkpoint}{lrr}{Method & Marks & Fully correct}
+
+Direct generation with format constraints earned three marks. Asking the same model for a preliminary solution raised this to 12, with only one of ten tables fully correct. Requesting the digit for each row separately yielded three complete tables and raised the matching subtotal from one to five. As this refinement used the same validation questions, their scores may be optimistic.
+
+\topic{Fine-tuning the last transformer block}
+The new adapter acts on the output projection of the feed-forward sublayer in block 24, the last transformer block. Low-rank adaptation (LoRA) represents a weight update as the product of two smaller trainable matrices. For a row vector $z$ of 6,144 activations, the contribution before final normalisation changes according to
+\begin{equation}
+ zW \ \longmapsto\ zW + (zA)B,\qquad
+ A\in\mathbb R^{6144\times16},\quad B\in\mathbb R^{16\times2048}.
+\end{equation}
+The original matrix $W$ stays fixed. The update has rank at most 16 and contains 131,072 trainable parameters. It changes the hidden representation before token scoring. The output adapter from the original study is disconnected.
+
+Training examples include a verified justification. At validation and test time the original Bonsai model generates its own preliminary solution using up to 384 tokens. It then selects a digit for each row of a matching table. Other answers are generated sequentially. The final string is limited to 12 tokens in total. Decoding selects the highest scoring legal token at each step. Both systems receive the same preliminary solution without access to the key.
+
+Training used one row per table, cycling through the row letters. Evaluation included every row. AdamW minimised the mean negative log probability of the target among legal tokens. The learning rate was 0.0004, weight decay was 0.01 and each batch contained up to 32 positions. The seed was 631. Checkpoints at epochs 1, 3 and 6 were ranked by validation marks, then by the number of complete solutions and finally by lower validation loss.
+
+\clearpage
+\input{generated/fitextra_en}
+\art{adaptation}{Mean loss per token in training and validation. The left panel uses complete sequences. The right panel treats each matching row separately}
+All three whole-sequence checkpoints earned 12 validation marks with ten fully correct answers. Each row-wise checkpoint earned 16 marks with 12 complete solutions. In the latter series, validation loss fell from 1.716 at epoch one to 1.361 at epoch six. On average, the model assigned more probability to the correct token when given the correct prefix. This did not increase the number of tasks it could solve when generating its own prefix. The selection rule chose epoch \ExtraEpoch.
+
+With row-wise generation, adaptation changed five validation answers relative to the original weights under the same prompt. None of the changes earned additional credit. For example, on a question about two isotopes of carbon, 13 became 12. Both answers were wrong because carbon appeared at positions 1 and 4. The gain over instruction C on validation came from the generation procedure.
+
+The final run on an Apple M2 with MLX used \ExtraTokens{} training positions. Computing the activations took \ExtraEncode{} s. All weights before the last projection stayed fixed, so the same activations could be reused across epochs. Optimisation took \ExtraTrain{} s. Including validation generation, the run lasted \ExtraTotal{} s and peak MLX memory was \ExtraPeak{} MiB. The saved update occupies \ExtraSize{} bytes.
+
+\topic{Second comparison on the examination papers}
+The roster and scoring rules remained fixed. Paired generation from the two PDFs took \ExtraExam{} s. Input hashes confirmed that the questions matched the first study and both models received the same preliminary solution within each pair. The 384-token limit was reached on 32 of 67 questions. The final response may therefore have relied on incomplete work in those cases.
+
+\tabbox{renew}{Complete solutions and raw marks with identical generation settings in the second study}{ll lrrrr}{Scope & Year & Model & Items & Correct & Marks & Max.}
+
+Counting all alternatives, the adapted model earned five of 42 marks in 2026 and one of 43 in 2027. It solved 2026 items 1, 13 and 17 and 2027 item 13 in full. Items 6 and 23 in 2026 each earned one partial mark. Neither of the two answers that were correct in the original experiment remained correct. None of the seven repeated texts earned marks. Keeping one copy of each text gives four full solutions out of 60 and six marks out of 76.
+
+Within the revised procedure the adapter changed 17 answers, gaining one mark and losing one. Both differences involved item 23. In 2026, 12 became 55 against the key 53. In 2027, 24 became 56 against 64. Both models gave the same four fully correct answers. The gain between studies therefore provides no evidence of an independent benefit from the weight update.
+
+\clearpage
+\tabbox{types}{Complete solutions and raw marks by response type for the base model (B) and adapter (A) in the second study}{lrrrrrr}{Type & Items & Correct B & Correct A & Marks B & Marks A & Max.}
+
+Only one of 34 matching tables was fully correct. The model still tended to repeat the order of the options, returning 123 sixteen times and 1234 seven times. Neither system scored on the eight numerical problems. For example, on 2027 item 27 both copied 1410 from the thermochemical equation. Under standard conditions in the question, 8.96 L of carbon dioxide corresponds to $8.96/22.4=0.4$ mol. The given heat release of 1,410 kJ is for two moles. The correct result is therefore $1410\cdot0.4/2=282$ kJ. This check followed scoring.
+
+A separate validation experiment presented each matching row with the common question and options but no other rows. Both systems scored four marks over ten tables in the printed order. Averaging the model scores over cyclic permutations after mapping the options back to their original indices yielded five marks. This tied the existing procedure, so the alternative was not evaluated on examination papers.
+
+\tabbox{repeat}{Reloaded models on the three additional questions in Section 6, in their original order}{rrrr}{Question & Key & Base & Adapter}
+
+Both models identified the charge of the argon nucleus and the two anions. They interchanged the indices of oxygen and nitrogen on the third question. Run \texttt{python src/solve.py --new} to reproduce these responses. Use \texttt{python src/solve.py --pdf exam.pdf} for a complete examination document. Append \texttt{--base} for the original weights.
+
 \recordcounts
 \unit{CONCLUSIONS}
-Across 67 inputs, adaptation yielded 41 additional numeric strings and two additional correct answers. The change is consistent with learning the output format and favouring a handful of repeated strings. It offers little evidence of a general ability to solve chemistry problems.
+The original procedure solved two of 67 questions in full and the revised procedure solved four. The raw total rose from two to six out of 85 marks. These totals combine alternatives and do not represent a single examination. Taking the first alternative at each number gave five of 35 marks for 2026 and one of 36 for 2027 in the second study.
 
-The experiment covers few practice task types, shares questions across the two test documents and adapts only the output layer. Dependence on the FIPI page layout also limits transfer of the extraction procedure to other papers.
+All 67 revised outputs followed the numeric syntax, but 63 failed to earn full credit. Matching tables accounted for the largest loss of marks. With identical generation settings the original and fine-tuned weights each earned six marks. The last-block update yielded no net gain.
+
+Both papers had already been evaluated in the first study. The second comparison describes those papers, including repeated questions, and cannot independently estimate performance on a future examination. The mismatch between practice and examination tasks, the length limit on preliminary solutions and layout-dependent formula extraction all limit the interpretation.
 \unit{REFERENCES}
 
 \source{https://ckpeiika.github.io/pages/ml-assignments.html\#problem6-variant-25}{\both{Машинное обучение в механике. Задание 6, вариант 25. СПбГУ.}{Machine Learning in Mechanics. Assignment 6, variant 25. SPbU.}}

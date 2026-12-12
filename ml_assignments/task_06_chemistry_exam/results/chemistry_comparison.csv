@@ -1,0 +1,7 @@
+comparison,scope,items,maximum,old_points,new_points,old_full,new_full,new_partial,changed,gained,lost,retained
+procedure,all,67,85,2,6,2,4,2,67,6,2,0
+procedure,first,55,71,1,6,1,4,2,55,6,1,0
+procedure,distinct,60,76,2,6,2,4,2,60,6,2,0
+adapter,all,67,85,6,6,4,4,2,17,1,1,4
+adapter,first,55,71,6,6,4,4,2,16,1,1,4
+adapter,distinct,60,76,6,6,4,4,2,16,1,1,4
