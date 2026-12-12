@@ -1,10 +1,13 @@
 """Language-specific typesetting of the same evidence, without model fitting."""
 
-from pathlib import Path
 import json
 import math
+from pathlib import Path
+
 import pandas as pd
 from sklearn.metrics import average_precision_score
+
+from operating_point import CANDIDATES, PRIMARY, REFERENCE, REVIEW
 
 R = Path("results")
 
@@ -23,7 +26,9 @@ null = read("null")
 def render(lang):
     path = Path("report/generated") / lang
     path.mkdir(parents=True, exist_ok=True)
-    loc = lambda ru, en: ru if lang == "ru" else en
+
+    def loc(ru, en):
+        return ru if lang == "ru" else en
 
     def fmt(x, n=3):
         value = f"{x:.{n}f}"
@@ -44,7 +49,7 @@ def render(lang):
                 assert len(row) == len(head)
                 body.append(" & ".join(map(str, row)) + r"\\")
         body += [r"\hline\end{tabular*}\endgroup"]
-        if name in {"models", "metrics", "levels", "update"}:
+        if name in {"models", "metrics", "levels", "update", "calibration"}:
             body[0] = (
                 body[0]
                 .replace("3.2pt", "1.65pt")
@@ -134,7 +139,7 @@ def render(lang):
     rt = json.loads((R / "runtime.json").read_text())
     met = test.set_index(["stage", "part", "model", "budget"]).sort_index()
 
-    def result(p, name="Mix", b="0.02", stage="early"):
+    def result(p, name="Mix", b=PRIMARY, stage="early"):
         return met.loc[stage, p, name, b]
 
     order = ["LR", "HGB", "Raw", "A", "B0", "B", "Mix"]
@@ -286,21 +291,21 @@ def render(lang):
         if name == "LR":
             rows.append(None)
         z = result("L", name, stage=stage)
-        low = result("L", name, "0.005", stage)
-        wide = result("L", name, "0.05", stage)
+        ref = result("L", name, REFERENCE, stage)
+        wide = result("L", name, REVIEW, stage)
         rows.append(
             [
                 title,
                 fmt(z.ap),
-                int(low.tp),
-                int(low.fp),
                 int(z.tp),
                 int(z.fp),
                 int(z.fn),
+                int(ref.tp),
+                int(ref.fp),
                 int(wide.tp),
                 int(wide.fp),
-                int(wide.cycles_hit),
-                int(wide.cycles_false),
+                int(z.cycles_hit),
+                int(z.cycles_false),
             ]
         )
     table(
@@ -310,15 +315,55 @@ def render(lang):
             "AP",
             loc("TP 0,5", "TP 0.5"),
             loc("FP 0,5", "FP 0.5"),
+            loc("FN 0,5", "FN 0.5"),
             "TP 2",
             "FP 2",
-            "FN 2",
             "TP 5",
             "FP 5",
             loc("Циклы", "Hits"),
             loc("Ложн.", "False"),
         ],
         rows,
+    )
+    cal = (
+        pd.read_csv(directory / "calibration.csv")
+        .set_index(["stage", "method", "budget"])
+        .sort_index()
+    )
+    calrows = []
+    for stage, title in [("early", "C"), ("updated", r"$\mathrm{C}^{+}$")]:
+        if calrows:
+            calrows.append(None)
+        for budget in CANDIDATES:
+            v = cal.loc[stage, "calibration", budget]
+            h = cal.loc[stage, "held_cycle", budget]
+            calrows.append(
+                [
+                    title,
+                    fmt(100 * float(budget), 1),
+                    fmt(v.threshold, 4),
+                    int(v.tp),
+                    int(v.fp),
+                    f"{int(v.cycles_hit)}/{int(v.positive_cycles)}",
+                    f"{int(v.runs_hit)}/{int(v.runs)}",
+                    int(h.tp),
+                    int(h.fp),
+                ]
+            )
+    table(
+        "calibration",
+        [
+            sample,
+            loc("Лимит, %", "Limit, %").replace("%", r"\%"),
+            r"$\tau$",
+            "TP",
+            "FP",
+            loc("Циклы", "Cycles"),
+            loc("Серии", "Runs"),
+            r"TP$^*$",
+            r"FP$^*$",
+        ],
+        calrows,
     )
     data = dict(
         NumFits=len(fits) + len(null) + len(runs),
@@ -327,13 +372,18 @@ def render(lang):
         NumInterval=locked["gap_count"],
         NumTool=locked["tool_count"],
     )
+    for label, budget in [("Strict", PRIMARY), ("Prior", REFERENCE)]:
+        for method, suffix in [("calibration", "Cal"), ("held_cycle", "Cv")]:
+            z = cal.loc["updated", method, budget]
+            for k in ["tp", "fp", "cycles_hit", "runs_hit"]:
+                data[label + suffix + k.replace("_", "").upper()] = int(z[k])
     for p, stage, b in [
-        ("I", "early", "0.02"),
-        ("T", "early", "0.02"),
-        ("L", "updated", "0.02"),
-        ("W", "updated", "0.05"),
-        ("S", "updated", "0.005"),
-        ("E", "early", "0.02"),
+        ("I", "early", PRIMARY),
+        ("T", "early", PRIMARY),
+        ("L", "updated", PRIMARY),
+        ("W", "updated", REVIEW),
+        ("S", "updated", REFERENCE),
+        ("E", "early", PRIMARY),
     ]:
         z = result("L" if p in "WSE" else p, b=b, stage=stage)
         for name in ["tp", "fp", "fn", "cycles_hit", "cycles_false", "runs_hit"]:

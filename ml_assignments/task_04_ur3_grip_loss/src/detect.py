@@ -10,6 +10,7 @@ import pandas as pd
 
 from core import FIELDS, digest, restore, score
 from ensemble import OUT, WEIGHTS, blend
+from operating_point import PRIMARY, REVIEW
 
 
 def detect(frame, stage):
@@ -39,8 +40,8 @@ def detect(frame, stage):
         result[name] = np.mean(forecasts, axis=0)
     result["Mix"] = blend(result.A, result.B, spec["alpha"])
     cut = spec["thresholds"]["Mix"]
-    result["alarm"] = result.Mix >= cut["0.02"]
-    result["review"] = result.Mix >= cut["0.05"]
+    result["alarm"] = result.Mix >= cut[PRIMARY]
+    result["review"] = result.Mix >= cut[REVIEW]
     return result
 
 

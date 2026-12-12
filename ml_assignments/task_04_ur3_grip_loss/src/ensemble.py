@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
@@ -12,9 +13,10 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 import core
+from assess import bootstrap, indicators, intervals
 from core import R, S, dataset, digest, fit, score
 from freeze import cutpoints
-from assess import bootstrap, indicators, intervals
+from operating_point import PRIMARY, audit
 
 OUT = R / "ensemble"
 WEIGHTS = OUT / "weights"
@@ -313,6 +315,12 @@ def assess():
     x, _, m = dataset()
     parts = partitions(m)
     pred = {stage: predictions(x, parts, spec, stage) for stage in ["early", "updated"]}
+    calibration = {}
+    for stage, frame in pred.items():
+        c = frame.loc[frame.part.eq("C"), ["Num", "cycle", "y", "part", "Mix"]].copy()
+        c["series"] = m.loc[c.index, "series"]
+        calibration[stage] = c
+    audit(calibration, {s: spec[s]["thresholds"]["Mix"] for s in calibration}, OUT)
     pd.concat(pred.values()).to_csv(OUT / "predictions.csv", index=False)
     rows, differences = [], []
     for i, part in enumerate(["I", "T", "L"]):
@@ -335,9 +343,15 @@ def assess():
             for name, cuts in thresholds.items():
                 p = pred[current].loc[b.index, name].to_numpy()
                 for budget, threshold in cuts.items():
-                    key = dict(part=part, stage=stage, model=name, budget=budget)
+                    key = dict(
+                        part=part,
+                        stage=stage,
+                        model=name,
+                        budget=budget,
+                        primary=budget == PRIMARY,
+                    )
                     row = indicators(b, p, threshold)
-                    if budget == "0.02":
+                    if budget == PRIMARY:
                         matrix = bootstrap(b, p, threshold, draws)
                         matrices[(stage, name)] = matrix
                         row.update(intervals(matrix))
@@ -355,6 +369,7 @@ def assess():
                                 stage=stage,
                                 reference_stage=other[0],
                                 reference=other[1],
+                                budget=PRIMARY,
                                 **intervals(delta),
                             )
                         )
@@ -362,7 +377,7 @@ def assess():
     pd.DataFrame(differences).to_csv(OUT / "paired.csv", index=False)
     print(
         pd.DataFrame(rows)
-        .query("budget == '0.02'")[
+        .query("primary")[
             ["part", "stage", "model", "tp", "fp", "ap", "cycles_hit", "runs_hit"]
         ]
         .to_string(index=False)

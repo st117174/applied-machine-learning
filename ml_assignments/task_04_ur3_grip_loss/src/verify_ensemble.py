@@ -17,6 +17,7 @@ import check
 import core
 from check import close, require
 from ensemble import MODELS, OUT, WEIGHTS
+from operating_point import CANDIDATES, PRIMARY, REFERENCE, REVIEW
 
 STAGES = ("early", "updated")
 BUDGETS = {"0.005", "0.01", "0.02", "0.05", "0.1", "half"}
@@ -262,11 +263,115 @@ def verify_predictions(x, y, frame, lock):
     return predictions
 
 
+def verify_calibration(meta, lock, predictions):
+    """Check every frozen cutoff and every withheld-cycle decision independently."""
+    table = read("calibration.csv").set_index(["stage", "method", "budget"])
+    limits = read("cycle_cutoffs.csv").set_index(["stage", "cycle", "budget"])
+    require(
+        table.index.is_unique and limits.index.is_unique, "Duplicate calibration rows"
+    )
+    require(
+        PRIMARY == "0.005" and REFERENCE == "0.02" and REVIEW == "0.05",
+        "Operating policy",
+    )
+    total = 0
+    for stage, scored in predictions.items():
+        data = scored.loc[scored.part.eq("C")].copy()
+        data["series"] = meta.loc[data.index, "series"]
+        assert_array_equal(data.y, meta.loc[data.index, "y"])
+        positive = data.y.eq(1)
+        marked = set(data.loc[positive, "cycle"])
+        negative = set(data.cycle) - marked
+        coverage = {}
+        withheld = {}
+        for budget in BUDGETS:
+            cutoff = lock[stage]["thresholds"]["Mix"][budget]
+            require(
+                table.loc[(stage, "calibration", budget), "threshold"] == cutoff,
+                "Calibration threshold",
+            )
+            excluded = pd.Series(False, index=data.index)
+            for cycle in data.cycle.unique():
+                keep = data.cycle.eq(cycle)
+                bound = limits.loc[(stage, cycle, budget), "threshold"]
+                check.check_cutoff(
+                    data.loc[~keep & ~positive, "Mix"].to_numpy(), budget, bound
+                )
+                excluded.loc[keep] = data.loc[keep, "Mix"].ge(bound)
+                total += 1
+            for method, on in [
+                ("calibration", data.Mix.ge(cutoff)),
+                ("held_cycle", excluded),
+            ]:
+                row = table.loc[stage, method, budget]
+                hits = data[positive & on]
+                expected = dict(
+                    tp=len(hits),
+                    fp=(~positive & on).sum(),
+                    tn=(~positive & ~on).sum(),
+                    fn=(positive & ~on).sum(),
+                    cycles_hit=hits.cycle.nunique(),
+                    runs_hit=hits.series.nunique(),
+                    cycles_false=len(set(data.loc[on, "cycle"]) & negative),
+                    positive_cycles=len(marked),
+                    negative_cycles=len(negative),
+                    runs=data.loc[positive, "series"].nunique(),
+                )
+                require(
+                    all(row[k] == v for k, v in expected.items()),
+                    f"Alarm counts {stage} {method} {budget}",
+                )
+                groups = coverage if method == "calibration" else withheld
+                groups[budget] = (set(hits.cycle), set(hits.series))
+        require(
+            withheld[PRIMARY] == withheld[REFERENCE] == coverage[REFERENCE],
+            f"Cycle and run coverage with each cycle withheld: {stage}",
+        )
+        eligible = [
+            (table.loc[(stage, "calibration", b), "fp"], float(b))
+            for b in CANDIDATES
+            if coverage[b] == coverage[REFERENCE]
+        ]
+        require(min(eligible)[1] == float(PRIMARY), f"Calibration choice {stage}")
+    require(
+        len(limits) == total and len(table) == 2 * len(BUDGETS) * len(STAGES),
+        "Calibration row count",
+    )
+    print(
+        f"Verified both calibration samples, {total} held-cycle cutoffs and primary policy."
+    )
+
+
+def verify_alarm_timing(meta, lock, predictions):
+    """Match the first correct alarms by run and the positive records by row ID."""
+    scored = predictions["updated"]
+    limits = lock["updated"]["thresholds"]["Mix"]
+    first = {}
+    records = {}
+    for budget in (REFERENCE, PRIMARY):
+        selected = scored.y.eq(1) & scored.Mix.ge(limits[budget])
+        hits = meta.loc[scored.index[selected & scored.part.eq("C")]]
+        first[budget] = hits.groupby(["cycle", "series"]).utc.min()
+        records[budget] = set(scored.loc[selected & scored.part.eq("L"), "Num"])
+    require(
+        first[PRIMARY].index.equals(first[REFERENCE].index), "Matched positive runs"
+    )
+    delay = (first[PRIMARY] - first[REFERENCE]).dt.total_seconds()
+    changed = delay[delay.ne(0)]
+    require(len(changed) == 1 and changed.index[0][0] == 64, "First alarm by cycle")
+    close(changed.to_numpy(), np.array([1.004]), "First correct alarm delay")
+    require(records[PRIMARY] == records[REFERENCE], "Matched detections on L")
+    print(
+        "Verified first alarm times on the extended calibration set and matched detections on L."
+    )
+
+
 def verify_tests(meta, frame, lock, predictions):
     metrics = read("metrics.csv").set_index(["part", "stage", "model", "budget"])
     pairs = read("paired.csv").set_index(
         ["part", "stage", "reference_stage", "reference"]
     )
+    require(pairs.budget.eq(float(PRIMARY)).all(), "Budget for paired intervals")
     require(metrics.index.is_unique and pairs.index.is_unique, "Duplicate metric keys")
     rows_seen = pairs_seen = 0
     for i, part in enumerate("ITL"):
@@ -289,7 +394,10 @@ def verify_tests(meta, frame, lock, predictions):
                     saved = metrics.loc[part, stage, model, budget]
                     check.verify_outcome(subset, scores, threshold, saved)
                     rows_seen += 1
-                    if budget == "0.02":
+                    require(
+                        saved.primary == (budget == PRIMARY), "Primary operating point"
+                    )
+                    if budget == PRIMARY:
                         sim = check.bootstrap(subset, scores, threshold, draws)
                         check.verify_intervals(sim, saved)
                         distributions[stage, model] = sim
@@ -322,6 +430,8 @@ def main():
     verify_folds(meta, frame, lock)
     verify_logs(lock)
     predictions = verify_predictions(x, y, frame, lock)
+    verify_calibration(meta, lock, predictions)
+    verify_alarm_timing(meta, lock, predictions)
     verify_tests(meta, frame, lock, predictions)
 
 

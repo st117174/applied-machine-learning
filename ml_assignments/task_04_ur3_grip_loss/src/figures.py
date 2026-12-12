@@ -7,13 +7,15 @@ from pathlib import Path
 
 import matplotlib as mpl
 
+from operating_point import PRIMARY
+
 mpl.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 from matplotlib import font_manager
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter, MaxNLocator
-import numpy as np
-import pandas as pd
 from sklearn.metrics import precision_recall_curve, roc_curve
 
 # The legacy TeX table in CMU is not used by the PDF backend. The only
@@ -470,7 +472,7 @@ def main():
         temperatures, on="Num"
     )
     metrics = pd.read_csv(folder / "metrics.csv")
-    metrics = metrics[(metrics.stage == "early") & (metrics.budget == "0.02")]
+    metrics = metrics[(metrics.stage == "early") & (metrics.budget == PRIMARY)]
     metrics = metrics.set_index(["part", "model"]).sort_index()
     for lang in ("ru", "en"):
         figures = Figures(lang)

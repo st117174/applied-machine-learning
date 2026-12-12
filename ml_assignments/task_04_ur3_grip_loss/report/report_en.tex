@@ -4,20 +4,21 @@
 \begin{document}
 \ReportTitle
 \ReportAbstract{UR3 MANIPULATOR, GRIP LOSS, NEURAL NETWORK, RARE EVENTS, TRANSFER ACROSS CYCLES}{
-This study examines whether 19 simultaneous sensor readings can identify a recorded loss of grip in a UR3 manipulator. Of 7,409 observations collected in one day, 243 carry a positive label. All records sharing a cycle identifier were assigned to the same partition.
+This study examines whether 19 simultaneous sensor readings can identify grip loss in a UR3 manipulator. Of 7,409 records from one day, 243 are positive. One network relates motor currents and speeds to gripper state. A second describes joint motion and load. The detector averages their scores. Training, threshold calibration and testing use disjoint cycles.
 
-The detector combines two neural networks. One relates motor load to gripper current. The other captures how joint currents and speeds vary together. A separate set of cycles served to calibrate the threshold, allowing false alarms on up to 2\,\% of negative records.
+To prioritise records for review, the detector should flag runs of grip loss while limiting false alarms. The original allowance of 2\,\% of negative records was reconsidered after testing. On the enlarged calibration set, a 0.5\,\% limit reduced false alarms from \PriorCalFP{} to \StrictCalFP{}. Both settings identified all eight positive cycles and all nine runs, although the stricter limit reduced the number of positive records detected from \PriorCalTP{} to \StrictCalTP{}.
 
-On unseen morning cycles the detector identified \ITP{} of 27 positive records with \IFP{} false alarms. After a long gap in recording it identified \TTP{} of 113 with \TFP{} false alarms. Its ranking advantage over the linear model persisted across sessions. Gradient boosting detected three more positive records with two fewer false alarms in the later session.
+At the stricter setting, the morning detector identified \ITP{} of 27 positive records with two false alarms on other morning cycles. In the later session it identified only \TTP{} of 113 with no false alarms.
 
-A second experiment evaluated the effect of adding recently labelled cycles. On the last 48 cycles, average precision rose from \EAP{} to \LAP{}. At the primary threshold the updated detector identified \LTP{} of 55 positive records. It can help prioritise sections of the recording for review, although most positive records go undetected.}
+After refitting with additional labels, the detector identified \LTP{} of 55 positive records with three false alarms on the last 48 cycles. The original limit identified the same records with \SFP{} false alarms. This comparison is retrospective. The revised choice needs testing on a new shift.}
 \ReportContents
 \Structural{ABBREVIATIONS AND NOTATION}
 \Term{A, B}{networks describing gripper state and joint motion, respectively}
 \Term{AP}{average precision, weighted by increments in recall}
 \Term{BA}{balanced accuracy}
 \Term{BCE}{binary cross-entropy, a loss for class probability estimates}
-\Term{C, D}{threshold calibration and model development cycles, respectively}
+\Term{C, $\mathrm{C}^{+}$}{original and extended threshold calibration sets}
+\Term{D}{model development cycles}
 \Term{FN, FP}{false negatives (missed positive records) and false positives (false alarms)}
 \Term{FPR}{false positive rate, the fraction of negative records flagged}
 \Term{HGB}{histogram-based gradient boosting}
@@ -49,7 +50,7 @@ Logistic regression provides a linear baseline in which each signal has a fixed 
 
 Three comparisons address distinct questions. Evaluating the individual networks and their combination on the same cycles tests whether their scores are complementary. Varying the threshold for a fixed set of scores measures the cost of detecting more positive records. Refitting the models once labels from the later session become available separates the effect of updating the training data from that of changing the threshold.
 
-This dataset has been used in earlier model comparisons. The present results are a re-evaluation on previously studied data. Each test excludes the corresponding cycles from training and threshold calibration. Independent confirmation will require observations from another shift.
+Thresholds for several false alarm limits were calibrated before testing. For manual review, a single correct alarm is enough to identify a run of positive labels. A second alarm in that run adds no new segment to inspect. We therefore favour fewer false alarms as long as the detector still identifies the same cycles and runs. We adopted this criterion after the first analysis of test outcomes. Comparisons on this recording are retrospective.
 
 \input{data_en}
 \section{Grip loss detection methods}
@@ -66,21 +67,21 @@ Both networks multiply standardised temperature features by 0.05 to reduce sensi
 
 Logistic regression (LR) uses the 19 original inputs. Histogram-based gradient boosting (HGB) bins the 41 inputs of A without downweighting temperatures and builds successive trees. Each node splits the observations into two groups using one condition. These splits allow the model to represent threshold effects.
 
-\NL
-\subsection{Training, combination and threshold selection}
 A multilayer perceptron (MLP) alternates weighted sums of inputs with nonlinear transformations~\cite{train}. The hidden layers apply the rectified linear unit (ReLU), which clips negative values to zero, or the hyperbolic tangent for comparison. A logistic output maps the result to a score $p$ between zero and one.
 
-Binary cross-entropy (BCE) is the mean of $-y\ln p-(1-y)\ln(1-p)$ for label $y$. It penalises confident errors. The training objective adds a penalty of $\lambda/2$ times the sum of squared parameters (L2 regularisation). Adam adapts step sizes based on past gradients. Stochastic gradient descent (SGD) uses momentum of 0.9. One pass over the training set defines an epoch.
+\NL
+\subsection{Training and threshold selection}
+Binary cross-entropy (BCE) averages $-y\ln p-(1-y)\ln(1-p)$ over records with label $y$. The objective adds $\lambda/2$ times the sum of squared parameters to penalise large weights (L2 regularisation). Adam adapts step sizes based on past gradients. Stochastic gradient descent (SGD) uses momentum of 0.9.
 
-During initial screening on D, two folds were used for training and one for both early stopping and scoring. When comparing components and selecting the mixture weight, the outer fold was reserved for scoring alone. One fifth of the remaining cycles was held out for early stopping. The best weights were restored after 12 epochs without a reduction in validation BCE exceeding $10^{-5}$, up to 100 epochs. Each of five runs on all of D used the median best epoch across its three inner splits.
+Initial screening used two folds of D for fitting and one for both stopping and scoring. When selecting the combination, the third fold was reserved for scoring and one fifth of the remaining cycles for stopping. BCE was checked after each pass over the training data (epoch). The best weights were restored after 12 epochs without an improvement exceeding $10^{-5}$ or after 100 epochs. Each refit on all of D used the median best epoch across the three splits for that run.
 
-Let $\bar p_{\mathrm A}$ and $\bar p_{\mathrm B}$ denote the five-run means for each network. Their weighted score is
+The five-run mean scores for the two networks were combined as
 \mixeq
-The weight $\alpha$ was selected from 0.25, 0.50 and 0.75 by mean AP on the three held-out folds. Equal weights were preferred within one standard error of the highest mean. This error was estimated as the sample standard deviation of the three fold scores for the best weight divided by $\sqrt{3}$.
+Mean AP over three folds determined the weight $\alpha$ from 0.25, 0.50 and 0.75. Equal weights were preferred within one standard error of the highest mean, estimated as the sample standard deviation of its three AP scores divided by $\sqrt{3}$.
 
-An alarm is raised when $s\geq\tau$. The lowest threshold allowing false alarms on at most 2\,\% of negative records in C was used. A broader review includes all these alarms and uses a 5\,\% limit. These assumed budgets correspond to about 0.6 and 1.5 false alarms per 30 negative observations.
-
-A positive cycle counts as detected if an alarm coincides with a positive label on at least one record. The same rule applies to a run. Among cycles without grip loss, the analysis counts those with at least one false alarm.
+An alarm occurs when $s\geq\tau$. For each limit on the fraction of negative calibration records flagged, we used the smallest representable threshold $\tau$ that met the limit. Thresholds are rounded for display only. One correct alarm suffices to detect a cycle or run. Among the three limits up to 2\,\%, we chose the one with the fewest false alarms that retained all cycles and runs identified at 2\,\%.
+\Tab{calibration}{Calibration of the combined detector. Asterisks mark pooled counts when one cycle at a time was excluded from calibration}
+Each omitted cycle was evaluated using the threshold from the remaining cycles. The extended set $\mathrm{C}^{+}$ adds 19 later cycles to the 21 in C. The rule selected 0.5\,\% on both sets (Table~\ref{t:calibration}). The 5\,\% limit defines a broader review that includes the primary alarms.
 
 \input{training_en}
 \input{results_en}

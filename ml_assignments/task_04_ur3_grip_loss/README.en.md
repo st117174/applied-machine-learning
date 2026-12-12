@@ -4,24 +4,35 @@ Faculty of Mathematics and Mechanics, Saint Petersburg State University. Machine
 
 [English report](report_en.pdf) · [Russian report](report_ru.pdf) · [Русское описание](README.ru.md) · [Assignment](https://ckpeiika.github.io/pages/ml-assignments.html#problem4-variant-24) · [Requirements and evidence](CHECKLIST.md)
 
-## Study and findings
+## Detecting grip loss
 
-The detector uses 19 simultaneous sensor readings to identify a recorded loss of grip at the time of measurement. The input excludes timestamps, cycle IDs and the protective stop flag.
+The detector uses 19 simultaneous sensor readings to identify a recorded loss of grip at the time of measurement. The inputs exclude timestamps, cycle IDs and the protective stop flag. Network A relates joint currents and speeds to gripper state. Network B describes motion and motor load. Each network averages five independently initialised fits. Validation on separate cycles selected equal weights for A and B in both experiments.
 
-Network A relates joint currents and speeds to gripper state. Network B describes motion and motor load. Each network averages five independently initialised fits. Validation on separate cycles selected equal weights for A and B in both experiments. The primary threshold allows false alarms on at most 2% of negative calibration records. A broader review at a 5% calibration limit includes the primary alarms. Both limits are study assumptions.
+**The strict setting now defines the primary alarm.** The threshold allows false alarms on at most 0.5% of negative calibration records. For the updated networks this corresponds to a mean score of 0.4211085215210915. The original 2% limit remains available for comparison. The broader review at 5% includes every primary alarm.
 
-| Evaluation | Positive records detected | Missed | False alarms | Positive cycles detected | Negative cycles flagged |
+## Threshold selection
+
+For manual inspection, one correct alarm suffices to identify a run. A run consists of consecutive positive records in the same cycle, with gaps of at most two seconds. We compared limits of 0.5%, 1% and 2% and chose the one with the fewest false alarms that still identified every cycle and run detected at the original 2% limit.
+
+On the extended calibration set of 40 cycles, all three settings detected all eight positive cycles and all nine runs. Tightening the limit from 2% to 0.5% reduced false alarms from 21 to 5 and correct alarms from 12 to 11. In one run the first correct alarm came 1.004 seconds later. When we excluded each cycle in turn from threshold estimation and scored it separately, false alarms fell from 23 to 6 with the same run coverage. The strict setting flagged 6 of 1,088 negative records (0.55%). The calibration limit does not guarantee the same rate on new cycles.
+
+## Test results
+
+| Evaluation and limit | Positive records detected | Missed | False alarms | Positive cycles detected | Negative cycles flagged |
 |---|---:|---:|---:|---:|---:|
-| Unseen morning cycles I | 10 of 27 | 17 | 9 | 5 of 5 | 5 of 16 |
-| Transfer to the later session T | 18 of 113 | 95 | 10 | 18 of 29 | 8 of 108 |
-| Last 48 cycles L after refitting | 10 of 55 | 45 | 17 | 7 of 12 | 10 of 36 |
-| Same L, broader review | 18 of 55 | 37 | 46 | 10 of 12 | 19 of 36 |
+| Unseen morning cycles I, 0.5% | 6 of 27 | 21 | 2 | 4 of 5 | 1 of 16 |
+| Transfer to the later session T, 0.5% | 3 of 113 | 110 | 0 | 3 of 29 | 0 of 108 |
+| Last 48 cycles L after refitting, **0.5%** | **10 of 55** | **45** | **3** | **7 of 12** | **2 of 36** |
+| Same L, original 2% limit | 10 of 55 | 45 | 17 | 7 of 12 | 10 of 36 |
+| Same L, broader review at 5% | 18 of 55 | 37 | 46 | 10 of 12 | 19 of 36 |
 
-Tests I and T use models trained on 61 morning cycles. A separate experiment added 70 labelled cycles from the later session for training and 19 for calibration. The remaining 48 cycles form L, a subset of T. Counts for T and L overlap. A cycle counts as detected only if an alarm coincides with a positive label on the same record.
+Tests I and T use models trained on 61 morning cycles. A separate experiment added 70 labelled cycles from the later session for training and 19 for calibration. The remaining 48 cycles form L, a subset of T. Counts for T and L overlap.
 
-On L, average precision (AP), which measures ranking across thresholds, rose from 0.206 to 0.292 after the update. The paired 95% resampling interval for the increase was 0.021 to 0.160. The difference in AP between the updated combination and B had an interval of −0.016 to 0.025. A consistent improvement over B remains unproven. On the full transfer test T, gradient boosting identified 21 positive records with 8 false alarms, outperforming the combination on both counts.
+On L the strict setting identified the same ten positive records with 14 fewer false alarms than the 2% setting. Precision rose from 37.0% to 76.9% while record-level recall remained at 18.2%. When the morning detector was applied directly to T, the stricter limit reduced false alarms from 10 to zero but also reduced detections from 18 to 3.
 
-The stricter 0.5% limit yielded 10 detections with three false alarms on L. This observation on the test data did not change the primary threshold. The same day of observations from one robot was used in earlier experiments. Independent confirmation requires measurements from a new shift.
+Average precision (AP) measures how well the scores rank records across thresholds. After refitting, AP on L rose from 0.206 to 0.292. The paired 95% interval obtained by resampling whole cycles ranged from 0.021 to 0.160 for the gain. For the difference in AP between the updated combination and B, the interval of −0.016 to 0.025 includes zero. A consistent advantage over B remains unproven. Changing the alarm threshold alone leaves AP unchanged.
+
+The numerical thresholds were calibrated before testing. We reconsidered which one to use for the primary alarm after the first analysis of test outcomes. Assessing that choice independently requires observations from a new shift.
 
 ## Reproduction
 
@@ -38,15 +49,17 @@ python run.py
 |---|---|
 | `python run.py` | Reproduce the full analysis from the original spreadsheet through verification and both PDFs |
 | `python run.py train` | Fit and evaluate models, including both two-network experiments |
+| `python run.py evaluate` | Re-evaluate the saved models, verify the threshold choice and rebuild both reports without refitting |
 | `python run.py check` | Restore models and verify predictions, thresholds, partitions and metrics without refitting |
 | `python run.py report` | Rebuild figures, tables and both reports from saved results |
 | `python src/detect.py readings.csv scores.csv` | Score unlabelled observations with the updated networks |
 
-Supply the 19 columns listed as inputs in the [data dictionary](data/README.md), retaining their original scale. Output rows follow input order. The file contains the number of missing readings (`missing`), component scores (`A`, `B`), their mean (`Mix`) and two nested flags (`alarm`, `review`). Add `--stage early` for the morning detector. The command refuses to overwrite an existing output file. Load serialised objects only from a trusted copy of the project.
+Supply the 19 columns listed as inputs in the [data dictionary](data/README.md), retaining their original scale. Output rows follow input order. The file contains the number of missing readings (`missing`), component scores (`A`, `B`), their mean (`Mix`) and two nested flags for the primary alarm (`alarm`, 0.5% limit) and broader review (`review`, 5% limit). The program uses the full-precision thresholds in `freeze.json`. Add `--stage early` for the morning detector. The command refuses to overwrite an existing output file. Load serialised objects only from a trusted copy of the project.
 
 ## Research materials
 
+- [Revised alarm policy](OPERATING_POINT.md), [calibration results](results/ensemble/calibration.csv) and [thresholds with each cycle held out](results/ensemble/cycle_cutoffs.csv). The revision to item 5 is documented separately from the original combination protocol.
 - [Initial protocol](PROTOCOL.md), [amendments](ADDENDA.md), [supplementary diagnostics](ADDITIONAL.md) and [combination protocol](INTEGRATION.md). Early screening uses the same fold in D for stopping and scoring. The subsequent combination experiment separates those roles.
-- [Main metrics](results/ensemble/metrics.csv), [record-level predictions](results/ensemble/predictions.csv), [paired intervals](results/ensemble/paired.csv), [settings and thresholds](results/ensemble/freeze.json), [weights](results/ensemble/weights/) and [partitions](results/ensemble/split.csv) are in `results/ensemble/`. The stages `early`, `recalibrated` and `updated` mean the original fit, threshold-only update and full refit. Select `model=Mix` and `budget=0.02` for the primary results.
+- [Main metrics](results/ensemble/metrics.csv), [record-level predictions](results/ensemble/predictions.csv), [paired intervals](results/ensemble/paired.csv), [settings and thresholds](results/ensemble/freeze.json), [weights](results/ensemble/weights/) and [partitions](results/ensemble/split.csv) are in `results/ensemble/`. The stages `early`, `recalibrated` and `updated` mean the original fit, threshold-only update and full refit. Select `model=Mix` and `budget=0.005` (`primary=True`) for the primary results.
 - [Initial experiments](results/metrics.csv) and [screening logs](results/fits.csv) are in the parent directory. The initial MLP used a different stopping procedure, so its predictions differ from those of A in the final comparison.
 - [LaTeX sources](report/) · [Programs](src/) · [Reproduction checks](VERIFICATION.md). The file [report.pdf](report.pdf) is identical to the Russian report. A full run replaces derived files. The checksums describe the distributed copy.

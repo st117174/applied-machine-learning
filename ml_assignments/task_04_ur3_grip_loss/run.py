@@ -2,12 +2,12 @@
 
 import argparse
 import os
-from pathlib import Path
 import platform
 import shutil
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
@@ -31,14 +31,14 @@ def run(*args, cwd=ROOT):
 
 def train():
     start = time.perf_counter()
-    import develop
-    import search
-    import refine
-    import freeze
-    import ensemble
     import assess
-    import diagnose
     import core
+    import develop
+    import diagnose
+    import ensemble
+    import freeze
+    import refine
+    import search
 
     assert core.digest("PROTOCOL.md") == Path("PROTOCOL.sha256").read_text().split()[0]
     develop.start()
@@ -81,15 +81,22 @@ def reports():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "step", choices=["all", "train", "check", "report"], nargs="?", default="all"
+        "step",
+        choices=["all", "train", "evaluate", "check", "report"],
+        nargs="?",
+        default="all",
     )
     step = parser.parse_args().step
     if step in ["all", "train"]:
         train()
-    if step in ["all", "check"]:
+    if step == "evaluate":
+        import ensemble
+
+        ensemble.assess()
+    if step in ["all", "evaluate", "check"]:
         run(sys.executable, "src/check.py")
         run(sys.executable, "src/verify_ensemble.py")
-    if step in ["all", "report"]:
+    if step in ["all", "evaluate", "report"]:
         reports()
 
 
