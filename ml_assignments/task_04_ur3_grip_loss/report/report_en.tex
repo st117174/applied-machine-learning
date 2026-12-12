@@ -1,0 +1,237 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[en]{ur3}
+\input{common.tex}
+\begin{document}
+\ReportTitle
+\ReportAbstract{UR3 MANIPULATOR, GRIP LOSS, DETECTION, MULTILAYER PERCEPTRON, RARE EVENTS, TRANSFER ACROSS CYCLES}{
+This study examines whether a nonlinear classifier can detect recorded grip loss from 19 simultaneous sensor readings while limiting false alarms. Logistic regression, gradient boosting and a multilayer perceptron were compared on 7,409 records from a UR3 manipulator. Separate cycles were reserved for model development, threshold calibration and testing.
+
+The perceptron detected \ITP{} of 27 positive records with \IFP{} false alarms in the interpolation test. In the later session it detected \TTP{} of 113 with \TFP{} false alarms, identifying at least one positive record in 18 of 29 affected cycles. The network ranked records more effectively than logistic regression on the original signals. Recall varied substantially between sessions at a fixed threshold. Further trials are needed before the detector can serve as an aid to an operator.}
+\ReportContents
+\Structural{ABBREVIATIONS AND NOTATION}
+The following abbreviations and symbols are used throughout this report.
+
+\Term{AP}{average precision, the sum of precision values weighted by increments in recall}
+\Term{BA}{balanced accuracy}
+\Term{BCE}{binary cross-entropy}
+\Term{C}{cycles reserved for threshold calibration}
+\Term{D}{model development cycles}
+\Term{FN, FP}{false negatives (missed positive records) and false positives (false alarms)}
+\Term{FPR}{false positive rate, the fraction of negative records flagged}
+\Term{HGB}{histogram-based gradient boosting}
+\Term{I}{interpolation test on unseen cycles from the early session}
+\Term{LR, LR+}{logistic regression on original and expanded inputs, respectively}
+\Term{MLP}{multilayer perceptron}
+\Term{NoT}{control network with temperature channels removed}
+\Term{$P$, $N$}{numbers of positive and negative records}
+\Term{PR}{precision–recall curve}
+\Term{$Q$, $R$}{precision and recall}
+\Term{Raw}{network using the 19 original signals}
+\Term{ROC}{receiver operating characteristic, a plot of recall against the false positive rate}
+\Term{T}{transfer test on the later session}
+\Term{TN, TP}{true negatives and true positives}
+\Term{$\tau$}{alarm threshold}
+
+\Structural{INTRODUCTION}
+A low gripper current during a pick-and-place cycle can indicate either the intended release of an object or an unintended loss of grip. Joint motion and the distribution of loads across the drives may help distinguish these states. The same gripper current could then call for different decisions depending on the other signals. This provides a physical motivation for testing a nonlinear classifier.
+
+The UR3 manipulator in this study moves an object between two points. The analysis relates the reported state of its gripper to currents, temperatures and speeds measured at the same instant. Following assignment~4, variant~24 of the course Machine Learning in Mechanics~\cite{task}, the target equals one when the record indicates grip loss. The detector has no forecasting horizon.
+
+The central question is whether a multilayer perceptron can identify more positive records on unseen cycles under a constraint on false alarms. Logistic regression provides the primary comparison. Gradient boosting tests how much of any improvement can also be obtained with a different nonlinear model.
+
+Two hypotheses guide the experiments. First, the combination of gripper current and joint motion may help separate normal operation from grip loss. Second, temperature may reflect how far the experimental session has progressed. An association that holds as the robot warms up may weaken later. Two separate tests use the same decision rule to examine these effects.
+
+Record-level recall and the fraction of affected cycles in which the detector registers a true positive serve different purposes. One alarm during a long run of positive labels may draw the operator's attention to an affected cycle. It gives little information about how accurately the detector captures the duration of grip loss.
+
+\section{Measurements and production cycles}
+\subsection{Data source and units}
+The UR3 CobotOps dataset~\cite{uci} contains a single table with 7,409 records. In experiments with an OnRobot RG6 gripper, the authors varied the object mass (1, 2 or 3~kg), relative speed (60, 80 or 100\,\%) and gripping force (80, 100 or 120~N)~\cite{paper}. The published table does not specify which settings apply to each record.
+
+Each observation contains six joint currents (\texttt{Current\_J0}–\texttt{J5}), six temperatures (\texttt{Temperature\_T0} and \texttt{Temperature\_J1}–\texttt{J5}), six speeds (\texttt{Speed\_J0}–\texttt{J5}) and the gripper current (\texttt{Tool\_current}). The target is \texttt{grip\_lost}. The \texttt{cycle} field defines groups. Row numbers and timestamps support the data audit and plots. The separate event flag \texttt{Robot\_ProtectiveStop} is excluded.
+
+UCI leaves the units blank. Table~1 of the original paper~\cite{paper} lists amperes, degrees Celsius and degrees per second. The manufacturer's joint speed function~\cite{speed} returns radians per second. The minimum of \texttt{Speed\_J2} is $-2.733$, below the minimum speed of $-1.62$ reported in the paper. The mapping from the telemetry interface to these columns is uncertain. We retain the recorded values without conversion or clipping and draw no conclusions about absolute angular speeds in physical units.
+
+\subsection{Recording quality}
+After stripping enclosing quotation marks from 863 timestamps, the times increase strictly from 08:17:21.847 to 15:36:06.580 UTC on 26 October 2022. The median time step is 1.005~s, with 27 gaps longer than 2~s. The 125~Hz rate of the RTDE interface~\cite{paper} describes communication with the robot. The file records measurements much less frequently.
+
+No complete rows are duplicated. All inputs are missing in 46 records and only the first current survives in eight others. The fully observed input vectors are unique. Counting incomplete vectors with matching missing values yields 52 duplicates. All 54 incomplete records have negative labels. Retaining them tests the rule under partial or complete loss of sensor readings.
+
+\NL
+\subsection{Runs of positive labels and serial dependence}
+The file contains 243 positive records (3.28\,\%). Figure~\ref{f:signals} shows that gripper current can remain near its background level during a run of positive labels while the J1 drive current changes considerably. A threshold on gripper current alone discards information about motion.
+\Fig{signals}{Signals during warm-up in three development cycles}
+
+A run is a maximal sequence of adjacent positive labels within a single cycle number, with successive readings at most 2~s apart. This limit is about twice the usual sampling interval and prevents a long pause from joining two sequences. The 78 runs contain up to 19 records each. Among adjacent readings meeting the same time and cycle conditions, 68.5\,\% of positive records are followed by another positive, compared with 1.09\,\% of negatives. A random split of individual records could place parts of the same run in training and testing.
+
+There are 249 contiguous segments with a constant cycle number and 240 distinct numbers. After a counter reset from 233 to 224, numbers 224–227 and 229–233 recur. We conservatively keep all segments bearing the same number in a single group. Positive records occur in 51 groups. No independent annotation establishes how many physical failures account for the 78 runs.
+
+\section{Evaluation design and detection rule}
+\subsection{Partitioning by cycle}
+The longest pause, 18,814.125~s, falls between records 2869 and 2870 in cycle~105. The transfer test T includes this entire cycle, including the three records before the pause, and all subsequent cycles. These observations generally have higher temperatures. The session boundary defines an observable shift in operating conditions. It cannot isolate the effect of a specific change in mass or speed.
+
+Morning groups were ordered by number and split into five folds with shuffling using seed 2404. Four strata distinguished groups with 0, 1–2, 3–8 or at least 9 positive records. Only four groups belong to the last stratum, leaving one fold without such a group. Every fold contains both classes (Table~\ref{t:samples}).
+\Tab{samples}{Development and test sets. D combines folds 2–4}
+
+Within D, each of folds 2–4 serves once as the validation set while the other two supply training data. For each candidate, scores across initialisations are averaged before computing average precision separately on each validation fold. The three values receive equal weight. These estimates guide model selection and may therefore be optimistic. Two repeat splits of D changed fold membership while stratifying by the presence of positive labels.
+
+Cycles in C are reserved for calibrating the threshold. Interpolation test I measures performance on other morning cycles. Model settings, fitted weights and thresholds were saved before scoring I and T. Grouping by cycle number prevents direct overlap, although neighbouring cycles on one machine may still be similar.
+
+\NL
+\subsection{Models and optimisation}
+For each fit, a \texttt{Pipeline} imputes missing values with column medians, constructs the selected physical features, subtracts column means and scales each column by its standard deviation. Only training records from the current split supply these statistics.
+
+Logistic regression models the log odds as a linear function of the inputs. Boosting builds trees in succession, each correcting errors in the previous fit. Threshold splits in a tree allow the effect of one signal to depend on the values of others.
+
+For a $d$-dimensional input $x$, a network with $L$ hidden layers computes
+\net
+Here $W_\ell,b_\ell$ are the weight matrix and bias of layer $\ell$, and $w_o,b_o$ are the output coefficients. The activation functions are the rectified linear unit $\phi(z)=\max(0,z)$ (ReLU) and the hyperbolic tangent $\tanh z$. For layer widths $d_\ell$, the parameter count including biases is
+\params
+
+On a mini-batch of size $n$, the objective combines weighted binary cross-entropy with a quadratic penalty on the parameters,
+\loss
+where $y_i$ is the label, $p_i$ is the network output and $\Theta$ includes weights and biases. The positive class weight $w=(N/P)^\gamma$ uses training counts, with $\gamma\in\{0,1/2,1\}$. The optimisers are Adam with coupled L2 regularisation and stochastic gradient descent (SGD) with momentum 0.9. When $w\ne1$, the output cannot be read directly as the probability of the recorded event.
+
+The PyTorch loop shuffles the records at each epoch. Each mini-batch triggers a forward pass, backpropagation and an optimiser update. Each epoch ends with an evaluation of training and validation BCE using the same $w$ and omitting the penalty. A decrease in validation loss exceeding $10^{-5}$ triggers a checkpoint. Training stops after 12 epochs without improvement or at epoch 100~\cite{train}. For each of five initialisations, the median of the three best fold epochs sets the training duration for the refit on D. The ensemble score $s$ is the mean of the five outputs.
+
+\NL
+\subsection{Threshold calibration and performance measures}
+The problem statement specifies no numerical limit on false alarms. The working assumption in this study is a cap of 2\,\% of negative records. At a constant error rate this corresponds to an average of half a falsely flagged record per typical cycle of 25 negative records. The probability of at least one alarm in a cycle is assessed separately.
+
+The rule raises an alarm when $s\geq\tau$. The 531 negative records in C allow ten false alarms. The threshold is the smallest representable number above the eleventh highest score among those negatives. This keeps ties together. All models share the same cap, with a threshold calibrated separately for each model. We also retain decisions at caps of 0.5, 1, 5 and 10\,\% and at $\tau=0.5$.
+
+The primary operational measure is recall at the fixed threshold, accompanied by the observed false positive rate. In the confusion matrix, rows denote true classes and columns denote predictions. The negative row is $(TN,FP)$ and the positive row is $(FN,TP)$. The resulting measures are~\cite{metrics}
+\scores
+Precision $Q$ is undefined in the absence of alarms. Macro-F1 is the arithmetic mean of $2TP/(2TP+FP+FN)$ and $2TN/(2TN+FP+FN)$. The area under the ROC curve (ROC-AUC) measures how often a positive record outranks a negative one across all such pairs, with half credit for ties.
+
+For rare positives, the proportion of correct alarms is especially informative. Model selection uses average precision (AP) as the area under the precision–recall curve (PR-AUC). For $m$ distinct scores in decreasing order and $R_0=0$, we define
+\aps
+Tied scores form a single step. The sum uses each step's precision and avoids trapezoidal interpolation. The quantity $R_2$ is the highest recall on the empirical ROC curve within the same 2\,\% cap. Computing it requires test labels, so it only compares ranking performance. Operational decisions retain the threshold from C.
+
+\section{Network selection and training diagnostics}
+\subsection{Control experiments}
+The synthetic task uses 4,200 points sampled uniformly from $[-1,1]^2$. Points inside the disk $x_1^2+x_2^2<0.64$ have label one. Training, validation and testing use 2,400, 800 and 1,000 points, respectively. A network with two hidden layers of 32 units and $\tanh$ activations uses the same stopping rule. In the negative control the inputs stay fixed while labels are shuffled within each partition.
+\Tab{controls}{Synthetic task. The first three rows average five runs each}
+
+The constant in Table~\ref{t:controls} is the positive fraction in training. For one permutation the network's BA exceeds 0.5 by 0.003. Over 50 further permutations the mean is 0.5001 with a standard deviation of 0.0153. The network shows no reproducible advantage once the association is broken. On D, shuffling only the training labels reduces mean AP for the selected network from 0.402 to 0.064, with a positive fraction of 0.049.
+
+\subsection{Network size and overfitting}
+Table~\ref{t:sizes} gives the median best epoch, mean minimum validation BCE, mean final gap $\Delta$ between validation and training BCE, and mean ensemble AP across folds.
+\Tab{sizes}{Parameters and errors for the 19 original inputs}
+The gap first exceeded 0.10 at width 64 and reached 0.114 at depth three. This suggests overfitting as training continues. There is no sharp cutoff in parameter count. With early stopping, even the network of width 256 attains an AP of 0.317.
+
+\NL
+\subsection{Sensitivity to hyperparameters}
+The reference network has two hidden layers of 32 units, ReLU activations, Adam, learning rate 0.003, batch size 64, $\lambda=10^{-4}$ and $w=1$. Each experiment in Figure~\ref{f:sensitivity} changes one factor. Points show means across six individual fits (three folds and two initialisations). Bars give the full range.
+\Fig{sensitivity}{Effects of network size and optimisation settings on ranking error}
+The difference between ReLU and $\tanh$ is small relative to the variation across folds. Extreme learning rates have the clearest effect. Reducing the batch size to 16 raised the mean AP of the two-network ensemble from 0.299 to 0.326.
+
+\NL
+\subsection{Convergence rate}
+Figure~\ref{f:paths} compares validation loss for a fixed fold and initialisation. The reference network reached a minimum of 0.176 in seven epochs. With $\tanh$, it reached 0.169 in the same seven epochs. SGD took 83 epochs to reach 0.173.
+\Fig{paths}{Validation BCE on fold 2 with seed 11}
+The width-256 network and the network with batch size 16 both reached their minima at epoch four. Increasing the penalty to 0.01 delayed the minimum to epoch 39. With a learning rate of 0.00003 the loss was still 0.282 at epoch 100. At a rate of 0.3 it reached 10.82 by epoch three. The bottom right panel uses a logarithmic scale.
+
+\NL
+\subsection{Physical features and class imbalance}
+Let $i$ and $v$ denote the joint current and speed vectors and $u$ the gripper current. Motion at low gripper current could indicate a change in the phase of the operation. To represent this relationship, we introduce
+\feat
+The reference scale $v_0=0.01$ in the file's speed units allows $a_j$ to compress large values while preserving sign. The norm $J$ measures aggregate current in amperes. The smooth indicator $g$ highlights low gripper current. Its centre $u_0=0.125$~A falls in a sparsely populated interval of the early session (0.10–0.15~A). The width $b=0.008$~A controls the transition. This empirical feature has no calibration in terms of grip force.
+
+Adding $J,M,g,gM,gi,gv$ and the six components of $a$ gives 41 inputs. Multiplying standardised temperatures by 0.05 reduces the influence of warm-up. An alternative subtracts the mean temperature of the six joints at that instant before standardisation. Table~\ref{t:physics} uses batch size 16 and two initialisations.
+\Tab{physics}{Effects of input transformations on D at fixed network architecture}
+Neither the indicator nor the norms helped in isolation. The combined features increased AP from 0.326 to 0.361 and attenuating temperatures raised it to 0.376. Increasing positive class weights penalised misses more heavily in BCE but reduced AP to 0.348 or 0.309. Expanding to 71 inputs gave no further gain.
+
+\NL
+\subsection{Initialisation and layer diagnostics}
+Figure~\ref{f:learning} shows five fits of the chosen network. The band spans runs still in progress. Stars denote best epochs and circles mark stopping. For seed 11, training loss fell from 0.123 to 0.095 after epoch four while validation loss rose from 0.171 to 0.208.
+\Fig[.96]{learning}{Training and validation losses for the selected network on fold 2}
+Figure~\ref{f:norms} shows Frobenius norms of gradients (batch means) and weights (epoch end). The first weight matrix norm rose from 3.92 to 6.75.
+\Fig[.90]{norms}{Layer norms on fold 2 with seed 11}
+At rate 0.3 the reference network’s first matrix norm reached 29.15 in one epoch. Loss spiked and all matrix gradients vanished by epoch ten. Figure~\ref{f:paths} isolates the effect of the learning rate.
+
+\section{Model performance on unseen cycles}
+\subsection{Selected configurations and computational cost}
+The search for logistic regression tested powers of ten from $10^{-3}$ to $10^2$ for the inverse regularisation strength. The selected values were 0.1 for LR and 10 for LR+. The latter also uses $ga$, the absolute values of $a$ and $i$ and their products with $g$. The boosting grid compared 40 and 100 trees, limits of 5 and 15 leaves and penalties of 0.1 and 3. The selected model uses 100 trees with up to five leaves each, learning rate 0.08, penalty 0.1, a minimum of 12 records per leaf and 80\,\% of features at each split search. HGB uses the expanded inputs without temperature attenuation.
+
+Raw, NoT and MLP use two hidden layers of 32 units, ReLU, Adam, learning rate 0.003, batch size 16 and L2 coefficient $10^{-4}$. NoT removes temperature from the expanded inputs. All selected models use unit class weights. Seeds 11, 23, 37, 53 and 71 were used to evaluate the two leading configurations in each family. Raw and the MLP with attenuated temperature inputs were also included. The latter outperformed the alternative with learning rate 0.01 on D (AP 0.402 versus 0.393).
+\Tab{summary}{Model specifications and average precision by partition}
+
+Table~\ref{t:summary} gives the range of stopping epochs on D, the number of steps in the final fits (epochs, L-BFGS iterations or trees) and the total time for five final fits. Tree and leaf counts describe HGB complexity. LR varies initial coefficients and HGB samples features at random. A single thread on the \Device{} CPU running Python 3.14.3 took \WallTime{}~s from data loading through diagnostics, excluding typesetting. Of \NumFits{} fits, including repeats and controls, \Nnet{} were neural networks. Total fitting time was \FitTime{}~s.
+
+\NL
+\subsection{Cycle composition and calibration}
+Table~\ref{t:cal} reports mean AP on the original folds of D and on two alternative groupings. Thresholds are rounded for display only. All decisions use full precision.
+\Tab{cal}{Sensitivity of mean AP to fold composition and thresholds on C}
+
+MLP retains its advantage over LR on both repeat splits, but trails Raw on split 313 (0.279 versus 0.320). The benefit of the physical features depends on which cycles share a fold. Using all ten permitted false alarms on C, MLP detects six of 16 positive records. The constant predictor (Const) equals the positive fraction on D and never raises an alarm at a threshold of 0.5.
+\Tab{errors}{Record-level confusion matrices and operating characteristics}
+
+In Table~\ref{t:errors}, the MLP false positive rate exceeds the interpolation target by 0.4 percentage points. HGB gives the same four counts. On T, boosting detects one additional positive record at the cost of five extra false alarms. LR raises no alarms.
+
+\NL
+\subsection{Ranking performance}
+Table~\ref{t:scores} distinguishes measures at the operating threshold from measures across the score range. HGB has the highest AP for interpolation. In the later session, MLP has higher AP but lower recall under the common 2\,\% cap than HGB and LR+.
+\Tab{scores}{Balanced accuracy, macro-F1 and ranking measures}
+
+The MLP and HGB operating points coincide on I in Figure~\ref{f:roc}. On T, LR has a ROC-AUC of 0.702 but reaches only 0.009 recall for false positive rates up to 2\,\%. A large area across the full range does not ensure useful detection near the origin.
+\Fig{roc}{Recall versus false positive rate on the two tests}
+
+\NL
+\subsection{Precision and threshold sensitivity}
+The horizontal dashed line in Figure~\ref{f:pr} indicates the fraction of positive records. On T, MLP achieves precision of 0.870 at recall of 0.177. LR raises no alarms on T and therefore has no defined operating point on the PR curve.
+\Fig{pr}{Precision as a function of recall}
+
+Figure~\ref{f:alarms} uses a $\log(1+FP)$ scale labelled in numbers of false alarms. Lowering the MLP threshold from 0.371 to 0.209 increases false alarms from 12 to 35 on I and from 3 to 37 on T. The difference in the number of negative records makes a comparison of false positive rates necessary as well.
+\Fig{alarms}{Negative records flagged in error as the threshold varies}
+
+\NL
+\subsection{Detection across cycles and runs}
+Table~\ref{t:cuts} reports all MLP thresholds chosen in advance. A stricter 1\,\% cap on C keeps the network within 2\,\% on both tests but detects just six positive records in the later session. A cap of 5\,\% adds 13 detections on T relative to the main rule while raising the false positive rate on I to 7\,\%.
+\Tab{cuts}{MLP thresholds calibrated on C and their effects on I and T}
+
+A cycle or run counts as detected only if an alarm coincides with a positive record. A single alarm in a cycle with no loss counts as a false alert for that cycle. Table~\ref{t:events} gives the corresponding counts relative to all eligible cycles and runs.
+\Tab{events}{Detection by cycle and run at fixed thresholds}
+
+On I, MLP detects all eight runs but raises false alarms in five of 16 unaffected cycles. On T, it detects 18 of 44 runs, compared with 28 for the network without temperatures. Removing temperature channels increases the number of unaffected cycles with false alarms from three to 38. Even a low record-level false positive rate can expose the operator to frequent alarms.
+
+\section{Robustness and limits of transfer}
+\subsection{Dependence on cycles and initialisation}
+To quantify uncertainty we drew 2,000 bootstrap samples of cycle numbers with replacement. Each test retained its original numbers of positive and negative groups. All records from a sampled group entered together, repeated according to the number of draws. The same samples were used for all models. Intervals use the empirical 2.5th and 97.5th percentiles and are conditional on the fitted models, calibration and observed sessions.
+\Fig{transfer}{Performance on I and T with 95\,\% intervals}
+
+Figure~\ref{f:transfer} shows that both recall and the false positive rate of the network decline on transfer. The interval for recall is 0.279–0.692 on I and 0.114–0.258 on T. Only five groups in I contain positive records, making the interval sensitive to their composition.
+\Tab{uncertainty}{Paired 95\,\% intervals for differences in performance}
+
+The AP advantage of MLP over LR persists in both tests (Table~\ref{t:uncertainty}). The intervals for differences from HGB contain zero. These data offer no evidence of a consistent advantage over boosting.
+
+\NL
+Each row of Table~\ref{t:seeds} represents one network with its own threshold calibrated on C. On transfer, ROC-AUC varies only from 0.812 to 0.818 while the number of positive records detected ranges from 6 to 29. Similar overall rankings can lead to markedly different recall at the calibrated threshold.
+\Tab{seeds}{Effect of initial weights on individual networks}
+
+Omitting one cycle number at a time from the test set gives ensemble recall between 0.320 and 0.467 on I and between 0.165 and 0.200 on T. Removing all of cycle~105 leaves 20 detections among 108 positives on T. Removing the reused cycle numbers gives 18 of 105. Restricting the evaluation to complete records leaves MLP detection and false alarm counts unchanged on both tests. The drop in recall persists in all these checks.
+
+\subsection{Changes in the score distribution}
+The median network output for positive records falls from 0.275 on I to 0.059 on T. The 98th percentile among negatives falls from 0.384 to 0.131. A threshold of 0.371 is high for both classes in the later session. This explains how the detector can give just three false alarms yet miss 93 positive records despite a relatively high AP.
+
+\NL
+\subsection{Temperature and the contribution of each signal group}
+Figure~\ref{f:thermal} groups readings by \texttt{Temperature\_T0}. Parentheses give the corresponding class counts. Missing temperatures are excluded only from the plot. The network detects 11 of 45 positive records from 35 to below 37~$^\circ$C and 9 of 68 at or above 37~$^\circ$C.
+\Fig{thermal}{Miss rates and false positive rates by temperature interval}
+
+Mean temperatures on T differ from those on D by 2.24–2.51 standard deviations of D. The corresponding shift for gripper current is only 0.014. A diagnostic after testing replaced each signal group in turn with its training medians while keeping the fitted network and threshold fixed (Table~\ref{t:masking}).
+\Tab{masking}{Sensitivity of the selected MLP to substitution of signal groups}
+
+Replacing temperatures raises detections on T from 20 to 36 and false alarms from 3 to 45 with little change in AP. Replacing joint currents reduces AP from 0.366 to 0.060 and replacing speeds reduces it to 0.130. Replacing gripper current has little effect on T. Synthetic signal combinations may be physically implausible. The experiment measures the model's dependence on its inputs and cannot establish the causes of grip loss.
+
+\Structural{CONCLUSION}
+Simultaneous UR3 measurements can identify some instances of recorded grip loss on unseen production cycles. In the interpolation test, the multilayer perceptron detected \ITP{} of 27 positive records, missed \IFN{} and raised \IFP{} false alarms. Logistic regression detected two positives with 18 false alarms. The network's observed false positive rate of 2.4\,\% exceeded the assumed limit of 2\,\%.
+
+In the later session, the same threshold gave \TTP{} detections, \TFN{} misses and \TFP{} false alarms. The false positive rate fell to 0.068\,\%, but the network missed more than four fifths of all positive records. It detected at least one positive record in 18 of 29 affected groups and 18 of 44 runs. Record-level results were sensitive to initialisation and threshold calibration.
+
+Under a common false alarm constraint, nonlinear ranking improved on linear ranking of the original signals. The tests showed no consistent advantage over boosting. Logistic regression recovered part of the gain when given signal products and compressed speeds. Changing the allocation of cycles between folds also showed that the physical features did not consistently improve on the original network.
+
+The results support the hypothesis that joint currents and motion carry useful information in combination. The contribution of gripper current alone appears weaker on transfer. Temperatures shifted along with the network scores, but object mass, speed and gripping conditions may also have changed. A single file cannot separate these effects.
+
+The detector can help identify intervals for review. Autonomous use would require tests on further shifts with independently annotated physical episodes, known operating conditions and agreed costs for errors. The evidence concerns the current state of the gripper and provides no estimate of the ability to predict future grip loss.
+\input{references.tex}
+\end{document}

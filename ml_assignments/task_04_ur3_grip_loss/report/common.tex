@@ -1,0 +1,32 @@
+\newcommand{\resdir}{generated/\URlang{ru}{en}}
+\input{\resdir/numbers.tex}
+\newcommand{\Tab}[2]{\begin{table}[H]\centering\caption{#2}\label{t:#1}\input{\resdir/#1.tex}\end{table}}
+\newcommand{\Fig}[3][1]{\begin{figure}[H]\centering\includegraphics[width=#1\linewidth]{\resdir/#2.pdf}\caption{#3}\label{f:#2}\end{figure}}
+\newcommand{\NL}{\clearpage}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert_2}
+\newcommand{\bce}{\operatorname{BCE}}
+\newcommand{\asinh}{\operatorname{arsinh}}
+\newcommand{\loss}{\begin{equation}
+ \mathcal L=-\frac{1}{n}\sum_{i=1}^{n}\big[w y_i\ln p_i+(1-y_i)\ln(1-p_i)\big]
+ +\frac{\lambda}{2}\sum_{\theta\in\Theta}\theta^2 .\label{eq:loss}
+\end{equation}}
+\newcommand{\scores}{\begin{equation}
+ R=\frac{TP}{P},\qquad FPR=\frac{FP}{N},\qquad Q=\frac{TP}{TP+FP},
+ \qquad BA=\frac{R+1-FPR}{2}.\label{eq:rates}
+\end{equation}}
+\newcommand{\aps}{\begin{equation}
+ AP=\sum_{j=1}^{m}(R_j-R_{j-1})\,Q_j,\qquad
+ R_2=\max_{\tau:\,FPR(\tau)\leq 0\URlang{{,}}{.}02}R(\tau).
+\label{eq:ap}\end{equation}}
+\newcommand{\feat}{\begin{equation}
+ J=\norm{i},\quad M=\ln(1+\norm{v}/v_0),\quad
+ a_j=\asinh(v_j/v_0),\quad g=\frac{1}{1+\exp[(u-u_0)/b]} .
+ \label{eq:features}\end{equation}}
+\newcommand{\net}{\begin{equation}
+ h_\ell=\phi(W_\ell h_{\ell-1}+b_\ell),\quad h_0=x,\qquad
+ p=\big(1+\exp[-(w_o^\top h_L+b_o)]\big)^{-1} .
+\label{eq:net}\end{equation}}
+\newcommand{\params}{\begin{equation}
+ K=\sum_{\ell=1}^{L+1}(d_{\ell-1}+1)d_\ell,\qquad d_0=d,\quad d_{L+1}=1 .
+ \label{eq:params}\end{equation}}
+\setcounter{tocdepth}{2}

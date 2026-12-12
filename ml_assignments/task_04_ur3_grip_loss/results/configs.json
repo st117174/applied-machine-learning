@@ -1,0 +1,1826 @@
+{
+  "base": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "width_8": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 8,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "width_16": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 16,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "width_64": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 64,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "width_128": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 128,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "width_256": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 256,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "depth_1": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 1,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "depth_3": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 3,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "depth_4": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 4,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "activation_tanh": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "tanh",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "optimizer_SGD": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "SGD",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "lr_3e-05": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 3e-05,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "lr_0.0003": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.0003,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "lr_0.03": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.03,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "lr_high": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.3,
+    "batch": 64,
+    "l2": 0.0001
+  },
+  "batch_16": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "batch_256": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 256,
+    "l2": 0.0001
+  },
+  "l2_0.0": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.0
+  },
+  "l2_0.001": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.001
+  },
+  "l2_0.01": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 64,
+    "l2": 0.01
+  },
+  "load": {
+    "model": "MLP",
+    "features": "load",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "gate": {
+    "model": "MLP",
+    "features": "gate",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "speed": {
+    "model": "MLP",
+    "features": "speed",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "mechanics": {
+    "model": "MLP",
+    "features": "mechanics",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "aug": {
+    "model": "MLP",
+    "features": "aug",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "relative": {
+    "model": "MLP",
+    "features": "relative",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "damped": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "batch_160.5": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.5,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "batch_161.0": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 1.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "damped0.5": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.5,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "damped1.0": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 1.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "lr-raw-0.0-0.001": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.0,
+    "C": 0.001
+  },
+  "lr-raw-0.0-0.01": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.0,
+    "C": 0.01
+  },
+  "lr-raw-0.0-0.1": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.0,
+    "C": 0.1
+  },
+  "lr-raw-0.0-1.0": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.0,
+    "C": 1.0
+  },
+  "lr-raw-0.0-10.0": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.0,
+    "C": 10.0
+  },
+  "lr-raw-0.0-100.0": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.0,
+    "C": 100.0
+  },
+  "lr-raw-0.5-0.001": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.5,
+    "C": 0.001
+  },
+  "lr-raw-0.5-0.01": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.5,
+    "C": 0.01
+  },
+  "lr-raw-0.5-0.1": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.5,
+    "C": 0.1
+  },
+  "lr-raw-0.5-1.0": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.5,
+    "C": 1.0
+  },
+  "lr-raw-0.5-10.0": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.5,
+    "C": 10.0
+  },
+  "lr-raw-0.5-100.0": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.5,
+    "C": 100.0
+  },
+  "lr-raw-1.0-0.001": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 1.0,
+    "C": 0.001
+  },
+  "lr-raw-1.0-0.01": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 1.0,
+    "C": 0.01
+  },
+  "lr-raw-1.0-0.1": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 1.0,
+    "C": 0.1
+  },
+  "lr-raw-1.0-1.0": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 1.0,
+    "C": 1.0
+  },
+  "lr-raw-1.0-10.0": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 1.0,
+    "C": 10.0
+  },
+  "lr-raw-1.0-100.0": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 1.0,
+    "C": 100.0
+  },
+  "lr-aug-0.0-0.001": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.0,
+    "C": 0.001
+  },
+  "lr-aug-0.0-0.01": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.0,
+    "C": 0.01
+  },
+  "lr-aug-0.0-0.1": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.0,
+    "C": 0.1
+  },
+  "lr-aug-0.0-1.0": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.0,
+    "C": 1.0
+  },
+  "lr-aug-0.0-10.0": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.0,
+    "C": 10.0
+  },
+  "lr-aug-0.0-100.0": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.0,
+    "C": 100.0
+  },
+  "lr-aug-0.5-0.001": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.5,
+    "C": 0.001
+  },
+  "lr-aug-0.5-0.01": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.5,
+    "C": 0.01
+  },
+  "lr-aug-0.5-0.1": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.5,
+    "C": 0.1
+  },
+  "lr-aug-0.5-1.0": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.5,
+    "C": 1.0
+  },
+  "lr-aug-0.5-10.0": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.5,
+    "C": 10.0
+  },
+  "lr-aug-0.5-100.0": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 0.5,
+    "C": 100.0
+  },
+  "lr-aug-1.0-0.001": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 1.0,
+    "C": 0.001
+  },
+  "lr-aug-1.0-0.01": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 1.0,
+    "C": 0.01
+  },
+  "lr-aug-1.0-0.1": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 1.0,
+    "C": 0.1
+  },
+  "lr-aug-1.0-1.0": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 1.0,
+    "C": 1.0
+  },
+  "lr-aug-1.0-10.0": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 1.0,
+    "C": 10.0
+  },
+  "lr-aug-1.0-100.0": {
+    "model": "LR",
+    "features": "aug",
+    "balance": 1.0,
+    "C": 100.0
+  },
+  "lr-damped-0.0-0.001": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.0,
+    "C": 0.001
+  },
+  "lr-damped-0.0-0.01": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.0,
+    "C": 0.01
+  },
+  "lr-damped-0.0-0.1": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.0,
+    "C": 0.1
+  },
+  "lr-damped-0.0-1.0": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.0,
+    "C": 1.0
+  },
+  "lr-damped-0.0-10.0": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.0,
+    "C": 10.0
+  },
+  "lr-damped-0.0-100.0": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.0,
+    "C": 100.0
+  },
+  "lr-damped-0.5-0.001": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.5,
+    "C": 0.001
+  },
+  "lr-damped-0.5-0.01": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.5,
+    "C": 0.01
+  },
+  "lr-damped-0.5-0.1": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.5,
+    "C": 0.1
+  },
+  "lr-damped-0.5-1.0": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.5,
+    "C": 1.0
+  },
+  "lr-damped-0.5-10.0": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.5,
+    "C": 10.0
+  },
+  "lr-damped-0.5-100.0": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.5,
+    "C": 100.0
+  },
+  "lr-damped-1.0-0.001": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 1.0,
+    "C": 0.001
+  },
+  "lr-damped-1.0-0.01": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 1.0,
+    "C": 0.01
+  },
+  "lr-damped-1.0-0.1": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 1.0,
+    "C": 0.1
+  },
+  "lr-damped-1.0-1.0": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 1.0,
+    "C": 1.0
+  },
+  "lr-damped-1.0-10.0": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 1.0,
+    "C": 10.0
+  },
+  "lr-damped-1.0-100.0": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 1.0,
+    "C": 100.0
+  },
+  "tree-raw-0.0-40-5-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-raw-0.0-40-5-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-raw-0.0-40-15-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-raw-0.0-40-15-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-raw-0.0-100-5-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-raw-0.0-100-5-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "tree-raw-0.0-100-15-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-raw-0.0-100-15-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "tree-raw-0.5-40-5-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-raw-0.5-40-5-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-raw-0.5-40-15-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-raw-0.5-40-15-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-raw-0.5-100-5-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-raw-0.5-100-5-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "tree-raw-0.5-100-15-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-raw-0.5-100-15-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "tree-raw-1.0-40-5-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 1.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-raw-1.0-40-5-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 1.0,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-raw-1.0-40-15-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 1.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-raw-1.0-40-15-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 1.0,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-raw-1.0-100-5-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 1.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-raw-1.0-100-5-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 1.0,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "tree-raw-1.0-100-15-0.1": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 1.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-raw-1.0-100-15-3.0": {
+    "model": "HGB",
+    "features": "raw",
+    "balance": 1.0,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "tree-aug-0.0-40-5-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-aug-0.0-40-5-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-aug-0.0-40-15-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-aug-0.0-40-15-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-aug-0.0-100-5-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-aug-0.0-100-5-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "tree-aug-0.0-100-15-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-aug-0.0-100-15-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "tree-aug-0.5-40-5-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-aug-0.5-40-5-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-aug-0.5-40-15-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-aug-0.5-40-15-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-aug-0.5-100-5-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-aug-0.5-100-5-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "tree-aug-0.5-100-15-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-aug-0.5-100-15-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "tree-aug-1.0-40-5-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 1.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-aug-1.0-40-5-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 1.0,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-aug-1.0-40-15-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 1.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-aug-1.0-40-15-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 1.0,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 40
+  },
+  "tree-aug-1.0-100-5-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 1.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-aug-1.0-100-5-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 1.0,
+    "leaves": 5,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "tree-aug-1.0-100-15-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 1.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-aug-1.0-100-15-3.0": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 1.0,
+    "leaves": 15,
+    "l2": 3.0,
+    "steps": 100
+  },
+  "extra_width_16": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 16,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "extra_width_64": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 64,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "extra_width_128": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 128,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "extra_depth_1": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 1,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "extra_depth_3": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 3,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "extra_l2_0.0": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0
+  },
+  "extra_l2_0.001": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.001
+  },
+  "extra_l2_0.01": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.01
+  },
+  "extra_lr_0.001": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "extra_lr_0.01": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.01,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "extra_activation_tanh": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "tanh",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "extra_features_phase": {
+    "model": "MLP",
+    "features": "phase",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "extra_features_magnitude": {
+    "model": "MLP",
+    "features": "magnitude",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "lr-phase-0.0-0.001": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.0,
+    "C": 0.001
+  },
+  "lr-phase-0.0-0.01": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.0,
+    "C": 0.01
+  },
+  "lr-phase-0.0-0.1": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.0,
+    "C": 0.1
+  },
+  "lr-phase-0.0-1.0": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.0,
+    "C": 1.0
+  },
+  "lr-phase-0.0-10.0": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.0,
+    "C": 10.0
+  },
+  "lr-phase-0.0-100.0": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.0,
+    "C": 100.0
+  },
+  "lr-phase-0.5-0.001": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.5,
+    "C": 0.001
+  },
+  "lr-phase-0.5-0.01": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.5,
+    "C": 0.01
+  },
+  "lr-phase-0.5-0.1": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.5,
+    "C": 0.1
+  },
+  "lr-phase-0.5-1.0": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.5,
+    "C": 1.0
+  },
+  "lr-phase-0.5-10.0": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.5,
+    "C": 10.0
+  },
+  "lr-phase-0.5-100.0": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 0.5,
+    "C": 100.0
+  },
+  "lr-phase-1.0-0.001": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 1.0,
+    "C": 0.001
+  },
+  "lr-phase-1.0-0.01": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 1.0,
+    "C": 0.01
+  },
+  "lr-phase-1.0-0.1": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 1.0,
+    "C": 0.1
+  },
+  "lr-phase-1.0-1.0": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 1.0,
+    "C": 1.0
+  },
+  "lr-phase-1.0-10.0": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 1.0,
+    "C": 10.0
+  },
+  "lr-phase-1.0-100.0": {
+    "model": "LR",
+    "features": "phase",
+    "balance": 1.0,
+    "C": 100.0
+  },
+  "tree-phase-0.0-40-5": {
+    "model": "HGB",
+    "features": "phase",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-phase-0.0-40-15": {
+    "model": "HGB",
+    "features": "phase",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-phase-0.0-100-5": {
+    "model": "HGB",
+    "features": "phase",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-phase-0.0-100-15": {
+    "model": "HGB",
+    "features": "phase",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-phase-0.5-40-5": {
+    "model": "HGB",
+    "features": "phase",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-phase-0.5-40-15": {
+    "model": "HGB",
+    "features": "phase",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-phase-0.5-100-5": {
+    "model": "HGB",
+    "features": "phase",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-phase-0.5-100-15": {
+    "model": "HGB",
+    "features": "phase",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "lr-magnitude-0.0-0.001": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.0,
+    "C": 0.001
+  },
+  "lr-magnitude-0.0-0.01": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.0,
+    "C": 0.01
+  },
+  "lr-magnitude-0.0-0.1": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.0,
+    "C": 0.1
+  },
+  "lr-magnitude-0.0-1.0": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.0,
+    "C": 1.0
+  },
+  "lr-magnitude-0.0-10.0": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.0,
+    "C": 10.0
+  },
+  "lr-magnitude-0.0-100.0": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.0,
+    "C": 100.0
+  },
+  "lr-magnitude-0.5-0.001": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.5,
+    "C": 0.001
+  },
+  "lr-magnitude-0.5-0.01": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.5,
+    "C": 0.01
+  },
+  "lr-magnitude-0.5-0.1": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.5,
+    "C": 0.1
+  },
+  "lr-magnitude-0.5-1.0": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.5,
+    "C": 1.0
+  },
+  "lr-magnitude-0.5-10.0": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.5,
+    "C": 10.0
+  },
+  "lr-magnitude-0.5-100.0": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.5,
+    "C": 100.0
+  },
+  "lr-magnitude-1.0-0.001": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 1.0,
+    "C": 0.001
+  },
+  "lr-magnitude-1.0-0.01": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 1.0,
+    "C": 0.01
+  },
+  "lr-magnitude-1.0-0.1": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 1.0,
+    "C": 0.1
+  },
+  "lr-magnitude-1.0-1.0": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 1.0,
+    "C": 1.0
+  },
+  "lr-magnitude-1.0-10.0": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 1.0,
+    "C": 10.0
+  },
+  "lr-magnitude-1.0-100.0": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 1.0,
+    "C": 100.0
+  },
+  "tree-magnitude-0.0-40-5": {
+    "model": "HGB",
+    "features": "magnitude",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-magnitude-0.0-40-15": {
+    "model": "HGB",
+    "features": "magnitude",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-magnitude-0.0-100-5": {
+    "model": "HGB",
+    "features": "magnitude",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-magnitude-0.0-100-15": {
+    "model": "HGB",
+    "features": "magnitude",
+    "balance": 0.0,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-magnitude-0.5-40-5": {
+    "model": "HGB",
+    "features": "magnitude",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-magnitude-0.5-40-15": {
+    "model": "HGB",
+    "features": "magnitude",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 40
+  },
+  "tree-magnitude-0.5-100-5": {
+    "model": "HGB",
+    "features": "magnitude",
+    "balance": 0.5,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "tree-magnitude-0.5-100-15": {
+    "model": "HGB",
+    "features": "magnitude",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "race_lr-raw-0.0-0.1": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.0,
+    "C": 0.1
+  },
+  "race_lr-raw-0.0-1.0": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.0,
+    "C": 1.0
+  },
+  "race_lr-magnitude-0.0-10.0": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.0,
+    "C": 10.0
+  },
+  "race_lr-damped-0.0-100.0": {
+    "model": "LR",
+    "features": "damped",
+    "balance": 0.0,
+    "C": 100.0
+  },
+  "race_tree-aug-0.5-100-15-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.5,
+    "leaves": 15,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "race_tree-aug-0.0-100-5-0.1": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "race_extra_lr_0.01": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.01,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "race_extra_l2_0.0": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0
+  },
+  "race_batch_16": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "race_damped": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "permuted_D": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "cv_LR": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.0,
+    "C": 0.1
+  },
+  "cv_LR_313": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.0,
+    "C": 0.1
+  },
+  "cv_LR_617": {
+    "model": "LR",
+    "features": "raw",
+    "balance": 0.0,
+    "C": 0.1
+  },
+  "cv_LRX": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.0,
+    "C": 10.0
+  },
+  "cv_LRX_313": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.0,
+    "C": 10.0
+  },
+  "cv_LRX_617": {
+    "model": "LR",
+    "features": "magnitude",
+    "balance": 0.0,
+    "C": 10.0
+  },
+  "cv_HGB": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "cv_HGB_313": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "cv_HGB_617": {
+    "model": "HGB",
+    "features": "aug",
+    "balance": 0.0,
+    "leaves": 5,
+    "l2": 0.1,
+    "steps": 100
+  },
+  "finalist": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "finalist_313": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "finalist_617": {
+    "model": "MLP",
+    "features": "damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "cv_Raw": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "cv_Raw_313": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "cv_Raw_617": {
+    "model": "MLP",
+    "features": "raw",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  },
+  "cv_NoT": {
+    "model": "MLP",
+    "features": "omit_damped",
+    "balance": 0.0,
+    "width": 32,
+    "depth": 2,
+    "activation": "ReLU",
+    "optimizer": "Adam",
+    "lr": 0.003,
+    "batch": 16,
+    "l2": 0.0001
+  }
+}

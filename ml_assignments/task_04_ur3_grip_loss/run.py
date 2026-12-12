@@ -1,0 +1,92 @@
+"""Recalculate the study, verify saved evidence, or regenerate both reports."""
+
+import argparse
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parent
+os.chdir(ROOT)
+sys.path.insert(0, str(ROOT / "src"))
+sys.dont_write_bytecode = True
+for k in [
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+]:
+    os.environ[k] = "1"
+os.environ.update(
+    PYTHONDONTWRITEBYTECODE="1", SOURCE_DATE_EPOCH="1797033600", MPLBACKEND="Agg"
+)
+
+
+def run(*args, cwd=ROOT):
+    subprocess.run(args, cwd=cwd, check=True)
+
+
+def train():
+    start = time.perf_counter()
+    import develop
+    import search
+    import refine
+    import freeze
+    import assess
+    import diagnose
+    import core
+
+    assert core.digest("PROTOCOL.md") == Path("PROTOCOL.sha256").read_text().split()[0]
+    develop.start()
+    develop.screen()
+    search.compare()
+    refine.extend()
+    refine.choose()
+    freeze.prepare()
+    assess.assess()
+    diagnose.diagnose()
+    cpu = platform.processor() or platform.machine()
+    if sys.platform == "darwin":
+        cpu = subprocess.check_output(
+            ["sysctl", "-n", "machdep.cpu.brand_string"], text=True
+        ).strip()
+    core.save(
+        "runtime.json",
+        dict(
+            cpu=cpu,
+            architecture=platform.machine(),
+            platform=platform.system(),
+            threads=1,
+            python=platform.python_version(),
+            seconds=time.perf_counter() - start,
+        ),
+    )
+
+
+def reports():
+    run(sys.executable, "src/figures.py")
+    run(sys.executable, "src/tables.py")
+    for lang in ["ru", "en"]:
+        run("tectonic", "-o", "..", f"report_{lang}.tex", cwd=ROOT / "report")
+    shutil.copyfile("report_ru.pdf", "report.pdf")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "step", choices=["all", "train", "check", "report"], nargs="?", default="all"
+    )
+    step = parser.parse_args().step
+    if step in ["all", "train"]:
+        train()
+    if step in ["all", "check"]:
+        run(sys.executable, "src/check.py")
+    if step in ["all", "report"]:
+        reports()
+
+
+if __name__ == "__main__":
+    main()
