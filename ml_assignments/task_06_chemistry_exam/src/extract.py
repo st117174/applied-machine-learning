@@ -1,8 +1,10 @@
 """Extract the text layer of Russian chemistry exam papers in the FIPI layout."""
 
-from collections import defaultdict
 import re
+from collections import defaultdict
+
 import pdfplumber
+
 from resources import HASH, digest
 
 
@@ -21,7 +23,7 @@ def join_glyphs(chars):
                 text += " | "
             elif gap > 1.55:
                 text += " "
-        text += v
+        text += v.replace("\uf06f", "°").replace("\uf03d", "=")
         prev = ch
     return text.strip()
 
@@ -46,6 +48,21 @@ def lines(chars):
         nearby = [
             a for a in main if abs(a["top"] - c["top"]) <= 6.6 and abs(a["x0"] - c["x0"]) < 23
         ]
+        # A low subscript can lie nearer to the next line of prose than to its
+        # own formula. Attach it first to the preceding adjacent element symbol.
+        if c["text"].isdigit() and any(
+            abs(a["top"] - c["top"]) < 11 and a["text"] == "→" for a in main
+        ):
+            adjacent = [
+                a
+                for a in nearby
+                if a["text"].isascii()
+                and a["text"].isalpha()
+                and 4.9 < c["top"] - a["top"] < 6.6
+                and abs(a["x1"] - c["x0"]) < 2
+            ]
+            if adjacent:
+                return adjacent[0]["top"]
         if not nearby:
             return c["top"]
         return min(nearby, key=lambda a: abs(a["x0"] - c["x0"]) + 0.8 * abs(a["top"] - c["top"]))[
@@ -64,9 +81,91 @@ def lines(chars):
         yield min(c["x0"] for c in group), group[0]["top"], join_glyphs(group)
 
 
+def practice_blocks(panel, left):
+    """The compact two-page layout uses larger, lowered formula indices."""
+    chars = [dict(c) for c in panel.chars if c["size"] > 3.5 and 23 < c["top"] < panel.height - 38]
+    for c in chars:
+        if c["size"] < 8.9 and (c["text"].isdigit() or c["text"] in "+−-°"):
+            c["size"] = 6
+    # Resolve a label above an arrow separately from the horizontal shaft.
+    for head in [c for c in chars if c["text"] in (">", "→")]:
+        x, y = head["x0"], head["top"]
+        shaft = [
+            c
+            for c in chars
+            if c["text"] in "–—-" and abs(c["top"] - y) < 1.6 and 0 < x - c["x0"] < 54
+        ]
+        if head["text"] == ">" and not shaft:
+            continue
+        start = min([x] + [c["x0"] for c in shaft])
+        label = [
+            c
+            for c in chars
+            if start - 5 < c["x0"] < head["x1"] + 4
+            and 3.2 < y - c["top"] < 11.2
+            and c["text"].strip()
+        ]
+        if not any(c["text"].isalpha() for c in label):
+            continue
+        label += [
+            c
+            for c in chars
+            if c not in label
+            and c["text"].isdigit()
+            and start - 5 < c["x0"] < head["x1"] + 4
+            and -1 < y - c["top"] <= 3.2
+            and c["size"] < 9
+        ]
+        caption = join_glyphs(label)
+        chars = [c for c in chars if c not in shaft + label]
+        head.update(text=" —[" + caption + "]→ ", x0=start)
+        for c in chars:
+            if c["text"].isdigit() and 4.5 < c["top"] - y < 8 and c["size"] < head["size"]:
+                c["top"] = y
+    blocks = []
+    anchors = [c for c in chars if c["text"].isdigit() and c["x0"] - left < 60 and c["top"] > 250]
+    # The grid has three consecutive rows of three numbered cells.
+    triples = []
+    for a in anchors:
+        if a["text"] not in "147":
+            continue
+        row = sorted(
+            (c for c in chars if abs(c["top"] - a["top"]) < 2 and c["text"].isdigit()),
+            key=lambda x: x["x0"],
+        )
+        if len(row) == 3 and [int(c["text"]) for c in row] == list(
+            range(int(a["text"]), int(a["text"]) + 3)
+        ):
+            triples.append(row)
+    if len(triples) == 3:
+        for i, row in enumerate(triples):
+            top = row[0]["top"] - 3
+            end = top + (triples[1][0]["top"] - triples[0][0]["top"])
+            for j, c in enumerate(row):
+                x = c["x0"] - 5
+                edge = row[j + 1]["x0"] - 5 if j < 2 else panel.bbox[2]
+                group = [v for v in chars if top <= v["top"] < end and x <= v["x0"] < edge]
+                blocks.append((x - left, top, " ".join(s for _, _, s in lines(group))))
+            chars = [v for v in chars if not top <= v["top"] < end]
+    blocks.extend((x - left, y, s) for x, y, s in lines(chars))
+    return sorted(blocks, key=lambda b: (b[1], b[0]))
+
+
 def read_panel(panel, left):
+    if 395 < panel.width < 398 and 590 < panel.height < 600:
+        return practice_blocks(panel, left)
     chars = [c for c in panel.chars if c["size"] > 3.5 and 46 < c["top"] < panel.height - 46]
     blocks = []
+    # The 2022–24 typesetter uses vector paths for reaction arrows.
+    for shaft in panel.lines:
+        if not (shaft["width"] > 12 and shaft["height"] < 1):
+            continue
+        x, y = shaft["x1"], shaft["top"]
+        if any(
+            abs(c["x1"] - x) < 1 and c["top"] <= y <= c["bottom"] and 2 <= c["width"] <= 8
+            for c in panel.curves
+        ):
+            chars.append(dict(x0=x - 3, x1=x, top=y - 4, size=9, text="→"))
     for table in panel.find_tables():
         if len(table.rows) != 3 or len(table.rows[0].cells) != 3:
             continue
@@ -137,6 +236,10 @@ def parse(path):
                         pending = True
                         continue
                     elif line.startswith("Ответ:") or line.startswith("Не забудьте"):
+                        if active and line.startswith("Ответ:"):
+                            label = re.sub(r"[ |]+", " ", line.split(":", 1)[1]).strip()
+                            if label in ("А Б В", "А Б В Г", "X Y", "Х Y") and 395 < half < 398:
+                                raw[current][-1].append(label)
                         active = False
                     if active and line:
                         raw[current][-1].append(line)

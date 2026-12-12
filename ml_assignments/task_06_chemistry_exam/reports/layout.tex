@@ -40,10 +40,14 @@
 \noindent #1\par\medskip}
 \makeatletter
 \renewcommand*\l@section{\@dottedtocline{1}{0em}{1.6em}}
-\newcommand{\contentspage}{\clearpage\headblock{\both{СОДЕРЖАНИЕ}{CONTENTS}}\@starttoc{toc}}
+\newcommand{\contentspage}{\clearpage\headblock{\both{СОДЕРЖАНИЕ}{CONTENTS}}\begingroup\setstretch{1.22}\@starttoc{toc}\endgroup}
 \makeatother
 \newcommand{\unit}[1]{\clearpage\phantomsection\addcontentsline{toc}{section}{#1}\headblock{#1}}
 \newcommand{\topic}[1]{\clearpage\refstepcounter{section}\addcontentsline{toc}{section}{\protect\numberline{\thesection}#1}\noindent\hspace*{1.25cm}{\bfseries\thesection\enspace #1\par}\vspace{.5\baselineskip}}
+\newcommand{\studysection}[1]{%
+\refstepcounter{subsection}%
+\addcontentsline{toc}{subsection}{\protect\numberline{\thesubsection}#1}%
+\noindent\hspace*{1.25cm}{\bfseries\thesubsection\enspace #1\par}\nobreak\vspace{.35\baselineskip}}
 \newcommand{\art}[2]{\par\medskip\noindent\begin{minipage}{\linewidth}\singlespacing\centering
 \includegraphics[width=\linewidth]{figures/#1_\langcode.pdf}\par\smallskip
 \refstepcounter{figure}\label{fig:#1}\small \both{Рисунок}{Figure}~\thefigure\space--- #2\par

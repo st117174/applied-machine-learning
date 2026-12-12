@@ -1,0 +1,69 @@
+year,code,number,maximum,order,key,reason
+K1,1,1,1,any,24,
+K1,2,2,1,fixed,142,
+K1,3,3,1,any,35,
+K1,4,4,1,any,25,
+K1,5,5,1,fixed,731,
+K1,6,6,2,fixed,14,
+K1,7,7,2,fixed,4232,
+K1,8,8,2,fixed,2415,
+K1,9,9,1,fixed,35,
+K1,10,10,1,fixed,312,
+K1,11,11,1,any,23,
+K1,12,12,1,any,12,
+K1,13,13,1,any,24,
+K1,14,14,2,fixed,3256,
+K1,15,15,2,fixed,4512,
+K1,16,16,1,fixed,35,
+K1,17,17,1,fixed,114,
+K1,18,18,1,any,134,
+K1,19,19,1,fixed,233,
+K1,20,20,1,fixed,413,
+K1,21,21,1,fixed,2314,
+K1,22,22,2,fixed,2111,
+K1,23,23,2,fixed,52,
+K1,24,24,2,fixed,2541,
+K1,25,25,1,fixed,224,
+K1,26,26,1,fixed,7,
+K1,27,27,1,fixed,180,
+K1,28,28,1,fixed,35,
+K1,29,29,0,,,extended response
+K1,30,30,0,,,extended response
+K1,31,31,0,,,extended response
+K1,32,32,0,,,extended response
+K1,33,33,0,,,extended response
+K1,34,34,0,,,extended response
+K5,1,1,1,any,35,
+K5,2,2,1,fixed,412,
+K5,3,3,1,any,12,
+K5,4,4,1,any,34,
+K5,5,5,1,fixed,946,
+K5,6,6,2,fixed,14,
+K5,7,7,2,fixed,5123,
+K5,8,8,2,fixed,5145,
+K5,9,9,1,fixed,13,
+K5,10,10,1,fixed,324,
+K5,11,11,1,any,14,
+K5,12,12,1,any,14,
+K5,13,13,1,any,24,
+K5,14,14,2,fixed,5136,
+K5,15,15,2,fixed,3625,
+K5,16,16,1,fixed,23,
+K5,17,17,1,fixed,241,
+K5,18,18,1,any,245,
+K5,19,19,1,fixed,114,
+K5,20,20,1,fixed,324,
+K5,21,21,1,fixed,2314,
+K5,22,22,2,fixed,2212,
+K5,23,23,2,fixed,62,
+K5,24,24,2,fixed,2315,
+K5,25,25,1,fixed,231,
+K5,26,26,1,fixed,24,
+K5,27,27,1,fixed,"1683,5",
+K5,28,28,1,fixed,46,
+K5,29,29,0,,,extended response
+K5,30,30,0,,,extended response
+K5,31,31,0,,,extended response
+K5,32,32,0,,,extended response
+K5,33,33,0,,,extended response
+K5,34,34,0,,,extended response

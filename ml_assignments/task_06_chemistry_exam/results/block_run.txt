@@ -1,0 +1,16 @@
+{'year': '2022', 'model': 'base', 'count': 33, 'unique_prompts': 33, 'seconds': 23.495592082999792}
+{'year': '2023', 'model': 'base', 'count': 33, 'unique_prompts': 9, 'seconds': 6.934287125000083}
+{'year': '2024', 'model': 'base', 'count': 33, 'unique_prompts': 11, 'seconds': 14.707675749999908}
+{'year': '2025', 'model': 'base', 'count': 33, 'unique_prompts': 29, 'seconds': 45.39650933299981}
+{'year': '2026', 'model': 'base', 'count': 33, 'unique_prompts': 31, 'seconds': 43.18924512500007}
+{'year': '2027', 'model': 'base', 'count': 34, 'unique_prompts': 27, 'seconds': 37.24830179200035}
+{'year': 'K1', 'model': 'base', 'count': 28, 'unique_prompts': 28, 'seconds': 20.998700165999708}
+{'year': 'K5', 'model': 'base', 'count': 28, 'unique_prompts': 28, 'seconds': 18.41694029199971}
+{'year': '2022', 'model': 'adapted', 'count': 33, 'unique_prompts': 33, 'seconds': 50.178801250000106}
+{'year': '2023', 'model': 'adapted', 'count': 33, 'unique_prompts': 9, 'seconds': 19.656078708000223}
+{'year': '2024', 'model': 'adapted', 'count': 33, 'unique_prompts': 11, 'seconds': 8.274116665999827}
+{'year': '2025', 'model': 'adapted', 'count': 33, 'unique_prompts': 29, 'seconds': 33.87062379200006}
+{'year': '2026', 'model': 'adapted', 'count': 33, 'unique_prompts': 31, 'seconds': 34.374988999999914}
+{'year': '2027', 'model': 'adapted', 'count': 34, 'unique_prompts': 27, 'seconds': 28.042021917000056}
+{'year': 'K1', 'model': 'adapted', 'count': 28, 'unique_prompts': 28, 'seconds': 29.00656925000021}
+{'year': 'K5', 'model': 'adapted', 'count': 28, 'unique_prompts': 28, 'seconds': 41.08355541699984}

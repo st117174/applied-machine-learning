@@ -1,0 +1,59 @@
+device Apple M3 parameters 1548288
+examples 1184 tokens 253422 targets 39305 max length 408 max target 85
+encoded 4 0.6 s 1410 MiB
+encoded 44 7.4 s 1499 MiB
+encoded 84 15.8 s 1561 MiB
+encoded 124 23.7 s 1596 MiB
+encoded 164 31.5 s 1638 MiB
+encoded 204 40.0 s 1686 MiB
+encoded 244 49.3 s 1714 MiB
+encoded 284 61.0 s 1748 MiB
+encoded 324 75.9 s 1776 MiB
+encoded 364 89.4 s 1797 MiB
+encoded 404 101.3 s 1818 MiB
+encoded 444 114.7 s 1853 MiB
+encoded 484 129.9 s 1880 MiB
+encoded 524 143.7 s 1907 MiB
+encoded 564 157.7 s 1936 MiB
+encoded 604 172.0 s 1964 MiB
+encoded 644 186.2 s 1989 MiB
+encoded 684 200.9 s 2024 MiB
+encoded 724 216.1 s 2024 MiB
+encoded 764 233.2 s 2033 MiB
+encoded 804 250.6 s 2047 MiB
+encoded 844 267.2 s 2070 MiB
+encoded 884 285.1 s 2140 MiB
+encoded 924 303.6 s 2140 MiB
+encoded 964 323.7 s 2150 MiB
+encoded 1004 345.1 s 2150 MiB
+encoded 1044 366.5 s 2174 MiB
+encoded 1084 387.7 s 2194 MiB
+encoded 1124 407.7 s 2204 MiB
+encoded 1164 430.4 s 2238 MiB
+epoch 1 step 1 running loss 2.26704 peak MiB 2238
+epoch 1 step 41 running loss 0.93315 peak MiB 2353
+epoch 1 step 81 running loss 0.74141 peak MiB 2353
+epoch 1 step 121 running loss 0.66011 peak MiB 2434
+epoch 1 step 161 running loss 0.61289 peak MiB 2434
+epoch 1 step 201 running loss 0.57985 peak MiB 2434
+epoch 1 step 241 running loss 0.56058 peak MiB 2439
+epoch 1 step 281 running loss 0.5377 peak MiB 2439
+{'epoch': 1, 'mean_loss': np.float64(0.5289600995984257), 'training_seconds': 150.76393366700017, 'encoding_seconds': 443.364314167, 'examples': 1184, 'tokens': 253422, 'targets': 39305, 'parameters': 1548288, 'rank': 24, 'learning_rate': 0.00012, 'batch_size': 4, 'seed': 6825, 'device': 'Apple M3', 'peak_mib': 2439, 'revision': '1c6cbae21f8c38830ce337972b46fdae7b18eaaa', 'checkpoint': 'a31b4923d6bc07c8aa3f77ca4e721e96b185bf6fff742441393d63d8d56f7c87', 'data': 'c1e9b19fa00a4e89a1c34f7356fcc8a8009f1d4557de5711cdf0a9d4aafec3d4'}
+epoch 2 step 1 running loss 0.17424 peak MiB 2439
+epoch 2 step 41 running loss 0.38841 peak MiB 2439
+epoch 2 step 81 running loss 0.3805 peak MiB 2439
+epoch 2 step 121 running loss 0.38365 peak MiB 2439
+epoch 2 step 161 running loss 0.38067 peak MiB 2439
+epoch 2 step 201 running loss 0.37828 peak MiB 2439
+epoch 2 step 241 running loss 0.37531 peak MiB 2439
+epoch 2 step 281 running loss 0.37406 peak MiB 2459
+{'epoch': 2, 'mean_loss': np.float64(0.3723284564826017), 'training_seconds': 341.1443252920001, 'encoding_seconds': 443.364314167, 'examples': 1184, 'tokens': 253422, 'targets': 39305, 'parameters': 1548288, 'rank': 24, 'learning_rate': 0.00012, 'batch_size': 4, 'seed': 6825, 'device': 'Apple M3', 'peak_mib': 2459, 'revision': '1c6cbae21f8c38830ce337972b46fdae7b18eaaa', 'checkpoint': '00f6f8bb51523837a82841bd72bcd7a652aa9a938f1c43606e93fe814314ba54', 'data': 'c1e9b19fa00a4e89a1c34f7356fcc8a8009f1d4557de5711cdf0a9d4aafec3d4'}
+epoch 3 step 1 running loss 0.18772 peak MiB 2459
+epoch 3 step 41 running loss 0.29163 peak MiB 2459
+epoch 3 step 81 running loss 0.30624 peak MiB 2459
+epoch 3 step 121 running loss 0.33268 peak MiB 2481
+epoch 3 step 161 running loss 0.32912 peak MiB 2481
+epoch 3 step 201 running loss 0.32896 peak MiB 2481
+epoch 3 step 241 running loss 0.32861 peak MiB 2481
+epoch 3 step 281 running loss 0.32926 peak MiB 2481
+{'epoch': 3, 'mean_loss': np.float64(0.32827721993290343), 'training_seconds': 547.161018709, 'encoding_seconds': 443.364314167, 'examples': 1184, 'tokens': 253422, 'targets': 39305, 'parameters': 1548288, 'rank': 24, 'learning_rate': 0.00012, 'batch_size': 4, 'seed': 6825, 'device': 'Apple M3', 'peak_mib': 2481, 'revision': '1c6cbae21f8c38830ce337972b46fdae7b18eaaa', 'checkpoint': 'cdece828ee3d285b0efac609fde379f8755c22872e50d7acafad8c8f34480dbb', 'data': 'c1e9b19fa00a4e89a1c34f7356fcc8a8009f1d4557de5711cdf0a9d4aafec3d4'}

@@ -2,40 +2,60 @@
 
 Machine Learning in Mechanics. Assignment 6, variant 25. Boda Aleksandr (Sándor), group 23.Б12-мм, st117174.
 
-On 67 eligible questions, the original procedure produced two fully correct answers and two raw marks. The revised procedure produced **four complete and two partial solutions for six marks out of 85**. Scores were 5/42 in 2026 and 1/43 in 2027 over all alternatives, or 5/35 and 1/36 for first alternatives. Under the revised procedure the original and adapted weights each earned six marks. The weight update cannot account for the overall gain. All 67 revised outputs followed numeric syntax, yet only four were fully correct.
-
 [Russian report](reports/report_ru.pdf) · [English report](reports/report_en.pdf) · [Assignment](https://ckpeiika.github.io/pages/ml-assignments.html#problem6-variant-25)
 
-## Reproducing the study
+## Results
 
-The full run was tested on an Apple M2 with macOS and Python 3.12.14. It requires Apple Silicon with Metal, curl, Make and Tectonic 0.17.0. The first run downloads two official FIPI papers, the TeX bundle and a model checkpoint of about 1.2 GB. CHEM_CACHE selects the download directory and defaults to ~/.cache/spbu-chemistry. Other platforms require a compatible MLX implementation. Run the following in the assignment directory.
+Across eight papers the base Bonsai 2 2B model earned 19 of 325 raw marks. Fine-tuning on worked solutions increased this to 28. The models answered 6 and 14 of 255 items correctly, respectively. The adapted model earned partial credit on 11 more items. Removing repeats left it with 23 of 251 marks and 11 correct answers out of 194. Neither model solved a whole paper.
+
+In the third study both models scored 4 of 85 on the 2026 and 2027 demonstration papers. The adapter produced two full and two partial solutions. The second study earned 6 marks on these papers. On the two practice papers both models earned 5 of 72. The gain came from the other official papers. Neither model solved any of the 30 numerical exam questions.
+
+The evaluation covers every short answer in part one that can be obtained from text, formulae and tables. Six demonstration papers from the Federal Institute for Educational Measurement (FIPI) from 2022 to 2027 provide 199 eligible items. Two practice papers by O. A. Kelchevskaya add another 56. Item 16 requires a structural drawing in 2025 and 2026. The assignment excludes extended responses 29–34. Totals across printed alternatives do not represent a single exam grade. The [paper-level results](results/block_scores.csv) also count the first alternative only. The [group comparison](results/block_comparison.csv) examines the effect of repeated questions.
+
+## Running the project
+
+The experiments used macOS on Apple Silicon with Metal, MLX 0.32.0 and Python 3.12.14. The first two studies ran on an Apple M2 and the third on an Apple M3. Install curl and Make, plus Tectonic 0.17.0 for the reports. Run the following in the assignment directory.
 
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-make reproduce PYTHON=python
+make check PYTHON=python
+make reports PYTHON=python
 ```
 
-Run `make check PYTHON=python` to check the saved results. Run `make reports PYTHON=python` to rebuild both reports without training. The top-level `report.pdf` is a copy of the Russian report.
-
-## Generation with the stored adapter
+The first Make target checks the saved results without downloading weights or papers. The second builds both reports from the same data. Tectonic may fetch its TeX bundle on the first run. The root report.pdf is a copy of the Russian report.
 
 ```sh
 python src/solve.py --new
 python src/solve.py --pdf exam.pdf
 python src/solve.py --pdf exam.pdf --base
-python src/check.py --papers
+make papers PYTHON=python
+python src/study_check.py --papers
+make replay PYTHON=python
 ```
 
-Replace exam.pdf with the path to a full text-layer PDF in the FIPI layout. The parser was tested on the 2026 and 2027 documents and does not support scans. Output contains one JSON record per item. Suffixes a, b and c denote printed alternatives. The --new option asks three additional questions from data/examples.json. The last command checks all keys against the official PDFs and verifies the hashes of the extracted questions.
+Replace exam.pdf with a complete text-layer PDF. The parser was checked against two layouts across the eight documents. Scans are unsupported. Automatic identification of items that require a diagram is limited to the known exclusions. Output contains one JSON record per item with its code and raw answer. The suffixes a, b and c identify alternatives. The --new flag reproduces [three additional responses](results/block_new.csv). The --base flag disables the adapter. The `make papers` target regenerates and scores all eight answer sheets without training. The command `python src/study_check.py --papers` checks extracted text, prompts and keys against the originals and compares two ways of computing hidden states. The `make replay` target reloads the weights and checks 71 predictions, including 15 responses to three examples across all studies and 28 answers per model on K1.
 
-See [data sources and licensing](data/README.md). The MLX 2-bit release of Prism ML Ternary Bonsai 2 2B is pinned to 1c6cbae21f8c38830ce337972b46fdae7b18eaaa. The first experiment stores the trained output matrices in results/adapter.safetensors. See config/test.csv for the roster and grading rules, results/answers.csv for paired outputs and results/scores.csv for marks. Validation in results/validation.csv determines the settings saved in results/selection.json. Training times and losses appear in results/history.csv.
+## Training and reproducibility
 
-[Study protocol](PROTOCOL.md) · [Requirements checklist](CHECKLIST.md) · [Results](results) · [Source code](src)
+```sh
+make study PYTHON=python
+make reproduce PYTHON=python
+```
 
-## Revised comparison
+These are alternative entry points. The first trains and evaluates the third study alone. The second runs all three studies, checks the results and builds the reports. Use `make score PYTHON=python` to rescore the saved answers. For a small trial run, `python src/study_train.py --pilot` uses 12 training exercises and a separate cache. The first call to the model downloads about 1.2 GB of weights. CHEM_CACHE selects the directory for model files, original documents and intermediate activations. It defaults to ~/.cache/spbu-chemistry. The code checks file hashes for the model and all eight papers. Changing the MLX version or hardware can affect training results.
 
-By default solve.py uses the [last-block update](results/chemistry.safetensors). Add --base for the original weights or --original to reproduce the first procedure. [Numbered responses](results/chemistry_outputs.csv) are saved before the keys are read. The scoring pass produces [item scores](results/chemistry_answers.csv), [totals by year](results/chemistry_scores.csv) and [paired changes](results/chemistry_comparison.csv). See the [332 training and 30 validation exercises](data/chemistry.json), [prompt comparison](results/chemistry_baselines.csv), [row-wise validation](results/chemistry_matching.csv), [training history](results/chemistry_history.csv) and [checkpoint selection](results/chemistry_selection.json).
+The language model is Prism ML Ternary Bonsai 2 2B in MLX 2-bit format, revision `1c6cbae21f8c38830ce337972b46fdae7b18eaaa`. The third study trains on a brief worked solution followed by an answer. Its [adapter](results/worked.safetensors) updates ten linear projections across two blocks through low-rank matrices. Validation compares three prompt settings and three training epochs on 54 questions. A separate control tests row-wise choices on matching tasks. The two sets of generated answers are saved before the keys are joined.
 
-Run `python src/exam.py` to repeat paired generation from both PDFs without training. Run `python src/comparison.py` to recompute the comparisons and `python src/verify_extension.py --papers` to check the original keys and input hashes. The [text overlap check](results/chemistry_overlap.csv) divides the intersection size of the sets of consecutive four-word sequences by the union size. The maxima of 0.077 for training and 0.026 for validation cannot rule out semantic similarity. The [isolated-row check](results/isolated_validation.csv) uses validation questions only.
+- [Exercises and splits](data/practice.json), [sources and licensing](data/README.md), [text overlap](results/block_overlap.csv).
+- [Training](results/block_history.csv), [validation](results/block_validation.csv), [matching tasks](results/block_rows.csv), [selected settings](results/block_selection.json), [sample of training questions](results/block_recall.csv).
+- [Format-specific prompts](results/block_formats.csv), [effect of a supplied explanation](results/block_diagnostic.csv), [selection by option text](results/block_verbal.csv), [uniform guessing comparison](results/block_control.csv).
+- [Original roster](config/test.csv), [additional years](config/additional.csv), [practice papers](config/practice_papers.csv), [repeated items](results/block_repeats.csv).
+- [Raw responses](results/block_outputs.csv), [item scores](results/block_answers.csv), [generation times](results/block_time.csv).
+
+## Earlier studies
+
+The --original flag in solve.py loads the [output adapter](results/adapter.safetensors) from the first study. It solved two of 67 questions in full. The --previous flag loads the [second adapter](results/chemistry.safetensors) in the final block for answer generation. It achieved four complete and two partial solutions, worth six of 85 marks. The base model also earned six marks with the same settings. The [first results](results/scores.csv), [second answer sheets](results/chemistry_answers.csv) and [comparison](results/chemistry_comparison.csv) are preserved. Each adapter is applied separately to the same original revision.
+
+[Study protocol](PROTOCOL.md) · [Requirements checklist](CHECKLIST.md) · [Source code](src)

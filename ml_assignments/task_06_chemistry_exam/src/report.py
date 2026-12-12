@@ -5,9 +5,11 @@ import json
 import pandas as pd
 
 from reporting import OUT, ROOT, build, panels, read
+from study_report import supplement
 
 
 def render(e):
+    supplement(e)
     f, t = e.fmt, e.tr
     refinement = read("chemistry_history")
     whole = read("sequence_history")

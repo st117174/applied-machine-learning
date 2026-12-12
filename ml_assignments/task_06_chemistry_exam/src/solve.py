@@ -38,22 +38,32 @@ def main():
     group.add_argument("--pdf", type=Path)
     group.add_argument("--new", action="store_true")
     arg.add_argument("--base", action="store_true")
-    arg.add_argument("--original", action="store_true", help="Run the original 16-token experiment")
+    method = arg.add_mutually_exclusive_group()
+    method.add_argument(
+        "--original", action="store_true", help="Run the original 16-token experiment"
+    )
+    method.add_argument(
+        "--previous", action="store_true", help="Run the second, answer-only adaptation"
+    )
     opts = arg.parse_args()
     items = new_questions() if opts.new else parse(opts.pdf)
-    if opts.pdf and identify(opts.pdf) == 2026:
+    if opts.pdf and identify(opts.pdf) in (2025, 2026):
         items.pop("16", None)
     if not items:
         raise ValueError("No questions identified in PDF text layer")
     if opts.original:
         stream = generate(Chemistry(), items, opts.base)
-    else:
+    elif opts.previous:
         from decoder import Solver, load_delta
         from decoder import generate as paired
 
         cfg = json.loads((OUT / "chemistry_selection.json").read_text())
         model = {"base": None} if opts.base else {"adapted": load_delta()}
         stream = paired(Solver(Chemistry()), items, cfg["mode"], model, cfg["by_row"])
+    else:
+        from worked import saved
+
+        stream = saved(items, opts.base)
     for row in stream:
         print(json.dumps(row, ensure_ascii=False), flush=True)
 
