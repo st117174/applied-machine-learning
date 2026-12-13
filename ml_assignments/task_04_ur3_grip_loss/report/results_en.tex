@@ -5,48 +5,53 @@
 All networks use ReLU and Adam with a learning rate of 0.003. B and B0 randomly drop 20\,\% of hidden activations on average during training. Table~\ref{t:models} gives depth and width, parameter count $K$, ranges of stopping epochs and refit steps, and total time for five refits. LR uses inverse regularisation strength 0.1. HGB uses 100 trees with up to five leaves and a learning rate of 0.08.
 \Tab{models}{Settings, fitting time and average precision by partition}
 
-Equal weights were selected for A and B. In the two-run screening of A on D, increasing the positive weight from 1 to $\sqrt{N/P}$ and $N/P$ within each training fold reduced AP from \ApLight{} to \ApHalf{} and \ApFull{}, respectively.
+Equal weights were selected for A and B. In the two-run screening of A on D, increasing the positive weight from 1 to $\sqrt{N/P}$ and $N/P$ within each training fold reduced AP from \ApLight{} to \ApHalf{} and \ApFull{}, respectively. Table~\ref{t:metrics} gives the errors.
 \Tab{metrics}{Confusion counts at the 0.5\,\% limit on C and ranking metrics}
 
-On T, A and B detected zero and seven positive records respectively, and their combination detected three. None issued a false alarm (Table~\ref{t:metrics}). A achieved twice the AP of Raw despite lower recall. Downweighting temperatures increased AP from 0.118 for B0 to 0.298 for B.
+On T, A and B detected zero and seven positive records respectively, and their combination detected three. None issued a false alarm. A achieved twice the AP of Raw despite lower recall. Downweighting temperatures increased AP from 0.118 for B0 to 0.298 for B.
 
 \NL
 \subsection{Ranking and alarm thresholds}
+Figures~\ref{f:roc}, \ref{f:pr} and~\ref{f:alarms} mark the operating points.
 \Fig[.90]{roc}{Recall versus false positive rate}
 \Fig[.90]{pr}{Precision as a function of recall}
 \Fig[.90]{alarms}{False alarms versus threshold. The vertical scale is logarithmic in one plus the false alarm count}
 
-Figures~\ref{f:roc}–\ref{f:alarms} mark the operating points. On T all three alarms from the combined detector were correct, yet it missed 110 of 113 positive records. LR issued no alarms. At a common 2\,\% false positive limit on the test curves, $R_2$ reached 0.398 for the combination and 0.009 for LR. These curves were used only for comparison.
+On T all three alarms from the combined detector were correct, yet it missed 110 of 113 positive records. LR issued no alarms. At a common 2\,\% false positive limit on the test curves, $R_2$ reached 0.398 for the combination and 0.009 for LR. These curves were used only for comparison.
 
 \NL
 \subsection{Transfer between sessions}
-\Fig[.84]{transfer}{Average precision, recall and false positive rate with 95\,\% intervals}
 Figure~\ref{f:transfer} uses 2,000 resamples of whole cycles, drawn with replacement separately for cycles with and without grip loss. On T, the paired interval for the AP difference ranged from \LinearLO{} to \LinearHI{} against LR and from \TreeLO{} to \TreeHI{} against HGB.
-\Fig[.86]{thermal}{Error rates by T0 temperature. Counts in parentheses give group sizes}
+\Fig[.84]{transfer}{Average precision, recall and false positive rate with 95\,\% intervals}
 The combined detector identified 2 of 45 positive records at 35–37~$^\circ$C and 1 of 68 at or above 37~$^\circ$C (Figure~\ref{f:thermal}). Warming coincided with changes in operating conditions.
-\Tab{levels}{Limits on C and FPR in percent. Cycle and run counts refer to T}
+\Fig[.86]{thermal}{Error rates by T0 temperature. Counts in parentheses give group sizes}
 On I the detector found four of five positive cycles and five of eight runs. On T, reducing the limit from 2 to 0.5\,\% cut detections from 18 to 3 of 29 positive cycles and false alarms from 10 to zero (Table~\ref{t:levels}). Cycle coverage on the calibration set did not carry over to T.
+\Tab{levels}{Limits on C and FPR in percent. Cycle and run counts refer to T}
 
 \NL
 \subsection{Updating the detector with data from the later session}
-The last 48 cycles form L, a subset of T. Of the 1,915 records in L, 55 are positive and occur in 12 cycles. Of the preceding 89 cycles in T, 70 were randomly assigned to extend D and 19 to extend C, stratifying by the presence of grip loss. I remained unused. The updated detector was fitted on 131 cycles. Mean validation AP on the enlarged D was \FreshA{} for A, \FreshB{} for B and \FreshMix{} for their equal-weight combination.
+The last 48 cycles of T form L with 55 positive records out of 1,915. Of the preceding 89 cycles, 70 were randomly assigned to extend D and 19 to extend C, stratified by loss status. We excluded I. Across validation folds of $\mathrm{D}^{+}$ (131 cycles), AP averaged \FreshA{} for A, \FreshB{} for B and \FreshMix{} for their combination.
 
-The extended calibration set $\mathrm{C}^{+}$ consisted of 40 other cycles with 23 positive and 1,088 negative records. Lowering the limit from 2 to 0.5\,\% reduced false alarms from \PriorCalFP{} to \StrictCalFP{}. When each cycle was held out in turn, the counts fell from \PriorCvFP{} to \StrictCvFP{} (Table~\ref{t:calibration}). Fewer false alarms are expected under a tighter limit. The decisive finding was that both settings still detected all eight positive cycles and all nine runs. Correct alarms fell from \PriorCalTP{} to \StrictCalTP{}. In cycle 64 the first correct alarm came 1.004~s later.
+On $\mathrm{C}^{+}$ (40 cycles, 23 positive and 1,088 negative records), lowering the limit from 2 to 0.5\,\% cut false alarms from \PriorCalFP{} to \StrictCalFP{} and from \PriorCvFP{} to \StrictCvFP{} with one cycle held out at a time (Table~\ref{t:calibration}). All eight positive cycles and nine runs were retained, though TP fell from \PriorCalTP{} to \StrictCalTP{}. The first true alarm in cycle 64 came 1.004~s later. Table~\ref{t:update} shows the results on L.
 
-\Tab{update}{Results on L. Numerical headings indicate calibration limits in percent. The last two columns count detected cycles and negative cycles with false alarms at the 0.5\,\% limit}
-Replacing C with $\mathrm{C}^{+}$ without refitting left the detection count at one and added one false alarm (Table~\ref{t:update}). Refitting increased AP by \GainDiff{}. The paired 95\,\% interval over cycles with predictions held fixed ranged from \GainLO{} to \GainHI{}. The effects of sample size and similarity between operating conditions cannot be separated.
+\Tab{update}{Limits in percent. The last columns count detected cycles and negative cycles with false alarms at the 0.5\,\% limit}
+Recalibration alone still gave one detection. Refitting raised AP by \GainDiff{} (paired 95\,\% interval \GainLO{} to \GainHI{}). This comparison combines the effects of data volume and similarity of operating conditions.
 
-On L the threshold of \LTHRESHOLD{} detected the same \LTP{} positive records as the threshold of \STHRESHOLD{}, reducing false alarms from \SFP{} to \LFP{}. Precision rose from 37.0 to 76.9\,\%. The detector identified seven of 12 positive cycles and eight of 21 runs. A broader review identified \WCYCLESHIT{} positive cycles but also flagged \WCYCLESFALSE{} of 36 cycles without losses.
-
+Raising the threshold from \STHRESHOLD{} to \LTHRESHOLD{} retained the same \LTP{} detections and cut false alarms from \SFP{} to \LFP{}. This covered 7 of 12 cycles and 8 of 21 runs. Wider review found \WCYCLESHIT{} positive cycles but also flagged \WCYCLESFALSE{} of 36 negative cycles.
+\subsection{Signal changes over one and two steps}
+Table~\ref{t:temporal} compares three input sets at the same calibration limit.
+\Tab{temporal}{Ranking and counts of true and false alarms at a 0.5\,\% limit}
 \Structural{CONCLUSION}
 Motor currents and joint speeds identify a subset of recorded grip losses. On the later session the combined detector achieved an average precision of \TAP{}, compared with 0.063 for logistic regression. At the strict setting, gradient boosting detected four positive records and the combination detected three, both without false alarms. At a common false positive limit of 2\,\% on the ROC curves, recall reached 0.398 for the combination and 0.381 for boosting. The comparison depends on the false alarm allowance.
 
 On L, after the update, the difference in AP between the combination and B was \JointDiff{}. The paired 95\,\% interval from \JointLO{} to \JointHI{} includes zero. The data do not establish a consistent ranking advantage over the individual network.
 
-The strict setting is the primary rule for prioritising records for inspection. It reduced false alarms on the extended calibration set while retaining coverage of positive runs. Holding out one cycle at a time yielded six false alarms in 1,088 negative records (0.55\,\%). The 0.5\,\% allowance applies during calibration. The observed false positive rate can exceed it.
+On L, one-step differences yielded 12 detections in 9 cycles with two false alarms. Adding the second lag retained the same counts of detections but gave six false alarms. Relative to the original combination, AP on L rose by \LagOneDeltaAp{} and \LagTwoDeltaAp{}, respectively. The 95\,\% intervals from 2,000 paired cycle resamples with predictions held fixed were \LagOneLow{} to \LagOneHigh{} and \LagTwoLow{} to \LagTwoHigh{}. On T, using both lags gave 7 detections instead of 3 with no false alarms. The larger input layer also added trainable weights, so the effect of history alone remains uncertain.
 
-On the last 48 cycles the detector issued three false alarms and missed \LFN{} of 55 positive records. Broadening the review increased detections from \LTP{} to \WTP{} while raising false alarms from \LFP{} to \WFP{}. A single correct alarm identifies a cycle even if the detector misses its other positive records.
+The primary detector retains the strict setting, which reduced false alarms on $\mathrm{C}^{+}$ without losing any runs. The one-step variant also found nine runs on $\mathrm{C}^{+}$ but only three of five on C, compared with four for the primary detector.
 
-The strict setting was adopted after the first analysis of test outcomes. An independent assessment requires data from a new shift with labelled physical events. Thresholds and an acceptable delay to the first alarm should be fixed in advance.
+The primary setting missed \LFN{} of 55 positive records on L. Wider review raised detections from \LTP{} to \WTP{} and false alarms from \LFP{} to \WFP{}.
 
-The experiment ran on one thread of an \Device{} processor with Python 3.14.3 and PyTorch 2.15.0. Training and diagnostics took \WallTime{}~s before verification and typesetting. The \NumFits{} fits include control experiments. Final models used random seeds 11, 23, 37, 53 and 71. Model weights and numerical cutoffs were unchanged when the primary setting was revised.
+Both the strict setting and the lag experiment followed the first test analysis. Independent verification requires a new shift with labelled episodes, prespecified thresholds and an agreed limit on detection delay.
+
+Computation used one thread on the \Device{} processor with Python 3.14.3 and PyTorch 2.15.0. The main study (\NumFits{} fits and diagnostics) took \WallTime{}~s. The 40 additional fits with lagged differences used the same seeds of 11, 23, 37, 53 and 71.

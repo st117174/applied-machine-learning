@@ -1,22 +1,44 @@
-\documentclass[12pt,a4paper]{article}
-\newif\ifru\rufalse
-\def\langcode{en}
-\usepackage[english]{babel}
-\input{layout}
+\documentclass[a4paper,12pt]{article}
+\usepackage[en]{spbu}
+\def\ReportName{Complex autocorrelation measurements of ionospheric radar returns}
+\def\CoverName{COMPLEX AUTOCORRELATION MEASUREMENTS\\OF IONOSPHERIC RADAR RETURNS}
+\def\WorkNumber{3}
+\def\VariantNumber{25}
+
+
 \input{generated/values_en}
 \begin{document}
-\makecover{3}{25}{Complex autocorrelation measurements of ionospheric radar returns}
-\abstractpage{IONOSPHERE, AUTOCORRELATION, PRINCIPAL COMPONENTS, FACTOR ANALYSIS, CLUSTERING}
+\ReportTitle
+\ReportAbstract{IONOSPHERE, AUTOCORRELATION, PRINCIPAL COMPONENTS, FACTOR ANALYSIS, CLUSTERING}
 
 This study examines how the variability of radar returns relates to evidence of structure in the ionosphere. Across 20 splits grouped by distinct measurement vectors, two principal components account for \Share\% of the variance in standardised channels on average. The third component has the largest fraction of variation attributable to the class distinction. Clustering identifies subsets of similar returns, although their boundaries depend on the algorithm.
-\contentspage
-\unit{INTRODUCTION}
-A radar at Goose Bay in Labrador recorded radio waves scattered by free electrons in the ionosphere [1]. Autocorrelation measures how a signal relates to a delayed copy of itself. Each return contains a complex autocorrelation value for each of 17 pulse numbers. Adjacent measurements may carry redundant information.
+\ReportContents
+\Notation
+\Term{ARI}{adjusted Rand index for comparing partitions}
+\Term{$B$}{between-class sum of squares}
+\Term{DB}{Davies–Bouldin index of cluster separation}
+\Term{DBSCAN}{density-based spatial clustering of applications with noise}
+\Term{$E_k$}{reconstruction error with $k$ principal components}
+\Term{FA}{factor analysis}
+\Term{Im}{imaginary part of the complex response}
+\Term{KM}{$k$-means clustering}
+\Term{$L$}{matrix of factor loadings}
+\Term{PC}{principal component}
+\Term{PCA}{principal component analysis}
+\Term{$q$}{dimension of the subspaces being compared}
+\Term{Re}{real part of the complex response}
+\Term{RMSE}{root mean squared error}
+\Term{$S$}{subspace overlap}
+\Term{UCI}{University of California, Irvine}
+\Term{Ward}{Ward’s hierarchical clustering method}
+\Term{$\varepsilon$}{neighbourhood radius in DBSCAN}
+\Structural{INTRODUCTION}
+A radar at Goose Bay in Labrador recorded radio waves scattered by free electrons in the ionosphere \cite{ref105}. Autocorrelation measures how a signal relates to a delayed copy of itself. Each return contains a complex autocorrelation value for each of 17 pulse numbers. Adjacent measurements may carry redundant information.
 
 The first question is how much information about the shape of an unseen return a few linear combinations of channels retain. The second is whether groups of returns persist when the sample changes and whether the leading directions capture the distinction between echoes with and without evidence of structure.
 
-\topic{Measurements and validation design}
-The University of California, Irvine (UCI) Ionosphere dataset contains 351 records and 350 distinct vectors [1]. Following the assignment [2], odd and even columns within a pair represent real (Re) and imaginary (Im) parts, respectively. Neither calibration nor units are documented. The good label (225 records) denotes evidence of structure and bad (126) its absence. Labels enter the analysis only after fitting.
+\section{Measurements and validation design}
+The University of California, Irvine (UCI) Ionosphere dataset contains 351 records and 350 distinct vectors \cite{ref105}. Following the assignment \cite{ref106}, odd and even columns within a pair represent real (Re) and imaginary (Im) parts, respectively. Neither calibration nor units are documented. The good label (225 records) denotes evidence of structure and bad (126) its absence. Labels enter the analysis only after fitting.
 
 The first column contains 313 ones and 38 zeros. The second is zero in every training set. The main analysis uses 32 channels from pairs 2--17. A sensitivity analysis adds the binary channel. There are no missing values. Of the 11,232 entries in the main matrix, 2,098 coincide with an endpoint of $[-1,1]$. Recording limits could explain this pattern, but the data cannot establish its cause. All observations are retained. The double precision matrix takes 89,856 bytes excluding overhead.
 
@@ -24,85 +46,104 @@ In each of 20 random splits, 70 of the 350 distinct vectors are held out. Identi
 
 Principal component analysis (PCA) successively finds mutually orthogonal directions of maximum variance. Projection minimises squared reconstruction error in the chosen coordinates. We compare subtracting the mean with standardisation, which also divides centred values by the channel standard deviation.
 
-\topic{Reconstructing radar returns}
-The inverse transformation restores the original scale of the 32 channels. For $n$ records and $k$ retained components, the root mean square error (RMSE) is
+\section{Dimensionality reduction}
+\subsection{Reconstructing radar returns}
+For $n$ records and $k$ principal components, the root mean squared error (RMSE) on the original scale of the 32 channels is
 
 \begin{equation}
- E_k=\sqrt{\frac{1}{32n}\sum_{i=1}^{n}\sum_{j=1}^{32}(x_{ij}-\hat x_{ij}^{(k)})^2}.
+ E_k=\sqrt{\frac{1}{32n}\sum_{i=1}^{n}\sum_{j=1}^{32}(x_{ij}-\hat x_{ij}^{(k)})^2},
 \end{equation}
 
-Here $x_{ij}$ and $\hat x_{ij}^{(k)}$ denote the observed and reconstructed values of channel $j$ in record $i$. The cumulative share uses all columns in each fit, including the first channel in the sensitivity analysis.
-\art{spectrum}{Variance spectrum, cumulative share and held-out error in the original coordinates.}
-\tabbox{pca}{Means over splits and standard deviation of held-out RMSE.}{lrrrrr}{Treatment & $k$ & Share & Training & Held out & Std. dev.}
-For standardised data, retaining ten components instead of two reduces RMSE from 0.4097 to 0.2907. Including the first channel raises the ten-component error to 0.2989. Rescaling changes the share of variance along the first two axes more than it changes the error on the original scale.
+\Where{x_{ij}}{the measured value of channel $j$ in record $i$,}
+\Also{\hat x_{ij}^{(k)}}{its reconstruction from $k$ components.}
+The variance fraction in Figure~\ref{fig:spectrum} and Table~\ref{tab:pca} covers all inputs, including the first channel when present.
+\Graph{fig:spectrum}{Spectrum, cumulative variance fraction and reconstruction error}{\includegraphics[width=\linewidth]{figures/spectrum_en.pdf}}
+\DataTable{tab:pca}{Variance fraction and reconstruction errors across 20 splits}{lccccc}{%
+\hfil Treatment & $k$ & Share & Training & Held out & Std. dev.\\\hline\TableRows generated/pca_en.tex }
+With standardisation, increasing the dimension from two to ten cut the error from 0.4097 to 0.2907. Adding channel one gave 0.2989. With two components, rescaling changed the variance fraction by 0.034 and the error by only 0.0006.
 
-\topic{Common factors and stability of directions}
+\clearpage
+\subsection{Common factors and stability of directions}
 Factor analysis (FA) represents a standardised vector $z$ in terms of $q$ shared latent variables $h$ and channel-specific noise $e$. The model is
 
 \begin{equation}
- z=Lh+e,\quad h\sim\mathcal N(0,I_q),\quad e\sim\mathcal N(0,\mathrm{diag}\,\psi).
+ z=Lh+e,\quad h\sim\mathcal N(0,I_q),\quad e\sim\mathcal N(0,\mathrm{diag}\,\psi),
 \end{equation}
 
-The loading matrix $L$ gives each factor's contribution. Factors and noise are independent, $I_q$ is the identity matrix and $\psi$ lists the noise variances. Gaussianity is an approximation for bounded measurements. FA uses the same 32 channels with a full singular value decomposition. Its score is the mean log probability density per record in standardised coordinates. A larger score means the model assigns higher density on average on the log scale.
+\Where{L}{the matrix of factor loadings for each channel,}
+\Also{I_q}{the identity matrix of order $q$,}
+\Also{\psi}{the vector of noise variances.}
+Factors and noise are independent. Zero-mean normal distributions approximate the bounded data. The fit uses a full singular value decomposition on the same 32 channels. A larger mean log density per record indicates that the model assigns higher density on average on the log scale.
 
-Let $Q_1$ and $Q_b$ be orthonormal bases for the first and current fits, spanning $q$ principal directions or the columns of $L$. The overlap $S=\|Q_1^\mathsf{T}Q_b\|_F^2/q$ averages the squared cosines of the principal angles. The squared Frobenius norm sums the squares of all matrix entries. Identical subspaces score one regardless of how the basis rotates.
-\tabbox{fa}{Mean log densities, held-out standard deviation and mean overlap with the first split over 19 comparisons.}{rrrrrr}{$q$ & Training & Held out & Std. dev. & $S$ PCA & $S$ FA}
+Let $Q_1$ and $Q_b$ be orthonormal bases for the first and current fits, spanning $q$ principal directions or the columns of $L$. The overlap $S=\|Q_1^\mathsf{T}Q_b\|_F^2/q$ averages the squared cosines of the principal angles. The squared Frobenius norm sums the squares of all matrix entries. Identical subspaces score one regardless of how the basis rotates. Table~\ref{tab:fa} reports the mean overlap and log density.
+\DataTable{tab:fa}{Mean log densities, held-out standard deviation and mean overlap with the first split over 19 comparisons}{cccccc}{%
+$q$ & Training & Held out & Std. dev. & $S$ PCA & $S$ FA\\\hline\TableRows generated/fa_en.tex }
 The mean held-out score rises by 1.31 from two to five factors. Its variation across splits exceeds this change. Both two-dimensional subspaces reach an overlap near 0.99. Stability of the subspace does not establish a physical interpretation for individual axes.
 
-\topic{Contributions of complex pairs}
-\art{pairs}{PCA direction coefficients and the first two of five FA loadings on split one. Solid lines show Re and dashed lines show Im. Pair one is excluded.}
+\clearpage
+\subsection{Contributions of complex pairs}
+Figures~\ref{fig:pairs} and~\ref{fig:noise} show how individual channels contribute.
+\Graph{fig:pairs}{PCA direction coefficients and the first two of five FA loadings on split one. Solid lines show Re and dashed lines show Im. Pair one is excluded}{\includegraphics[width=\linewidth]{figures/pairs_en.pdf}}
 The real parts of pairs 8 and 11 have the largest absolute coefficients on both the first principal axis and the first factor. The imaginary parts of pairs 10 and 11 dominate the second axis and second factor. Axis signs are arbitrary.
-\art{noise}{Five rows of factor loadings and a final row of channel-specific variances. Lighter cells indicate negative loadings.}
+\Graph{fig:noise}{Five rows of factor loadings and a final row of channel-specific variances. Lighter cells indicate negative loadings}{\includegraphics[width=\linewidth]{figures/noise_en.pdf}}
 The imaginary part of pair 8 has a specific variance of 0.71 out of a total variance of one. Two channels from the same complex measurement can therefore contribute differently to the shared structure.
 
-\topic{Grouping radar returns}
+\section{Cluster analysis}
+\subsection{Grouping radar returns}
 A separate descriptive study uses all 351 records in the first five principal coordinates of standardised data. The coordinates retain their relative variances. K-means (KM) minimises squared distances to the nearest centre with 20 initialisations. Ward clustering successively merges the pair of groups that causes the smallest increase in this sum.
 
-Density-based spatial clustering of applications with noise (DBSCAN) connects neighbouring dense regions. A core point must have ten records within radius $\varepsilon$, counting itself. This is twice the dimension. Points beyond the reach of dense regions are labelled as noise ($-1$).
-\art{distances}{Ward merge distances and ordered neighbourhood radii. Horizontal lines mark the 50th, 75th and 90th percentiles.}
+Density-based spatial clustering of applications with noise (DBSCAN) connects neighbouring dense regions. A core point must have ten records within radius $\varepsilon$, counting itself. This is twice the dimension. Points beyond the reach of dense regions are labelled as noise ($-1$). Figure~\ref{fig:distances} compares the two distance scales.
+\Graph{fig:distances}{Ward merge distances and ordered neighbourhood radii. Horizontal lines mark the 50th, 75th and 90th percentiles}{\includegraphics[width=\linewidth]{figures/distances_en.pdf}}
 Merge distances rise sharply towards the end. The smoother radius curve motivates testing all three levels. A silhouette compares mean distances to one's own and the closest other group by dividing their difference by the larger distance. Higher scores indicate separation. The Davies--Bouldin index (DB) averages the worst ratio of summed within-group radii to centre separation. It is low for compact, distant groups.
 
 The adjusted Rand index (ARI) measures pairwise agreement beyond chance, reaching one for identical partitions. Each refit uses 80\% of the records in fixed coordinates and is compared with the full fit restricted to that subset. For ARI, noise counts as one category.
 
-\topic{Sensitivity to dimension and radius}
-\tabbox{clusters}{Group sizes, noise count, silhouette, DB index and stability over 20 subsamples. Parentheses give DBSCAN radii.}{llrrrrr}{Fit & Sizes & Noise & Silhouette & DB & ARI & Std. dev.}
+\clearpage
+\subsection{Sensitivity to dimension and radius}
+Table~\ref{tab:clusters} compares partitions across parameter settings.
+\DataTable{tab:clusters}{Group sizes, noise count, silhouette, DB index and stability over 20 subsamples. Parentheses give DBSCAN radii}{llccccc}{%
+\hfil Fit & \hfil Sizes & Noise & Silhouette & DB & ARI & Std. dev.\\\hline\TableRows generated/clusters_en.tex }
 KM and Ward suffixes count groups. The PC rows vary the dimension for two-group KM. PC32 uses all standardised channels and center uses five components after centring alone. The silhouette falls from 0.498 in the plane to 0.272 in 32 dimensions. For five axes, centring alone raises it from 0.364 to 0.396. Projection can accentuate apparent separation.
 
 The display uses the highest silhouette with at least two groups and at most half the records marked as noise. DBSCAN silhouette and DB exclude noise. At the median radius, \Noise\% are excluded. Both larger radii leave only one group. Thus the silhouette of 0.527 describes only part of the sample. For Ward, five groups exceed four by about 0.001 in silhouette.
 
-\topic{Group composition and signal structure}
-\art{plane}{The same radar returns in a common plane. Symbols identify groups and crosses mark noise. The lower right panel shows good (g) and bad (b) labels.}
-\tabbox{classes}{Counts by group and ARI for each full partition against the labels.}{lrrrr}{Fit & Group & good & bad & ARI}
+\clearpage
+\subsection{Group composition and signal structure}
+Figure~\ref{fig:plane} shows the clusters. Table~\ref{tab:classes} gives their class counts.
+\Graph{fig:plane}{The same radar returns in a common plane. Symbols identify groups and crosses mark noise. The lower right panel shows good (g) and bad (b) labels}{\includegraphics[width=\linewidth]{figures/plane_en.pdf}}
+\DataTable{tab:classes}{Counts by group and ARI for each full partition against the labels}{lcccc}{%
+\hfil Fit & Group & good & bad & ARI\\\hline\TableRows generated/classes_en.tex }
 
 \clearpage
+\subsection{Class differences along the principal axes}
 
 Group 1 of KM contains 85 bad returns out of 99. Good returns predominate in group 2 (141 out of 172). DBSCAN places 61 good and 67 bad returns in the noise category. Low density in five coordinates alone therefore fails to indicate a lack of structure in the echo.
 
-For each held-out coordinate we computed the between-class sum of squares $B=\sum_c n_c(\bar z_c-\bar z)^2$, where $n_c$ is the size of class $c$ and $\bar z_c$ and $\bar z$ are the class and sample means of that coordinate. Dividing $B$ by the total sum of squared deviations gives the fraction of variation associated with differences in class means.
-\art{contrast}{Between-class fractions and corresponding sums of squares by component, averaged over held-out subsets.}
+For each held-out coordinate we computed the between-class sum of squares $B=\sum_c n_c(\bar z_c-\bar z)^2$, where $n_c$ is the size of class $c$ and $\bar z_c$ and $\bar z$ are the class and sample means of that coordinate. Dividing $B$ by the total sum of squared deviations gives the fraction of variation associated with differences in class means. Figure~\ref{fig:contrast} compares these quantities across axes.
+\Graph{fig:contrast}{Between-class fractions and corresponding sums of squares by component, averaged over held-out subsets}{\includegraphics[width=\linewidth]{figures/contrast_en.pdf}}
 The third axis has the largest mean fraction, \Third. The first two together account for \LabelShare\% of $B$ summed over axes and splits. A low-variance axis can have an appreciable relative fraction with little absolute contribution, as seen for axis 15 in the right panel.
-\topic{Prediction of an unobserved complex pair}
+\section{Prediction of an unobserved complex pair}
 Ordinary PCA reconstruction has access to every measurement. To test how much information other channels provide, we withheld both components of each pair from 2 to 17 in turn on the held-out rows. Each prediction used 30 standardised measurements. Complete training rows supplied means and scales. Every channel contributed once per split to the prediction error.
 
 For PCA we estimated the coordinates by least squares on the visible channels. A penalty on the sum of squared coordinates limits the effect of poorly constrained directions. For FA we used the conditional mean of the missing values given the observed channels, accounting for channel-specific noise variances.
 
-Within each training set, three grouped folds selected the PCA dimension (2, 5 or 10), penalty multiplier (0, 0.1 or 1) and, separately, the FA dimension (2, 3 or 5) by masked prediction error. All 20 splits selected five components with penalty 0.1 and five factors.
+Within each training set, three grouped folds selected the PCA dimension (2, 5 or 10), penalty multiplier (0, 0.1 or 1) and, separately, the FA dimension (2, 3 or 5) by masked prediction error. All 20 splits selected five components with penalty 0.1 and five factors. Table~\ref{tab:more} reports the errors on the outer test sets.
 
-\tabbox{more}{Original-scale RMSE on hidden channels over 20 splits. The unpenalised reference uses five components}{lrrrr}{Method & Mean & Std. dev. & Minimum & Maximum}
+\DataTable{tab:more}{Original-scale RMSE on hidden channels over 20 splits. The unpenalised reference uses five components}{lcccc}{%
+\hfil Method & Mean & Std. dev. & Minimum & Maximum\\\hline\TableRows generated/more_en.tex }
 The penalty reduced mean RMSE by 0.0049 in Table~\ref{tab:more}. FA outperformed penalised PCA on 11 of the 20 splits. The splits overlap, and a difference of less than 0.0001 in the means gives little reason to prefer either approach.
 
 Refitting the scaling and five components on each training subset gave a mean ARI against the full partition of 0.947 for KMeans and 0.799 for Ward clustering. With the radius recomputed from the median neighbour distance, DBSCAN returned two groups 13 times, three groups six times and one group once. On average, it labelled 35.8\,\% of observations as noise.
 
-\recordcounts
-\unit{CONCLUSIONS}
+\Structural{CONCLUSION}
 The complex returns contain reproducible shared variation, particularly in the real channels of pairs 8 and 11. Two dimensions retain less than half of total variance and omit the direction with the largest relative class contrast. Additional components reduce reconstruction error on unseen records.
 
 Some groups predominantly contain one class, yet the group count depends on method and radius. Without independent session information, these findings cannot establish distinct physical regimes or generalisation to a new observation period.
 
 The analysis uses Python 3.12.14, scikit-learn 1.6.1 and seed 325. Running \texttt{make reproduce} regenerates all results and both editions from the raw measurements.
-\unit{REFERENCES}
+\begin{thebibliography}{99}
 
-\source{https://doi.org/10.24432/C5W01B}{Sigillito V., Wing S., Hutton L., Baker K. Ionosphere. UCI Machine Learning Repository, 1989. DOI 10.24432/C5W01B.}
-\source{https://ckpeiika.github.io/pages/ml-assignments.html\#problem3-variant-25}{\both{Машинное обучение в механике. Задание 3, вариант 25. СПбГУ.}{Machine Learning in Mechanics. Assignment 3, variant 25. SPbU.}}
-\finishpaper
+\bibitem{ref105} Sigillito V., Wing S., Hutton L., Baker K. Ionosphere. UCI Machine Learning Repository, 1989. DOI \href{https://doi.org/10.24432/C5W01B}{10.24432/C5W01B}.
+\bibitem{ref106} \SPlang{Машинное обучение в механике. Задание 3, вариант 25. СПбГУ.}{Machine Learning in Mechanics. Assignment 3, variant 25. SPbU.}. URL \url{https://ckpeiika.github.io/pages/ml-assignments.html#problem3-variant-25} (\Accessed).
+\end{thebibliography}
 \end{document}

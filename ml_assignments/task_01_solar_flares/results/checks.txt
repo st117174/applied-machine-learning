@@ -25,6 +25,6 @@ test_variances_and_weighted_products (test_weighted.WeightedTests.test_variances
 test_weighted_optimality (test_weighted.WeightedTests.test_weighted_optimality) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 6.224s
+Ran 25 tests in 5.165s
 
 OK

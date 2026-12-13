@@ -1,73 +1,107 @@
-\documentclass[12pt,a4paper]{article}
-\newif\ifru\rufalse
-\def\langcode{en}
-\usepackage[english]{babel}
-\input{layout}
+\documentclass[a4paper,12pt]{article}
+\usepackage[en]{spbu}
+\def\ReportName{Reconstructing the velocity field of the Burgers equation from sparse data}
+\def\CoverName{RECONSTRUCTING THE VELOCITY FIELD\\OF THE BURGERS EQUATION FROM SPARSE DATA}
+\def\WorkNumber{5}
+\def\VariantNumber{20}
+
+
 \input{generated/values_en}
 \begin{document}
-\makecover{5}{20}{Reconstructing Burgers velocity fields from sparse measurements}
-\abstractpage{BURGERS EQUATION, INVERSE PROBLEM, DIFFUSION MODEL, CONVOLUTIONAL NETWORK}
+\ReportTitle
+\ReportAbstract{BURGERS EQUATION, INVERSE PROBLEM, DIFFUSION MODEL, CONVOLUTIONAL NETWORK, SPARSE MEASUREMENTS}
 
 Measurements at 51 or 102 space--time points are used to reconstruct 1,024 velocity values. Across 30 unseen trajectories with 102 observations each, a single diffusion sample has a mean error of 0.0992. Averaging three samples reduces the error to 0.0958. A deterministic network reaches 0.0840 with a larger equation residual. Learning a correction to an estimate based on the known frequencies reduced single-draw and deterministic errors to 0.000996 and 0.000880.
-\contentspage
-\unit{INTRODUCTION}
+\ReportContents
+\Notation
+\Term{Adam}{optimisation by adaptive moment estimation}
+\Term{$b$}{field obtained by refining the initial condition}
+\Term{$c$}{coefficients of the initial velocity profile}
+\Term{CNN}{convolutional neural network}
+\Term{$D$}{square root of the mean pointwise variance across three draws}
+\Term{DDPM}{denoising diffusion probabilistic model}
+\Term{LPSDA}{Lie point symmetry data augmentation}
+\Term{$M$}{binary mask of observed grid points}
+\Term{$R_j^n$}{equation residual at point $j$ on time level $n$}
+\Term{RMSE}{root mean squared error}
+\Term{$s$}{diffusion model step index}
+\Term{$t$}{dimensionless time in the Burgers equation}
+\Term{$u$}{dimensionless velocity}
+\Term{$v$}{velocity divided by the training root mean square}
+\Term{$x$}{dimensionless spatial coordinate}
+\Term{$z_s$}{noisy field at step $s$}
+\Term{$\nu$}{dimensionless kinematic viscosity}
+\Term{$\phi$}{auxiliary solution of the heat equation}
+\Structural{INTRODUCTION}
 Sparse samples leave most of the evolving field unobserved. A deterministic estimator returns one field. A generative model starts from random noise and can produce several fields for the same measurements. This study asks whether averaging them improves reconstruction and how their spread relates to error.
 
-In DiffusionPDE, Huang et al. [1] learn a distribution of solutions. Gradients of observation and equation errors guide denoising at inference. Their Burgers experiment uses 50,000 solutions on a $128\times128$ grid, a unit spatial interval, viscosity 0.01 and five fixed sensors.
+In DiffusionPDE, Huang et al. \cite{ref137} learn a distribution of solutions. Gradients of observation and equation errors guide denoising at inference. Their Burgers experiment uses 50,000 solutions on a $128\times128$ grid, a unit spatial interval, viscosity 0.01 and five fixed sensors.
 
-In this reduced experiment [2], a network directly receives observations and a mask at random grid points. The equation residual provides an independent diagnostic. The generator follows the LPSDA approach [3]. Differences in resolution, coefficients and sensor placement preclude a direct numerical comparison with [1].
+In the present study \cite{ref138}, the network receives measurements at random grid points and a binary mask marking their locations. The equation residual measures how closely a reconstruction satisfies the governing equation. We adapt the random wave construction for the initial profile from the LPSDA code \cite{ref139}. The grid, coefficients and sensor layout differ from \cite{ref137}, precluding a direct numerical comparison.
 
-\topic{Initial value problem and reference solutions}
+\section{Initial value problem and reference solutions}
 In dimensionless space $x$ and time $t$ the velocity $u$ satisfies the viscous Burgers equation with kinematic viscosity $\nu=0.1$ and periodic boundaries,
 
 \begin{equation}
- u_t+(u^2/2)_x=\nu u_{xx},\qquad u(x+2\pi,t)=u(x,t),\quad 0\le t\le 1.5 .
+ u_t+(u^2/2)_x=\nu u_{xx},\qquad u(x+2\pi,t)=u(x,t),\quad 0\le t\le 1.5,
 \end{equation}
 
-Subscripts denote partial derivatives. Nonlinear transport can steepen the profile while viscosity smooths it. A positive function $\phi$ defines the initial condition. Each trajectory starts from five waves $g(x)=\sum_{j=1}^5 A_j\sin(k_jx+\theta_j)$ with independent uniform amplitudes from $-0.5$ to $0.5$, integer frequencies from 1 to 4 and phases from 0 to $2\pi$.
+\Where{u_t}{the time derivative of velocity,}
+\Also{(u^2/2)_x}{the spatial derivative of the flux,}
+\Also{u_{xx}}{the second spatial derivative of velocity.}
+Nonlinear transport can steepen the profile while viscosity smooths it. Each trajectory starts from five waves $g(x)=\sum_{j=1}^5 A_j\sin(k_jx+\theta_j)$. Independent uniform draws give amplitudes $A_j$ from $-0.5$ to $0.5$, integer frequencies $k_j$ from 1 to 4 and phases $\theta_j$ from 0 to $2\pi$. The initial profile and subsequent solution are given by
 
 \begin{equation}
  \phi(x,0)=\exp\left(4\frac{g(x)-g_{\min}}{g_{\max}-g_{\min}}-2\right),
- \qquad u(x,t)=-2\nu\frac{\phi_x(x,t)}{\phi(x,t)} .
+ \qquad u(x,t)=-2\nu\frac{\phi_x(x,t)}{\phi(x,t)},
 \end{equation}
 
-Extrema are evaluated at 64 grid points. The Cole--Hopf map (2) converts a solution of the heat equation $\phi_t=\nu\phi_{xx}$ into a solution of (1), including at $t=0$. As in [3], random waves determine the initial field. Here the log of $\phi$ is bounded in absolute value by two on the base grid. Each integer Fourier mode $k$ evolves by multiplication by $\exp(-\nu k^2t)$. The spatial derivative introduces a further factor $\mathrm{i}k$, where $\mathrm{i}^2=-1$.
+\Where{g_{\min},g_{\max}}{the extremes of $g$ on the 64-point grid,}
+\Also{\phi}{a positive solution of the heat equation $\phi_t=\nu\phi_{xx}$.}
+The Cole--Hopf transformation (2) gives a solution of (1), including at $t=0$. On the base grid $|\ln\phi(x,0)|\leq 2$. Each integer Fourier mode $k$ evolves by multiplication by $\exp(-\nu k^2t)$. The spatial derivative introduces a further factor $\mathrm{i}k$, where $\mathrm{i}^2=-1$.
 
 We use 16 time levels with $\Delta t=0.1$ and $\Delta x=2\pi/64$, omitting the duplicate right endpoint. Over 200 trajectories the largest root mean square discrepancy from a 128-point spatial calculation at shared nodes was $\Refine\times10^{-5}$. This tests sensitivity to spatial resolution.
 
-\topic{Measurements and estimators}
+\section{Measurements and estimators}
+\subsection{Trajectory split and forward diffusion}
 Seeds 520 through 719 yield 200 distinct initial profiles. The first 140 trajectories form the training set, the next 30 select weights and the final 30 form the test set. Dividing by the training root mean square value \Scale{} gives the scaled field $v$. A binary mask $M$ identifies observed nodes. The input $Mv$ denotes elementwise multiplication. The first 51 and 102 points of a common random ordering give approximately 5 and 10\% coverage. Training masks change each epoch. Other masks stay fixed.
 
 Linear interpolation triangulates points in the $(x,t)$ plane with periodic copies along $x$. The closest measurement fills points outside the convex hull. A deterministic convolutional neural network (CNN) applies learned local filters across the grid. It receives $Mv,M$ and two zero channels.
 
-The denoising diffusion probabilistic model (DDPM) additionally receives a noisy field $z_s$ and a step indicator $s/20$. The step index $s$ runs from 1 through 20 independently of physical time. Let $\alpha_s$ be the retained power fraction per step and $\bar\alpha_s=\prod_{j=1}^s\alpha_j$. With independent standard normal noise $\epsilon$ the forward process is
+The denoising diffusion probabilistic model (DDPM) also takes the noisy field $z_s$ and the relative step $s/20$. The index $s$ runs from 1 to 20 independently of physical time. The forward process is
 
 \begin{equation}
- z_s=\sqrt{\bar\alpha_s}v+\sqrt{1-\bar\alpha_s}\,\epsilon .
+ z_s=\sqrt{\bar\alpha_s}v+\sqrt{1-\bar\alpha_s}\,\epsilon,
 \end{equation}
 
+\Where{\bar\alpha_s=\prod_{j=1}^s\alpha_j}{the cumulative fraction of signal power retained,}
+\Also{\epsilon}{independent standard normal noise.}
 We set $\alpha_s=c_s/c_{s-1}$ clipped to $[0.001,0.9999]$, with $c_s=\cos^2(\pi(s/20+0.008)/2.016)$. The network estimates the clean field $\hat v_s$. The ablation sets the mask channel to zero while retaining the measurements.
 \clearpage
-Sampling begins with a standard normal field $z_{20}$. For $s>1$ a fresh standard normal noise field $\xi_s$ enters the reverse step
+\subsection{Reverse diffusion and network training}
+Sampling starts from a standard normal field $z_{20}$. For $s>1$ the reverse step is
 
 \begin{equation}
  z_{s-1}=\frac{\sqrt{\bar\alpha_{s-1}}(1-\alpha_s)\hat v_s+
  \sqrt{\alpha_s}(1-\bar\alpha_{s-1})z_s}{1-\bar\alpha_s}
- +\sqrt{\frac{(1-\alpha_s)(1-\bar\alpha_{s-1})}{1-\bar\alpha_s}}\,\xi_s .
+ +\sqrt{\frac{(1-\alpha_s)(1-\bar\alpha_{s-1})}{1-\bar\alpha_s}}\,\xi_s,
 \end{equation}
 
+\Where{\xi_s}{fresh independent standard normal noise at step $s$.}
 The final step returns $\hat v_1$ in the original units. Predicted values at sensor locations are left untouched. Each mask receives three draws using seeds 5000--5002. The two diffusion networks share the noise realisations.
 
 All networks have five $3\times3$ convolutions, four input channels, four hidden layers of 16 channels and one output. The activation between convolutions maps each value $a$ to $a/(1+\exp(-a))$. Padding is circular in space and replicates the boundary in time. Later observations are available because the entire trajectory is being reconstructed.
 
-Training starts from random weights with seed 522. Adam uses gradient moments to adapt updates, with initial step size 0.002 and batches of 20 fields. The objective is mean squared error against $v$. DDPM samples a uniformly random noise step. Validation holds both steps and noise fields fixed. This loss measures single-step denoising. Comparing estimators requires running the full reverse process.
-\tabbox{pilot}{Pilot fits with 14 training and three validation trajectories. Loss is measured on validation data.}{lrrrr}{Network & Epochs & Updates & Loss & CPU, s}
+Training starts from random weights with seed 522. Adam uses gradient moments to adapt updates, with initial step size 0.002 and batches of 20 fields. The objective is mean squared error against $v$. DDPM samples a uniformly random noise step. Validation holds both steps and noise fields fixed. This loss measures single-step denoising. Comparing estimators requires running the full reverse process. Table~\ref{tab:pilot} summarises the pilot runs.
+\DataTable{tab:pilot}{Pilot fits with 14 training and three validation trajectories. Loss is measured on validation data}{lcccc}{%
+\hfil Network & Epochs & Updates & Loss & CPU, s\\\hline\TableRows generated/pilot_en.tex }
 The pilot produced finite losses. All models were initialised afresh for the full training set.
 
-\topic{Training and physical diagnostics}
-Each epoch uses each training trajectory once per coverage level. We retain the minimum validation loss and stop after six epochs without improvement or at epoch 30.
-\art{training}{Mean squared error on scaled fields by epoch. The vertical scale is logarithmic. Crosses mark the end of training.}
-\tabbox{runs}{Parameter counts, best and final epochs, updates, loss, elapsed and CPU seconds, and peak process memory in MiB.}{lrrrrrrrr}{Model & Weights & Best & End & Steps & Loss & Time & CPU & MiB}
+\section{Training and physical diagnostics}
+Each epoch uses each training trajectory once per coverage level. We retain the minimum validation loss and stop after six epochs without improvement or at epoch 30. Figure~\ref{fig:training} shows the loss curves. Table~\ref{tab:runs} details the training costs.
+\Graph{fig:training}{Mean squared error on scaled fields by epoch. The vertical scale is logarithmic. Crosses mark the end of training}{\includegraphics[width=\linewidth]{figures/training_en.pdf}}
+\DataTable{tab:runs}{Parameter counts, best and final epochs, updates, loss, elapsed and CPU seconds, and peak process memory in MiB}{lcccccccc}{%
+\hfil Model & Weights & Best & End & Steps & Loss & Time & CPU & MiB\\\hline\TableRows generated/runs_en.tex }
 All three minima occurred at the budget limit. Convergence is therefore unresolved. Peak memory includes libraries and prior runs in the same process.
 
 For any set of nodes $A$, root mean square error (RMSE) is the square root of the mean squared difference from the reference on $A$. The residual measures agreement with the equation at interior time levels. For spatial index $j$ and time index $n$ it is
@@ -75,67 +109,81 @@ For any set of nodes $A$, root mean square error (RMSE) is the square root of th
 \begin{equation}
  R_j^n=\frac{u_j^{n+1}-u_j^{n-1}}{2\Delta t}
  +\frac{(u_{j+1}^n)^2-(u_{j-1}^n)^2}{4\Delta x}
- -\nu\frac{u_{j+1}^n-2u_j^n+u_{j-1}^n}{\Delta x^2}.
+ -\nu\frac{u_{j+1}^n-2u_j^n+u_{j-1}^n}{\Delta x^2},
 \end{equation}
 
-Spatial indices wrap modulo 64. We report the root mean square of $R$ across the 14 interior time levels and all spatial nodes. Finite differencing produces a nonzero residual even for the reference.
-\topic{Reconstruction accuracy}
-The table averages results over 30 test trajectories. For DDPM we average errors of three individual draws, except in the final column where the fields are averaged first. Spread $D$ is the square root of the spatial and temporal mean of pointwise variances across three draws, using divisor three.
-\tabbox{accuracy}{Field, hidden-node and sensor RMSE, residual norm, spread and RMSE of the mean field.}{rlrrrrrr}{\% & Method & Field & Hidden & Sensors & $R$ & $D$ & Mean}
-\art{ablation}{Effects of sampling density and mask removal. Lower values indicate smaller errors on each panel.}
+\Where{u_j^n}{velocity at point $j$ on level $n$, with periodic spatial indices.}
+We take the root mean square of $R_j^n$ across 14 interior time levels and all spatial points. Discretisation error gives a nonzero residual even for the reference solution.
+\section{Reconstruction accuracy}
+\subsection{Mask and sensor density}
+Table~\ref{tab:accuracy} and Figure~\ref{fig:ablation} show averages over 30 test trajectories. For DDPM we average errors of three individual draws, except in the final column where the fields are averaged first. Spread $D$ is the square root of the spatial and temporal mean of pointwise variances across three draws, using divisor three.
+\DataTable{tab:accuracy}{Field, hidden-node and sensor RMSE, residual norm, spread and RMSE of the mean field}{clcccccc}{%
+\% & \hfil Method & Field & Hidden & Sensors & $R$ & $D$ & Mean\\\hline\TableRows generated/accuracy_en.tex }
+\Graph{fig:ablation}{Effects of sampling density and mask removal. Lower values indicate smaller errors on each panel}{\includegraphics[width=\linewidth]{figures/ablation_en.pdf}}
 At 10\% coverage, removing the mask raises field RMSE from 0.0992 to 0.1706 and sensor error from 0.0642 to 0.1426. The residual nevertheless declines. Even the zero field satisfies (1) exactly, so the residual alone cannot assess reconstruction. Interpolation matches measurements exactly yet has the largest residual at both densities.
 
-\topic{Fields and variation across draws}
-\art{fields}{First test trajectory (170) with 102 observations. The first DDPM draw and CNN reconstruction occupy the bottom row. All panels share a velocity scale.}
+\clearpage
+\subsection{Fields and variation across draws}
+Figures~\ref{fig:fields} and~\ref{fig:draws} show reconstructions of the same trajectory.
+\Graph{fig:fields}{First test trajectory (170) with 102 observations. The first DDPM draw and CNN reconstruction occupy the bottom row. All panels share a velocity scale}{\includegraphics[width=\linewidth]{figures/fields_en.pdf}}
 Both networks recover the main bands of positive and negative velocity. For this trajectory DDPM draws average 0.0686 in RMSE compared with 0.0607 for CNN. At measured nodes the order reverses (0.0329 and 0.0384).
-\art{draws}{Three DDPM draws for the same 51 measurements of trajectory 170.}
+\Graph{fig:draws}{Three DDPM draws for the same 51 measurements of trajectory 170}{\includegraphics[width=\linewidth]{figures/draws_en.pdf}}
 With fewer observations, the draws differ in band amplitude and width. Across the test set, going from 51 to 102 observations reduces mean spread from 0.0532 to 0.0241. Spread measures sensitivity to sampling noise. Interpreting it as a confidence interval would require a coverage study.
-\topic{Errors near steep profiles}
-The two largest average single-draw DDPM errors at 10\% coverage determine the cases below. For each, we locate the largest absolute deviation of the mean field. Selecting extremes illustrates limitations without estimating failure frequency.
-\art{cases}{Profiles at the time of peak error in the mean field. Dots mark measurements. Shading spans the three draws.}
-\tabbox{cases}{Index, mean RMSE, peak location, reference and estimated velocity, observed nodes on this time level and absolute error.}{rrrrrrrr}{Index & RMSE & $t$ & $x$ & $u$ & Estimate & Nodes & Error}
+\clearpage
+\subsection{Errors near steep profiles}
+The two largest average single-draw DDPM errors at 10\% coverage determine the cases below. For each, we locate the largest absolute deviation of the mean field. Selecting extremes illustrates limitations without estimating failure frequency. Figure~\ref{fig:cases} shows the profiles. Table~\ref{tab:cases} gives the errors at the selected points.
+\Graph{fig:cases}{Profiles at the time of peak error in the mean field. Dots mark measurements. Shading spans the three draws}{\includegraphics[width=\linewidth]{figures/cases_en.pdf}}
+\DataTable{tab:cases}{Index, mean RMSE, peak location, reference and estimated velocity, observed nodes on this time level and absolute error}{cccccccc}{%
+Index & RMSE & $t$ & $x$ & $u$ & Estimate & Nodes & Error\\\hline\TableRows generated/cases_en.tex }
 On trajectory 187 the initial velocity near $x=1.57$ has the wrong sign. All three estimates lie between $-0.704$ and $-0.669$ against a reference of 0.516. Small spread fails to flag this shared error.
 
 For trajectory 179 at $t=0.1$, the mean field misses a positive peak near $x=1.67$. Neither point of maximum deviation was observed. Where velocity changes sharply, a small shift can lead to a large local error. These two examples cannot isolate displacement from amplitude error.
 
-\topic{Refining a sensor-based physical estimate}
+\section{Refining a sensor-based physical estimate}
+\subsection{Initial estimate and learned correction}
 In this generator the logarithm of the initial heat field contains only modes 1--4 and a constant. Differentiating with respect to $x$ eliminates the constant. Eight sine and cosine coefficients $c$ therefore specify the initial velocity. Reconstruction has no access to the true coefficients or the test seeds.
 
 Let $d$ collect the observed velocities. The columns of $H$ evaluate these harmonics at the sensors, multiplying mode $k$ by $\exp(-\nu k^2t)$. This approximation retains viscous decay and omits nonlinear transport. It gives an initial estimate $c_0$. One Gauss--Newton step then accounts for how the nonlinear solution changes under small perturbations of the coefficients.
 
 \begin{equation}
  c_0=(H^\mathsf{T}H+\lambda I)^{-1}H^\mathsf{T}d,\qquad
- c_1=c_0+(J^\mathsf{T}J+\lambda I)^{-1}J^\mathsf{T}(d-F(c_0)).
+ c_1=c_0+(J^\mathsf{T}J+\lambda I)^{-1}J^\mathsf{T}(d-F(c_0)),
 \end{equation}
-Here $F(c)$ evaluates solution (2) at the sensors, $J$ is its matrix of derivatives with respect to the eight coefficients at $c_0$, and $I$ is the identity matrix. The term with $\lambda=0.1$ limits changes along poorly constrained directions. Evaluating the solution for $c_1$ on the whole grid gives a field $b$ without using any hidden velocities.
+\Where{F(c)}{the values of solution (2) at the sensors,}
+\Also{J}{the matrix of derivatives of $F$ with respect to the eight coefficients at $c_0$,}
+\Also{I}{the identity matrix of order eight.}
+The term with $\lambda=0.1$ limits changes along poorly constrained directions. Evaluating the solution for $c_1$ on the full grid gives a field $b$ without using hidden velocities.
 
 Networks trained from scratch predicted the correction $(u-b)/0.01$. The fixed divisor sets its numerical scale. DDPM took six channels comprising sparse measurements, the mask, $b$, the observed part of the correction, its noisy field and the noise level. The last two channels were zero for the CNN. A third network omitted the explicit mask channel while keeping $b$ and the sparse measurements. Both can carry indirect information about sensor locations. The original mask ablation had no physical estimate.
 
 \clearpage
-\art{correction}{Training and validation losses for the correction. Crosses mark the last epoch on logarithmic loss scales}
-Each model had 7,985 parameters. After two pilot epochs on 14 trajectories, all three networks were reinitialised and trained for 420 updates each. The validation minima fell at epoch 30 for DDPM and CNN and at epoch 25 with the mask channel disabled. The first two minima coincided with the budget limit. Including pilots and physical estimates for training, the runs used \CorrectionTime{} CPU seconds and peaked at \CorrectionPeak{} MiB.
+\subsection{Training and accuracy of the correction}
+Figure~\ref{fig:correction} compares training and validation losses.
+\Graph{fig:correction}{Training and validation losses for the correction. Crosses mark the last epoch on logarithmic loss scales}{\includegraphics[width=\linewidth]{figures/correction_en.pdf}}
+Each model had 7,985 parameters. After two pilot epochs on 14 trajectories, all three networks were reinitialised and trained for 420 updates each. The validation minima fell at epoch 30 for DDPM and CNN and at epoch 25 with the mask channel disabled. The first two minima coincided with the budget limit. Including pilots and physical estimates for training, the runs used \CorrectionTime{} CPU seconds and peaked at \CorrectionPeak{} MiB. Table~\ref{tab:more} gives the reconstruction errors.
 
-{\setlength{\tabcolsep}{3pt}\tabbox{more}{Errors for the field, hidden nodes and sensors, spread $D$ and error of the mean in thousandths of a velocity unit. Residual $R$ is unscaled}{rlrrrrrr}{\% & Method & Field & Hidden & Sensors & $D$ & Mean & $R$}}
+\DataTable{tab:more}{Errors for the field, hidden nodes and sensors, spread $D$ and error of the mean in thousandths of a velocity unit. Residual $R$ is unscaled}{clcccccc}{%
+\% & \hfil Method & Field & Hidden & Sensors & $D$ & Mean & $R$\\\hline\TableRows generated/more_en.tex }
 \clearpage
-\art{correction_density}{Field error and equation residual in original units at both observation densities for the physical estimate and three corrections}
+\subsection{Effect of observation density}
+Figure~\ref{fig:correction_density} compares field errors and equation residuals.
+\Graph{fig:correction_density}{Field error and equation residual in original units at both observation densities for the physical estimate and three corrections}{\includegraphics[width=\linewidth]{figures/correction_density_en.pdf}}
 At 102 observations DDPM more than halves the error of the physical estimate. Omitting the mask channel raises the error above the initial 0.002092. Small sample spread does not guarantee accurate reconstruction.
 
 For the two trajectories with the highest average single-draw errors at 102 observations, the largest errors of the mean field occurred at hidden nodes in the initial layer. For case 178 the mean at node 34 was $-0.570$ against $-0.583$. For case 177 at node 19 it was $-0.497$ against $-0.509$. The initial layer contained six and nine observed nodes, respectively. As high frequencies decay, later measurements carry less information about the initial profile. These examples are consistent with that explanation but cannot establish causation.
 
 The original test results were already known. Reusing the trajectories illustrates how much the solution depends on the assumptions for this particular family of fields. Accuracy with a different initial spectrum or noisy measurements remains unknown.
 
-\recordcounts
-
-\unit{CONCLUSIONS}
+\Structural{CONCLUSION}
 At 102 measurements, the known frequencies alone enabled an RMSE of 0.002092. DDPM correction gave 0.000996 and CNN correction 0.000880. The physical estimate accounts for most of the reduction in error.
 
 In the original experiment the CNN achieved the lowest field error at both densities. With 102 observed nodes, averaging three DDPM draws reduced RMSE from 0.0992 to 0.0958 compared with 0.0840 for the CNN. The mean single-draw DDPM residual was 0.3095 versus 0.4292 for the CNN. Sampling reveals variation in the estimates at a cost of 60 network calls for three fields versus one CNN call.
 
 Training on an Apple M2 CPU used one PyTorch thread. Including pilot fits, the original training runs took \TotalCPU{} CPU seconds and peak process memory was \Peak{} MiB. Running \texttt{make reproduce} with Python 3.12.14 and PyTorch 2.8.0 generates the data and repeats the study. Conclusions are restricted to the specified initial profile distribution, viscosity and noiseless measurement masks.
-\unit{REFERENCES}
+\begin{thebibliography}{99}
 
-\source{https://arxiv.org/abs/2406.17763}{Huang J., Yang G., Wang Z., Park J. J. DiffusionPDE: Generative PDE-Solving Under Partial Observation. Advances in Neural Information Processing Systems, vol. 37, 2024. arXiv 2406.17763.}
-\source{https://ckpeiika.github.io/pages/ml-assignments.html\#problem5-variant-20}{\both{Машинное обучение в механике. Задание 5, вариант 20. СПбГУ.}{Machine Learning in Mechanics. Assignment 5, variant 20. SPbU.}}
-\source{https://github.com/brandstetter-johannes/LPSDA/blob/master/generate/generate_data.py}{Brandstetter J. et al. Lie Point Symmetry Data Augmentation for Neural PDE Solvers. LPSDA, generate\_data.py. 2022.}
-\finishpaper
+\bibitem{ref137} Huang J., Yang G., Wang Z., Park J. J. DiffusionPDE: Generative PDE-Solving Under Partial Observation. Advances in Neural Information Processing Systems, vol. 37, 2024. arXiv 2406.17763. URL \url{https://arxiv.org/abs/2406.17763} (\Accessed).
+\bibitem{ref138} \SPlang{Машинное обучение в механике. Задание 5, вариант 20. СПбГУ.}{Machine Learning in Mechanics. Assignment 5, variant 20. SPbU.}. URL \url{https://ckpeiika.github.io/pages/ml-assignments.html#problem5-variant-20} (\Accessed).
+\bibitem{ref139} Brandstetter J. et al. Lie Point Symmetry Data Augmentation for Neural PDE Solvers. LPSDA, generate\_data.py. 2022. URL \url{https://github.com/brandstetter-johannes/LPSDA/blob/master/generate/generate_data.py} (\Accessed).
+\end{thebibliography}
 \end{document}

@@ -40,7 +40,7 @@ def render(lang):
             r"\begin{tabular*}{\linewidth}{|@{\extracolsep{\fill}\hspace{4pt}}l"
             + "c" * (len(head) - 1)
             + r"|}\hline",
-            " & ".join(head) + r"\\\hline",
+            r"\hfil " + " & ".join(head) + r"\\\hline",
         ]
         for row in rows:
             if row is None:
@@ -49,7 +49,7 @@ def render(lang):
                 assert len(row) == len(head)
                 body.append(" & ".join(map(str, row)) + r"\\")
         body += [r"\hline\end{tabular*}\endgroup"]
-        if name in {"models", "metrics", "levels", "update", "calibration"}:
+        if name in {"models", "metrics", "levels", "update", "calibration", "temporal"}:
             body[0] = (
                 body[0]
                 .replace("3.2pt", "1.65pt")
@@ -80,13 +80,13 @@ def render(lang):
         "samples",
         [
             sample,
-            loc("Строк", "Rows"),
+            loc("Число строк", "Rows"),
             "$P$",
             r"$P$ (\%)",
-            loc("Циклы", "Cycles"),
+            loc("Число циклов", "Cycles"),
             loc("С меткой", "Marked"),
-            loc("Серии", "Runs"),
-            loc("Неполные", "Incomplete"),
+            loc("Число серий", "Runs"),
+            loc("С пропуском", "Incomplete"),
         ],
         rows,
     )
@@ -120,9 +120,9 @@ def render(lang):
     table(
         "sizes",
         [
-            loc("Слои", "Layers"),
+            loc("Глубина", "Layers"),
             loc("Ширина", "Width"),
-            loc("Параметры", "Parameters"),
+            loc("Число параметров", "Parameter count"),
             loc("Эпоха", "Epoch"),
             "BCE",
             r"$\Delta$",
@@ -205,7 +205,7 @@ def render(lang):
             loc("Пакет", "Batch"),
             r"$\lambda$",
             loc("Стоп", "Stop"),
-            loc("Шаги", "Steps"),
+            loc("Число шагов", "Steps"),
             loc("Время, с", "Time, s"),
             "D",
             "I",
@@ -277,9 +277,9 @@ def render(lang):
             "TP T",
             "FP T",
             "FPR T",
-            loc("Циклы", "Hits"),
+            loc("Охват", "Hits"),
             loc("Ложн.", "False"),
-            loc("Серии", "Runs"),
+            loc("Число серий", "Runs"),
         ],
         rows,
     )
@@ -320,7 +320,7 @@ def render(lang):
             "FP 2",
             "TP 5",
             "FP 5",
-            loc("Циклы", "Hits"),
+            loc("Охват", "Hits"),
             loc("Ложн.", "False"),
         ],
         rows,
@@ -358,8 +358,8 @@ def render(lang):
             r"$\tau$",
             "TP",
             "FP",
-            loc("Циклы", "Cycles"),
-            loc("Серии", "Runs"),
+            loc("Число циклов", "Cycles"),
+            loc("Число серий", "Runs"),
             r"TP$^*$",
             r"FP$^*$",
         ],
@@ -414,6 +414,22 @@ def render(lang):
     for stage, prefix in [("early", "Base"), ("updated", "Fresh")]:
         for k in ["Mix", "A", "B"]:
             data[prefix + k] = fmt(validation(stage, k))
+    temporal = read("temporal/metrics").set_index(["lag", "part"])
+    columns = [loc("Сдвиг", "Lag")]
+    for part in "ITL":
+        columns.extend([f"AP ({part})", f"TP/FP ({part})"])
+    rows = []
+    for lag, label in enumerate([loc("Нет", "None"), "1", loc("1 и 2", "1 and 2")]):
+        row = [label]
+        for part in "ITL":
+            record = temporal.loc[lag, part]
+            row.extend([fmt(record.ap), f"{int(record.tp)}/{int(record.fp)}"])
+        rows.append(row)
+    table("temporal", columns, rows)
+    for lag, suffix in [(1, "One"), (2, "Two")]:
+        record = temporal.loc[lag, "L"]
+        for key in ["ap", "low", "high", "delta_ap"]:
+            data["Lag" + suffix + key.title().replace("_", "")] = fmt(record[key]).replace("-", "$-$")
     (path / "numbers.tex").write_text(
         "".join("\\newcommand{\\" + k + "}{" + str(v) + "}\n" for k, v in data.items())
     )

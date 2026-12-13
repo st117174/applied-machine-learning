@@ -35,7 +35,7 @@ The primary experiment reserves every class F record for transfer and 44 of the 
 
 The ten codes form 244 profiles across 1,066 records. Counts vary within 74 profiles that together account for 709 records. Records 142, 151 and 649, for instance, have identical predictors but counts of 0, 0 and 6. The best common forecast under squared error is 2. Even this value leaves a sum of squared errors of 24.
 
-Replacing each count with its observed profile mean gives an RMSE of 0.58891 and a coefficient of determination (R²) of 0.50305. These are sample bounds for deterministic functions of the ten codes. They use the outcomes of the records being scored. Means for new profiles are unknown. Neither training nor inference uses these full-sample means. Sections 3 and 13 derive the bounds and decompose the error.
+Replacing each count with its observed profile mean gives an RMSE of 0.58891 and a coefficient of determination (R²) of 0.50305. These are sample bounds for deterministic functions of the ten codes. They use the outcomes of the records being scored. Means for new profiles are unknown. Neither training nor inference uses these full-sample means. Section 1.2 derives the bounds. The conclusion reports the error decomposition.
 
 ## Additional comparison on all 1,066 records
 
@@ -47,9 +47,19 @@ This analysis includes class F and the original test records. Five repeated five
 
 [Design notes in Russian](VALIDATION.md) · [Counts by profile](results/profile_counts.csv) · [Sample bounds](results/profile_noise.csv) · [Row-level forecasts](results/validation_predictions.csv) · [Inner tuning](results/validation_search.csv) · [Pooled scores and intervals](results/validation_metrics.csv) · [Scores by repeat](results/validation_repeats.csv)
 
+## Information from past activity
+
+The [UCI field dictionary](data/flare.names) gives no region identifier or observation date for individual records. Adjacent rows may refer to different regions, so they cannot be used to calculate changes over one or two periods. Field 6 summarises flare activity relative to M1 in the preceding 24 hours. Fields 4 and 5 describe changes in activity and region development over unspecified intervals.
+
+Across 15 outer folds of the 796 training records, RMSE was 0.75583 with all inputs, 0.75773 without field 6 and 0.76226 without fields 4–6. Both 95% intervals for the paired differences included zero when entire profiles were resampled. The data do not establish a consistent gain from the available codes. The value of consecutive observations of the same region remains unknown.
+
+[Study design in Russian](HISTORY.md) · [Per-record forecasts](results/history_predictions.csv) · [Selected settings](results/history_choices.csv) · [Errors and intervals](results/history_metrics.csv)
+
 ## Reproduction
 
-Run the following commands in this directory. The study used Python 3.12.14, Make and Tectonic 0.17.0. The data and fitted models are included. Internet access is needed to install dependencies and fetch TeX packages and New Computer Modern fonts on first use.
+Run the following commands in this directory. The study used Python 3.12.14, Make and Tectonic 0.17.0. The data and fitted models are included. Internet access is needed to install dependencies and fetch TeX packages and Computer Modern Unicode fonts on first use.
+
+Both editions use the same [LaTeX style](reports/spbu.sty) based on GOST 7.32-2017. Each report has 18 A4 pages set in 12-point Computer Modern Unicode.
 
 ```sh
 python3.12 -m venv .venv
@@ -62,6 +72,7 @@ make reproduce PYTHON=python
 |---|---|
 | `make train PYTHON=python` | Fit all models from scratch, evaluate predictions and calculate intervals |
 | `make validation PYTHON=python` | Repeat only the additional comparison on the 1978 sample |
+| `make history PYTHON=python` | Compare forecasts with and without activity information on the original outer folds |
 | `make check PYTHON=python` | Verify partitions, numerical solutions, predictions and scores |
 | `make reports PYTHON=python` | Build both reports from saved results without fitting |
 

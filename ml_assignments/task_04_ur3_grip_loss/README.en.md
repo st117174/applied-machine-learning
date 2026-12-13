@@ -34,9 +34,19 @@ Average precision (AP) measures how well the scores rank records across threshol
 
 The numerical thresholds were calibrated before testing. We reconsidered which one to use for the primary alarm after the first analysis of test outcomes. Assessing that choice independently requires observations from a new shift.
 
+## Changes over one and two sampling steps
+
+A [supplementary experiment](TEMPORAL.md) added the change in each of the 19 signals since the preceding record to both networks. The second variant also included changes since the record two steps earlier. All steps had to lie within a continuous cycle, with gaps of at most two seconds. Training medians replaced unavailable differences. We refitted the networks using the original settings and epoch counts, then recalibrated each variant at the same 0.5% limit.
+
+On the final 48 cycles L, average precision rose from 0.292 with current readings alone to 0.352 with one step and 0.355 with both steps. The three variants identified 10, 12 and 12 of 55 positive records with 3, 2 and 6 false alarms, respectively. Both variants with differences detected 9 of 12 positive cycles and 10 of 21 runs. When the morning model was applied directly to T, using both steps increased detections from 3 to 7 of 113 with zero false alarms. Transfer remained limited. As these observations were used in previous comparisons, independent evaluation requires a new shift.
+
+[Metrics and paired intervals for AP gains](results/temporal/metrics.csv) · [Calibration](results/temporal/calibration.csv) · [Predictions by record](results/temporal/predictions.csv.gz) · [Weights and preprocessing](results/temporal/weights/). The `lag` column gives the maximum number of steps. A value of 0 denotes the original model, which remains the one applied by `src/detect.py` to individual records.
+
 ## Reproduction
 
 Run the commands from this assignment directory. The tested environment used CPython 3.14.3 on macOS arm64, one CPU thread on an Apple M3 and [Tectonic 0.17.0](https://tectonic-typesetting.github.io/) on PATH. The first compilation may download TeX packages. The [UCI archive, variable descriptions and licence](data/README.md) are included.
+
+Both editions use the same [LaTeX style](report/spbu.sty) based on GOST 7.32-2017. Each report has 18 A4 pages set in 12-point Computer Modern Unicode.
 
 ```sh
 python3.14 -m venv .venv
@@ -48,8 +58,9 @@ python run.py
 | Command | Purpose |
 |---|---|
 | `python run.py` | Reproduce the full analysis from the original spreadsheet through verification and both PDFs |
-| `python run.py train` | Fit and evaluate models, including both two-network experiments |
+| `python run.py train` | Fit and evaluate models, including the comparison with one- and two-step differences |
 | `python run.py evaluate` | Re-evaluate the saved models, verify the threshold choice and rebuild both reports without refitting |
+| `python run.py temporal` | Train only the 40 networks with differences, compare them with the saved model and verify the results without rebuilding the PDFs |
 | `python run.py check` | Restore models and verify predictions, thresholds, partitions and metrics without refitting |
 | `python run.py report` | Rebuild figures, tables and both reports from saved results |
 | `python src/detect.py readings.csv scores.csv` | Score unlabelled observations with the updated networks |

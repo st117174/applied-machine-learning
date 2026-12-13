@@ -1,24 +1,27 @@
 \documentclass[a4paper,12pt]{article}
-\usepackage[en]{ur3}
+\usepackage[en]{spbu}
+\def\ReportName{Grip loss detection for the UR3 industrial manipulator}
+\def\CoverName{GRIP LOSS DETECTION\\FOR THE UR3 INDUSTRIAL MANIPULATOR}
+\def\WorkNumber{4}\def\VariantNumber{24}
 \input{common.tex}
 \begin{document}
 \ReportTitle
-\ReportAbstract{UR3 MANIPULATOR, GRIP LOSS, NEURAL NETWORK, RARE EVENTS, TRANSFER ACROSS CYCLES}{
+\ReportAbstract{UR3 MANIPULATOR, GRIP LOSS, NEURAL NETWORK, RARE EVENTS, TRANSFER ACROSS CYCLES}
 This study examines whether 19 simultaneous sensor readings can identify grip loss in a UR3 manipulator. Of 7,409 records from one day, 243 are positive. One network relates motor currents and speeds to gripper state. A second describes joint motion and load. The detector averages their scores. Training, threshold calibration and testing use disjoint cycles.
 
 To prioritise records for review, the detector should flag runs of grip loss while limiting false alarms. The original allowance of 2\,\% of negative records was reconsidered after testing. On the enlarged calibration set, a 0.5\,\% limit reduced false alarms from \PriorCalFP{} to \StrictCalFP{}. Both settings identified all eight positive cycles and all nine runs, although the stricter limit reduced the number of positive records detected from \PriorCalTP{} to \StrictCalTP{}.
 
 At the stricter setting, the morning detector identified \ITP{} of 27 positive records with two false alarms on other morning cycles. In the later session it identified only \TTP{} of 113 with no false alarms.
 
-After refitting with additional labels, the detector identified \LTP{} of 55 positive records with three false alarms on the last 48 cycles. The original limit identified the same records with \SFP{} false alarms. This comparison is retrospective. The revised choice needs testing on a new shift.}
+After refitting with additional labels, the detector identified \LTP{} of 55 positive records with three false alarms on the last 48 cycles. The original limit identified the same records with \SFP{} false alarms. This comparison is retrospective. The revised choice needs testing on a new shift. Adding one-step differences in a separate experiment yielded 12 detections with two false alarms.
 \ReportContents
-\Structural{ABBREVIATIONS AND NOTATION}
-\Term{A, B}{networks describing gripper state and joint motion, respectively}
+\Notation
+\Term{A, B}{networks using gripper (A) and joint motion (B) features}
 \Term{AP}{average precision, weighted by increments in recall}
 \Term{BA}{balanced accuracy}
 \Term{BCE}{binary cross-entropy, a loss for class probability estimates}
 \Term{C, $\mathrm{C}^{+}$}{original and extended threshold calibration sets}
-\Term{D}{model development cycles}
+\Term{D, $\mathrm{D}^{+}$}{original and extended training sets}
 \Term{FN, FP}{false negatives (missed positive records) and false positives (false alarms)}
 \Term{FPR}{false positive rate, the fraction of negative records flagged}
 \Term{HGB}{histogram-based gradient boosting}
@@ -27,7 +30,7 @@ After refitting with additional labels, the detector identified \LTP{} of 55 pos
 \Term{LR}{logistic regression}
 \Term{Mix}{weighted average of the scores from networks A and B}
 \Term{MLP}{multilayer perceptron}
-\Term{$P$, $N$}{numbers of positive and negative records}
+\Term{$N$, $P$}{numbers of negative and positive records, respectively}
 \Term{PR}{precision–recall curve}
 \Term{$Q$, $R$}{precision and recall}
 \Term{Raw}{network using the 19 original signals}
@@ -36,22 +39,22 @@ After refitting with additional labels, the detector identified \LTP{} of 55 pos
 \Term{TN, TP}{correctly classified negative and positive records}
 \Term{$\tau$}{alarm threshold}
 
-\vspace{8pt}
-The comparison~\cite{metrics} uses recall $R=TP/P$, false positive rate $FPR=FP/N$, precision $Q=TP/(TP+FP)$ and $BA=(R+1-FPR)/2$. A dash in the precision column denotes no alarms. The F1 score for each class is the harmonic mean of precision and recall. The tables report the mean F1 score across both classes (macro-F1).
+We use~\cite{metrics} $R=TP/P$, $FPR=FP/N$, $Q=TP/(TP+FP)$ and $BA=(R+1-FPR)/2$. A dash indicates no alarms. Macro-F1 averages the harmonic mean of precision and recall over the two classes.
 
-The ROC column gives the area under the ROC curve (ROC-AUC). The area under the PR curve (PR-AUC) is computed as a step integral. Each increase in recall as the threshold falls is multiplied by the corresponding precision and the products are summed. $R_2$ is the maximum recall on the ROC curve subject to $FPR\leq 0.02$.
+ROC in tables denotes the area under the ROC curve. $R_2$ is the maximum recall at $FPR\leq 0.02$. We compute the area under the PR curve as the sum of precision values weighted by recall increments (AP).
 
 \Structural{INTRODUCTION}
-A low gripper current may accompany either a deliberate release or a loss of grip. A deliberate release may occur once the joints have stopped moving, whereas an object can slip while the arm is still in motion. Motor load and joint speed may therefore help distinguish different states associated with the same gripper current. These signals alone cannot establish the cause of any particular loss.
+A low gripper current can accompany a deliberate release or an accidental drop. The joints may already be stationary at release, whereas a drop can occur in motion. Joint loads and speeds may therefore help interpret the current.
 
 The aim~\cite{task} is to measure how many positive records can be identified on other production cycles while limiting the number of false alarms. The measurements and the label refer to the same instant. The study does not attempt to predict a future failure.
 
-Logistic regression provides a linear baseline in which each signal has a fixed coefficient in the linear predictor. Two alternatives allow the effect of a current reading to depend on speed and other measurements. The first combines two neural networks that describe motion in different ways. The second builds a sequence of decision trees, each refining the predictions of the preceding ensemble.
+Logistic regression assigns a fixed coefficient to each input in its linear predictor. Two alternatives let the effect of current depend on speed and other readings. One averages two neural networks with different representations of motion. The other fits successive decision trees, each refining the previous prediction.
 
-Three comparisons address distinct questions. Evaluating the individual networks and their combination on the same cycles tests whether their scores are complementary. Varying the threshold for a fixed set of scores measures the cost of detecting more positive records. Refitting the models once labels from the later session become available separates the effect of updating the training data from that of changing the threshold.
+We compared the networks on the same cycles. Separate experiments on the later session distinguish the effect of refitting from the effect of changing the threshold.
 
 Thresholds for several false alarm limits were calibrated before testing. For manual review, a single correct alarm is enough to identify a run of positive labels. A second alarm in that run adds no new segment to inspect. We therefore favour fewer false alarms as long as the detector still identifies the same cycles and runs. We adopted this criterion after the first analysis of test outcomes. Comparisons on this recording are retrospective.
 
+An additional experiment augmented both networks with $x_t-x_{t-1}$ for all 19 signals, then also with $x_t-x_{t-2}$. The index $t$ counts successive records in the same cycle. Each time step had to be positive and at most 2~s. Unavailable differences were replaced by training medians. Splits, epoch counts and five initialisations were held fixed. Each combination was recalibrated on C or $\mathrm{C}^{+}$ at the 0.5\,\% limit.
 \input{data_en}
 \section{Grip loss detection methods}
 \subsection{Two representations of motion}
@@ -59,7 +62,11 @@ Within each split, the preprocessing pipeline replaced missing values with train
 
 Let $i$ and $v$ denote the six joint currents and speeds, respectively, and $u$ the gripper current. Network A augments the 19 measurements with descriptors of load and motion
 \feat
-Here $J$ is measured in amperes, $v_0=0.01$ on the recorded speed scale, and $j=1,\ldots,6$ indexes the joints. The inverse hyperbolic sine compresses large speeds while retaining their sign. The indicator $g$ approaches one at low gripper currents. Its centre $u_0=0.125$~A was chosen from the early current distribution, with a transition width $b=0.008$~A. In D only \NumInterval{} of \NumTool{} readings lie between 0.10 and 0.15~A. The indicator distinguishes empirical current regimes. Together with the terms in~(\ref{eq:features}), the products of $g$ with $M$, $i$ and $v$ provide 22 additional inputs.
+\Where{J}{the norm of the current vector in amperes,}
+\Also{M}{the logarithm of one plus relative speed,}
+\Also{a_j}{the transformed speed of joint $j=1,\ldots,6$,}
+\Also{g}{an indicator of low gripper current.}
+With $v_0=0.01$ on the recorded scale, the inverse hyperbolic sine compresses large speeds and retains their sign. The early data suggested a centre of $u_0=0.125$~A with width $b=0.008$~A. In D only \NumInterval{} out of \NumTool{} readings lie between 0.10 and 0.15~A. Equation~(\ref{eq:features}) and the products $gM$, $gi$ and $gv$ yield 22 new inputs.
 
 Network B uses 52 inputs. The original measurements are supplemented by root mean square current and speed, absolute values for each joint, deviations from mean joint temperature, products $i_jv_j$ and the product of $u$ and root mean square speed. Another six inputs are $\asinh(v_j/m_j)$, where $m_j$ is the training median of $|v_j|$ with a lower bound of 0.001. The products describe joint variation of the signals and have no direct interpretation as mechanical power.
 
@@ -75,11 +82,13 @@ Binary cross-entropy (BCE) averages $-y\ln p-(1-y)\ln(1-p)$ over records with la
 
 Initial screening used two folds of D for fitting and one for both stopping and scoring. When selecting the combination, the third fold was reserved for scoring and one fifth of the remaining cycles for stopping. BCE was checked after each pass over the training data (epoch). The best weights were restored after 12 epochs without an improvement exceeding $10^{-5}$ or after 100 epochs. Each refit on all of D used the median best epoch across the three splits for that run.
 
-The five-run mean scores for the two networks were combined as
+The combined score is
 \mixeq
-Mean AP over three folds determined the weight $\alpha$ from 0.25, 0.50 and 0.75. Equal weights were preferred within one standard error of the highest mean, estimated as the sample standard deviation of its three AP scores divided by $\sqrt{3}$.
+\Where{\bar p_{\mathrm A},\bar p_{\mathrm B}}{network scores averaged over five runs,}
+\Also{\alpha}{the weight assigned to A.}
+We compared weights of 0.25, 0.50 and 0.75 by mean AP over three folds, preferring equal weights within one standard error of the best mean (the sample standard deviation of three AP values divided by $\sqrt{3}$).
 
-An alarm occurs when $s\geq\tau$. For each limit on the fraction of negative calibration records flagged, we used the smallest representable threshold $\tau$ that met the limit. Thresholds are rounded for display only. One correct alarm suffices to detect a cycle or run. Among the three limits up to 2\,\%, we chose the one with the fewest false alarms that retained all cycles and runs identified at 2\,\%.
+An alarm requires $s\geq\tau$. We took the smallest representable threshold meeting the FPR limit and rounded it only for display. One true alarm detects a cycle or run. Among the settings in Table~\ref{t:calibration} we minimised false alarms while retaining all cycles and runs detected at the 2\,\% limit.
 \Tab{calibration}{Calibration of the combined detector. Asterisks mark pooled counts when one cycle at a time was excluded from calibration}
 Each omitted cycle was evaluated using the threshold from the remaining cycles. The extended set $\mathrm{C}^{+}$ adds 19 later cycles to the 21 in C. The rule selected 0.5\,\% on both sets (Table~\ref{t:calibration}). The 5\,\% limit defines a broader review that includes the primary alarms.
 

@@ -19,6 +19,7 @@
 | Матрицы ошибок, BA, макро-F1, ROC-AUC, ступенчатая PR-AUC, полнота и точность | С. 4, §§ 4.1–4.2, табл. 5, рис. 5–6 | `src/assess.py`, `ensemble/predictions.csv`, `ensemble/metrics.csv` |
 | Число ложных тревог при изменении порога, интерполяция и перенос, сопоставимый лимит, оценка по циклам и сериям | §§ 4.2–4.4, рис. 7–9, табл. 6–7 | `src/figures.py`, `src/tables.py`, `ensemble/paired.csv` |
 | Сравнение компонентов смеси, трёх лимитов и обновления на 48 общих циклах | §§ 4.1–4.4, заключение | `INTEGRATION.md`, `ensemble/validation.csv`, `ensemble/freeze.json` |
-| Единая команда расчёта, проверка и отдельная сборка, ГОСТ 7.32-2017, два языка, 18 страниц каждый | С. 1–18 | `run.py`, `requirements.txt`, `report/`, `report.pdf`, `report_ru.pdf`, `report_en.pdf` |
+| Разности за один и два шага в пределах непрерывного цикла, обучение по исходным настройкам и парные оценки на I, T и L | § 4.5, табл. 8, заключение | [Протокол](TEMPORAL.md), `src/temporal.py`, `temporal/metrics.csv`, `temporal/calibration.csv`, `temporal/predictions.csv.gz`, `temporal/weights/` |
+| Единая команда расчёта, проверка и отдельная сборка, ГОСТ 7.32-2017, два языка, 18 страниц каждый | С. 1–18, [стиль LaTeX](report/spbu.sty) | `run.py`, `requirements.txt`, `report/`, `report.pdf`, `report_ru.pdf`, `report_en.pdf` |
 
 [Проверка воспроизводимости](VERIFICATION.md) · [Инструкции](README.ru.md) · [Контрольные суммы](SHA256SUMS). Сдаваемый архив — `st117174_4.zip`.

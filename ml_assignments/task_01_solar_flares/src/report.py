@@ -499,6 +499,28 @@ def render(lang):
         ),
     )
 
+    def numeric(value, digits=5):
+        return fmt(value, digits).replace(",", "{,}")
+
+    history = read("history_metrics", "model")
+    labels = {
+        "full": tr("Все признаки", "All features"),
+        "no_previous": tr("Без поля 6", "Omit field 6"),
+        "no_dynamics": tr("Без полей 4–6", "Omit fields 4–6"),
+    }
+    lines = []
+    for key, label in labels.items():
+        row = history.loc[key]
+        cells = [label, f"${numeric(row.rmse)}$", f"${numeric(row.mae, 4)}$"]
+        if key == "full":
+            cells.extend(["—", "—"])
+        else:
+            separator = tr(r"{;}\,", r"{,}\,")
+            bounds = numeric(row.low) + separator + numeric(row.high)
+            cells.extend([f"${numeric(row.delta_rmse)}$", f"$[{bounds}]$"])
+        lines.append(" & ".join(cells) + r" \\")
+    save("history", "\n".join(lines))
+
 
 if __name__ == "__main__":
     GEN.mkdir(parents=True, exist_ok=True)

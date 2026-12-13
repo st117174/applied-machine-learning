@@ -12,6 +12,8 @@ Thresholds were fixed on a separate validation sample. On 3,805 test events, the
 
 The study was tested with Python 3.12.14, Make and Tectonic 0.17.0. The first run downloads the Python dependencies and TeX bundle. Run these commands from the assignment directory.
 
+Both editions use the same [LaTeX style](reports/spbu.sty) based on GOST 7.32-2017. Each report has 18 A4 pages set in 12-point Computer Modern Unicode.
+
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate

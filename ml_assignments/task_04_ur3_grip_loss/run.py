@@ -82,13 +82,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "step",
-        choices=["all", "train", "evaluate", "check", "report"],
+        choices=["all", "train", "evaluate", "check", "report", "temporal"],
         nargs="?",
         default="all",
     )
     step = parser.parse_args().step
     if step in ["all", "train"]:
         train()
+    if step in ["all", "train", "temporal"]:
+        run(sys.executable, "src/temporal.py", "train")
     if step == "evaluate":
         import ensemble
 
@@ -96,6 +98,10 @@ def main():
     if step in ["all", "evaluate", "check"]:
         run(sys.executable, "src/check.py")
         run(sys.executable, "src/verify_ensemble.py")
+    if step == "evaluate":
+        run(sys.executable, "src/temporal.py", "evaluate")
+    if step in ["all", "evaluate", "check", "temporal"]:
+        run(sys.executable, "src/temporal.py", "check")
     if step in ["all", "evaluate", "report"]:
         reports()
 

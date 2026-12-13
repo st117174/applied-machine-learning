@@ -7,10 +7,10 @@ The robot recorded 19 signals at each time step. These comprise the motor curren
 A positive \texttt{grip\_lost} label indicates a recorded loss of grip. There are 243 such records (3.28\,\%). The record index, timestamp, cycle number and \texttt{Robot\_ProtectiveStop} flag are excluded from the input signals.
 
 No complete record is duplicated. In 46 records all readings are missing and in eight more only the first motor current is available. The analysis retains all 54 incomplete records, each with a negative label.
-
+Figure~\ref{f:signals} illustrates the current traces.
 \Fig{signals}{Gripper and joint J1 motor currents during warm-up}
 
-In cycle~15 (Figure~\ref{f:signals}), the gripper current stays close to 0.09~A immediately before grip loss and for most of the marked interval. During that run the J1 motor current ranges from $-3.07$ to $-1.35$~A. Similar gripper currents can therefore coincide with different motor loads, which motivates examining the signals together.
+In cycle~15, the gripper current stays close to 0.09~A immediately before grip loss and for most of the marked interval. During that run the J1 motor current ranges from $-3.07$ to $-1.35$~A. Similar gripper currents can therefore coincide with different motor loads, which motivates examining the signals together.
 
 \NL
 \subsection{Runs of positive labels and cycle groups}

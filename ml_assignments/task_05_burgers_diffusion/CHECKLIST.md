@@ -14,3 +14,7 @@
 
 - Решение по датчикам, производная, пилотная серия и обучение поправки — src/extension.py, results/correction_runs.csv, correction_history.csv и weights/.
 - Проверка недоступности скрытых узлов, производной и прогнозов из весов — src/verify_extension.py, results/correction_errors.csv, correction_fields.npz.
+
+## Оформление отчётов
+
+- [x] ГОСТ 7.32-2017. В [общем стиле LaTeX](reports/spbu.sty) заданы поля, кегль и интервалы. В [русской](reports/report_ru.pdf) и [английской](reports/report_en.pdf) версиях по 17 страниц. Проверены титульные листы, рефераты, содержание, обозначения, нумерация формул, рисунков и таблиц, ссылки и список источников.

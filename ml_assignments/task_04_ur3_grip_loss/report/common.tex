@@ -1,4 +1,4 @@
-\newcommand{\resdir}{generated/\URlang{ru}{en}}
+\newcommand{\resdir}{generated/\SPlang{ru}{en}}
 \input{\resdir/numbers.tex}
 \newcommand{\Tab}[2]{\begin{table}[H]\centering\caption{#2}\label{t:#1}\input{\resdir/#1.tex}\end{table}}
 \newcommand{\Fig}[3][1]{\begin{figure}[H]\centering\includegraphics[width=#1\linewidth]{\resdir/#2.pdf}\caption{#3}\label{f:#2}\end{figure}}
@@ -7,9 +7,9 @@
 \newcommand{\asinh}{\operatorname{arsinh}}
 \newcommand{\feat}{\begin{equation}
  J=\norm{i},\quad M=\ln(1+\norm{v}/v_0),\quad
- a_j=\asinh(v_j/v_0),\quad g=\frac{1}{1+\exp[(u-u_0)/b]} .
+ a_j=\asinh(v_j/v_0),\quad g=\frac{1}{1+\exp[(u-u_0)/b]},
  \label{eq:features}\end{equation}}
 \newcommand{\mixeq}{\begin{equation}
-s=\alpha\bar p_{\mathrm A}+(1-\alpha)\bar p_{\mathrm B}
+s=\alpha\bar p_{\mathrm A}+(1-\alpha)\bar p_{\mathrm B},
 \label{eq:mix}\end{equation}}
 \setcounter{tocdepth}{2}
