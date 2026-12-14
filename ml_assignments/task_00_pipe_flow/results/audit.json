@@ -4,12 +4,16 @@
   "density_check": [
     {
       "density_kg_m3": 1.0,
+      "mean_speed_m_s": 0.5216,
+      "radius_m": 0.00227,
       "notebook_re": 160.0043243243243,
       "notebook_axis_m_s": 1.0431999999999997,
       "expected_axis_m_s": 1.0432
     },
     {
       "density_kg_m3": 2.0,
+      "mean_speed_m_s": 0.5216,
+      "radius_m": 0.00227,
       "notebook_re": 320.0086486486486,
       "notebook_axis_m_s": 0.5215999999999998,
       "expected_axis_m_s": 1.0432

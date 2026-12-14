@@ -1,50 +1,90 @@
-\documentclass[11pt,a4paper]{article}
-\input{layout}
-\usepackage[english]{babel}
+\documentclass[a4paper,12pt]{article}
+\usepackage[en]{spbu}
+\def\ReportName{Verification of velocity and flow rate calculations in a circular pipe}
+\def\CoverName{VERIFICATION OF VELOCITY AND FLOW RATE\\CALCULATIONS IN A CIRCULAR PIPE}
 \input{values_en}
-\hypersetup{pdftitle={SPbU. Verification of laminar flow in a circular pipe},pdfauthor={Boda Aleksandr (Sándor)}}
+\input{flow}
 \begin{document}
-\institution{Saint Petersburg State University (SPbU)}
-{Machine Learning in Mechanics · Introductory Assignment 0}
-{Verification of laminar flow in a circular pipe}
-\begin{center}Boda Aleksandr (Sándor) · Group 23.Б12-мм · st117174\end{center}
-\section{Scope of the study}
-The Barba Group project [1–3] compares OpenFOAM and ANSYS simulations of flow through a circular pipe with the Hagen–Poiseuille solution. For a prescribed mean speed, the solution gives both the local axial speed and the volume flow rate. Each quantity provides a reference value for a numerical check.
+\ReportTitle
 
-The first calculation evaluates the centreline speed given by the post-processing notebook in revision \texttt{6195ce8}. Density varies between two runs while the other inputs stay fixed. A separate calculation integrates the exact velocity profile on five radial grids to measure the error introduced by numerical integration.
+\ReportAbstract{LAMINAR FLOW, CIRCULAR PIPE, VELOCITY PROFILE, REYNOLDS NUMBER, VOLUME FLOW RATE, TRAPEZOIDAL RULE}
+This study examines how the Pipe Flow Verification teaching project calculates centreline velocity. It identifies the source of a spurious dependence on density and quantifies the error in integrating a prescribed velocity profile.
+
+With pipe radius, mean velocity and kinematic viscosity held constant, doubling the density reduced the notebook's prediction from $\ExpectedAxis$ to $\ReducedAxis$~m/s. The exact centreline velocity remains $\ExpectedAxis$~m/s. The discrepancy arises from an extra factor of density in the expression for the Reynolds number.
+
+A separate calculation used the trapezoidal rule to integrate the velocity profile. Increasing the number of radial intervals from $\FirstGrid$ to $\LastGrid$ reduced the relative error from $\FirstError$\% to $\LastError$\%. The resulting error law provides a benchmark for software that integrates parabolic velocity profiles.
+
+\ReportContents
+\Notation
+\Term{$A_i$}{cross-sectional area assigned to node $i$, m$^2$}
+\Term{$e_N$}{relative error in the volume flow rate}
+\Term{$f$}{Darcy friction factor}
+\Term{$G$}{kinematic pressure drop per unit length, m/s$^2$}
+\Term{$N$}{number of equal radial intervals}
+\Term{$p$, $p_k$}{pressure in Pa and kinematic pressure in m$^2$/s$^2$}
+\Term{$Q$, $Q_N$}{exact and approximate volume flow rates, m$^3$/s}
+\Term{$R$, $r$}{pipe radius and distance from the centreline, m}
+\Term{$\mathrm{Re}$}{Reynolds number based on pipe diameter}
+\Term{$s_N$}{observed order of convergence}
+\Term{$U$, $u(r)$}{mean and local axial velocities, m/s}
+\Term{$w(x)$}{fraction of the total flow per unit $x$}
+\Term{$x$}{radial distance divided by the pipe radius}
+\Term{$z$}{axial distance from the inlet, m}
+\Term{$\mu$}{dynamic viscosity, Pa$\cdot$s}
+\Term{$\nu$}{kinematic viscosity, m$^2$/s}
+\Term{$\rho$}{fluid density, kg/m$^3$}
+
+\Structural{INTRODUCTION}
+Analytical solutions provide a useful benchmark for numerical simulations of pipe flow. An error in the calculation of the reference profile can make an accurate simulation appear unreliable. One way to test a reference calculation is to vary a parameter that should leave the exact solution unchanged under the prescribed conditions.
+
+This introductory study for the course Machine Learning in Mechanics~\cite{course,lecture} examines the Barba Group's Pipe Flow Verification project~\cite{links,repo}. The project compares simulations in OpenFOAM and ANSYS with the analytical solution for laminar flow in a circular pipe. In revision \texttt{6195ce8}, the OpenFOAM input files specify the flow parameters and the locations at which the solver samples the flow. A Jupyter notebook combines the code for comparing velocity profiles and evaluating errors with the output of those calculations.
+
+The first part of the study tests whether the computed centreline velocity depends on density when mean velocity and kinematic viscosity are fixed. The original notebook uses a density of 1~kg/m$^3$. At that value, an extra numerical factor of one has no effect on the result. Repeating the calculation at a different density exposes the error without changing the pipe geometry or the prescribed velocity.
+
+The second part examines the accuracy of numerical integration. A separate Python program integrates a prescribed velocity profile over the pipe cross-section. Comparing the result on five successive radial grids with the exact flow rate isolates the integration error from any error in solving the equations of motion.
+
+\section{Velocity profile and radial distribution of flow}
+Consider steady laminar flow of an incompressible fluid in a straight circular pipe with no axial body force~\cite{wassgren,cimbala}. The fluid is Newtonian, so the shear stress is proportional to the velocity gradient. Viscosity is constant. The fluid has zero velocity at the stationary wall. Once the flow is fully developed, the velocity profile no longer changes along the pipe.
+
+The Hagen--Poiseuille solution relates the local axial velocity $u(r)$ and the volume flow rate $Q$ to the cross-sectional mean velocity $U$ through
+\FlowLaw
+\noindent where $R$ is the pipe radius and $r$ is the distance from the centreline, both in metres.
+
+A thin ring of width $\mathrm{d}r$ carries a volume per second equal to its area $2\pi r\,\mathrm{d}r$ times the local velocity. At a dimensionless radius $x=r/R$, the ring carries a fraction $w(x)\,\mathrm{d}x$ of the total flow, where $w(x)=4x(1-x^2)$. Figure~\ref{fig:profile} compares this weighting function with the normalised velocity.
+\Graph{fig:profile}{Axial velocity and flow through rings of equal radial width}{\ProfilePlot}
+Velocity peaks on the centreline, where the available ring area tends to zero. Rings near $x=1/\sqrt{3}$ contribute the most to the total flow. At this radius the derivative of $w(x)$ vanishes.
 
 \section{Verification of the reference calculation}
-The exact profile describes steady laminar flow of an incompressible Newtonian fluid through a straight circular pipe. In a Newtonian fluid the shear stress is proportional to the velocity gradient. The no-slip condition sets the fluid velocity to zero at the stationary wall. A steady profile is independent of time. A fully developed profile also retains its shape along the pipe. The inlet condition in \texttt{case/0/U} prescribes the same speed across the inlet. Before comparing velocities at the axial location $z=0.11$~m, one would need profiles from adjacent sections and successive times to check for continuing development. Section coordinates should also be checked because the line named \texttt{at0.012} in \texttt{system/sample} is located at $z=0.12$~m.
+The input files specify a radius $R=\CaseRadius$~mm and a kinematic viscosity $\nu=\CaseNu\times10^{-5}$~m$^2$/s. At density $\rho$, the dynamic viscosity is $\mu=\rho\nu$. The Reynolds number $\mathrm{Re}$ measures the relative importance of inertia and viscosity. Let $p_k=p/\rho$ denote kinematic pressure and $G=-\mathrm{d}p_k/\mathrm{d}z$ its drop per unit length, where $p$ is pressure and $z$ is the axial distance from the inlet. Fully developed flow satisfies
+\FrictionLaw
+\noindent where $f$ is the dimensionless Darcy friction factor.
 
-Let $R$ denote pipe radius (m), $\bar u$ the cross-sectional mean speed (m/s), $\nu$ kinematic viscosity (m$^2$/s), and $\rho$ density (kg/m$^3$). Dynamic viscosity is $\mu=\rho\nu$ (Pa$\cdot$s). The dimensionless Reynolds number $\mathrm{Re}=2\rho R\bar u/\mu=2R\bar u/\nu$ compares inertia with viscous forces. The notebook retains $\rho$ in the numerator while using $\nu$ in the denominator. It also sets the density factor in the pressure-drop formula to one.
-\auditTable{Effect of density on the reported Reynolds number and centreline speed}
-{$\rho$, kg/m$^3$}{Notebook $\mathrm{Re}$}{Notebook, m/s}{Exact, m/s}
-For the notebook's $\bar u=0.5216$~m/s the exact centreline speed is $2\bar u=1.0432$~m/s at either density. Doubling density halves the speed returned by the notebook (Table~\ref{tab:audit}). The agreement at the original density conceals the dimensional error.
+The notebook~\cite{repo} evaluates $2\rho RU/\nu$ in place of $2RU/\nu$. This expression has the dimensions of density. Table~\ref{tab:rho} reports the numerical values of the variable \texttt{Re} when density is supplied in kg/m$^3$. The physical Reynolds number is $\NotebookTrueRe$ to two decimal places at both densities.
+\CheckDensity
+Doubling density doubles the value stored in \texttt{Re}. The notebook uses $G=fU^2/(4R)$. Halving $f$ therefore halves both $G$ and the computed centreline velocity. In the exact solution, $G$ and the centreline velocity remain constant while the pressure drop per unit length $\rho G$ doubles.
 
-At node $i$, let $A_i$ be the associated area (m$^2$), and $u_i$ and $u_{a,i}$ the computed and exact axial speeds (m/s). The notebook evaluates $\sqrt{\sum_i A_i(u_i-u_{a,i})^2}$, which has units of m$^2$/s. Division by $\sqrt{\sum_i A_i}$ gives the area-weighted root mean square velocity error in m/s. Three OpenFOAM errors are hard-coded, and the notebook assigns files to grids in list order. An independent estimate of solver accuracy would require the original fields with their grid, section and sampling time.
+The units of the cross-sectional error also matter. Let $u_i$ and $u_{a,i}$ be the computed and exact velocities at node $i$, and let $A_i$ be the area assigned to that node. The notebook evaluates the norm $\sqrt{\sum_i A_i(u_i-u_{a,i})^2}$ in m$^2$/s. Dividing by $\sqrt{\sum_i A_i}$ yields the area-weighted root mean square velocity error in m/s.
 
-\newpage
+The ANSYS plot identifies a section at $z=0.11$~m. The OpenFOAM sampling file lists sections at $z=0.10$ and $0.12$~m but none at $0.11$~m. The name of the second line, \texttt{at0.012}, conflicts with its coordinate. The notebook also assigns files to grids in directory order and uses three hard-coded OpenFOAM errors.
 
-\section{Numerical integration of the flow rate}
-The volume flow rate $Q$ is the volume crossing the pipe section per second. It can be obtained from the section area times the mean speed or by integrating the local axial speed $u(r)$ over concentric rings. Here $r$ is distance from the axis (m) and $2\pi r\,\mathrm dr$ is the area of a thin ring. If $p$ denotes pressure (Pa), the kinematic pressure $p_k=p/\rho$ has units of m$^2$/s$^2$. Fully developed flow satisfies
-\begin{equation}
- u(r)=2\bar u[1-(r/R)^2],\quad
- Q=2\pi\int_0^R r u(r)\,\mathrm dr=\pi R^2\bar u,\quad
- -\frac{\mathrm d p_k}{\mathrm d z}=\frac{8\nu\bar u}{R^2}.
-\label{eq:profile}\end{equation}
-The calculation uses $R=\CaseRadius$~mm, $\nu=\CaseNu\cdot10^{-5}$~m$^2$/s, and the OpenFOAM inlet speed $\bar u=\CaseMean$~m/s at its original precision. These values give $\mathrm{Re}=\CaseRe$, a centreline speed of $\CaseAxis$~m/s and an exact flow rate $Q=\CaseFlux\cdot10^{-6}$~m$^3$/s. The kinematic pressure drop per unit length in~(\ref{eq:profile}) is $\CaseGradient$~m/s$^2$. Multiplication by density gives the pressure drop per unit length in Pa/m.
+\section{Error in the integrated flow rate}
+The integration uses the inlet velocity $U=\CaseMean$~m/s specified in OpenFOAM. The notebook specifies a mean speed of $\NotebookMean$~m/s. At the original precision, equations~\eqref{eq:profile} and~\eqref{eq:friction} give $\mathrm{Re}=\CaseRe$, $u(0)=\CaseAxis$~m/s and $G=\CaseGradient$~m/s$^2$. The exact flow rate is $Q=\CaseFlux$~cm$^3$/s.
 
-For the numerical integral, divide the radius into $N$ equal intervals and join the integrand values at successive endpoints with straight lines. The areas under those lines are trapezoids. Their sum gives the approximate flow rate $Q_N$. Table~\ref{tab:grid} reports relative error $e_N=|Q_N/Q-1|$ and observed convergence order $s_N=\log_2(e_{N/2}/e_N)$. The first grid has no coarser counterpart in the study.
-\gridTable{Trapezoidal flow rate as the number of radial intervals doubles}
-{$N$}{$Q_N$, cm$^3$/s}{Error $100e_N$, \%}{Order $s_N$}
-The trapezoidal rule underestimates the flow rate on every grid (Table~\ref{tab:grid}). Summing the trapezoids for the cubic integrand $2\pi r u(r)$ gives $Q_N/Q=1-N^{-2}$. The relative error falls from 6.25\,\% at $N=4$ to 0.024414\,\% at $N=64$, decreasing by a factor of four at each refinement as the formula predicts.
+The radial grid has $N$ equal intervals. On each interval the trapezoidal rule approximates the integrand by the line through its endpoint values. Since $w(x)$ vanishes at both $x=0$ and $x=1$, only the interior nodes contribute to the approximate flow rate $Q_N$. Substituting $x_j=j/N$ and summing the integers and their cubes gives
+\TrapezoidSum
+\noindent where $j$ indexes the interior nodes, starting at the first node beyond the centreline.
 
-\section{Conclusions}
-Doubling density halves the notebook's predicted centreline speed. Using kinematic viscosity and kinematic pressure consistently in equation~(\ref{eq:profile}) removes this dependence. The independent flow-rate calculation recovers the expected second-order convergence for the prescribed profile. Estimating convergence of the OpenFOAM solution itself would require comparing flow fields under spatial and temporal refinement.
+Table~\ref{tab:grid} reports the relative error $e_N=|Q_N/Q-1|$ and the observed order of convergence $s_N=\log_2(e_{N/2}/e_N)$. The dash indicates that the first grid has no coarser counterpart in the study.
+\CheckFlow
+The trapezoidal rule underestimates the flow rate on every grid. Equation~\eqref{eq:trap} gives $e_N=1/N^2$. Each doubling of $N$ therefore reduces the error by a factor of four, as expected for second-order convergence. Across four refinements the error fell by a factor of $4^4=256$.
 
-\noindent\textbf{Reproduction.} Run \texttt{make reproduce} to execute the six tests, audit the notebook, calculate flow rates and build the reports. Run \texttt{make reports} to rebuild them from saved results.
+\Structural{CONCLUSIONS}
+A dimensional inconsistency in the expression for the Reynolds number accounts for the dependence of the computed centreline velocity on density. For a mean velocity of $\NotebookMean$~m/s, the exact centreline velocity is $\ExpectedAxis$~m/s. At a density of 2~kg/m$^3$ the notebook returns $\ReducedAxis$~m/s. Using $\mathrm{Re}=2RU/\nu$ restores the correct centreline velocity at both densities.
 
-\smallskip\noindent\textbf{Sources.} [1] \href{https://ckpeiika.github.io/pages/ml-assignments.html\#task-0}{Assignment 0} and \href{https://ckpeiika.github.io/lectures/ml2026/lecture_1.pdf}{Lecture 1}, slides 44, 53–54, 58, 83.
-[2] \href{https://ckpeiika.github.io/pages/resources.html}{Course resources}.
-[3] Barba Group. \href{https://github.com/barbagroup/pipe_verification/tree/6195ce82ef12ab13d80d3d094b533f4a4c8100ef}{Pipe Flow Verification, revision 6195ce8}.
+The numerical integral of the parabolic velocity profile followed the predicted error law. With $N=\LastGrid$ intervals the relative error was $\LastError$\%. This result quantifies the accuracy of integrating a known profile. It provides no estimate of the discretisation error in the OpenFOAM or ANSYS simulations.
+
+The OpenFOAM case prescribes a uniform inlet velocity. A comparison with fully developed flow requires evidence that the profile has stopped changing both along the pipe and over time. An independent assessment would require flow fields with the grid, sampling location and time identified for each file. Comparing fields from the same section on successively finer grids and at shorter time steps would then show whether the computed profile converges.
+
+The command \texttt{make reproduce} runs six tests, verifies the checksum of the source notebook, repeats the density test and the integration, and builds both reports. The command \texttt{make reports} rebuilds the reports from the saved results.
+\References
 \end{document}

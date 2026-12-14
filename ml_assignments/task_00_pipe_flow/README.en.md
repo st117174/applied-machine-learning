@@ -1,29 +1,30 @@
-# Saint Petersburg State University (SPbU) · Verification of laminar pipe flow
+# Saint Petersburg State University (SPbU) · Velocity and flow rate in a circular pipe
 
 Introductory assignment 0, Machine Learning in Mechanics. Boda Aleksandr (Sándor), group 23.Б12-мм, st117174.
 
-In steady, fully developed laminar flow through a circular pipe, the centreline speed is twice the cross-sectional mean. This gives a direct check on the Barba Group teaching example. Doubling density while holding mean speed and kinematic viscosity fixed should preserve the centreline speed. The original notebook instead returns 0.5216 m/s, down from 1.0432 m/s.
+[Assignment record in Russian](TASK_00.md) · [English report](reports/report_en.pdf) · [Russian report](reports/report_ru.pdf)
 
-A second calculation measures volume flow rate, the volume of fluid crossing the pipe section per second. It integrates the speed over concentric rings using the trapezoidal rule and compares the result with section area times mean speed. Relative error falls from 6.25% with four radial intervals to 0.024414% with 64, a fourfold reduction at each doubling. This measures the integration error for a known profile. Estimating the error of the spatial OpenFOAM solution would require a separate flow simulation.
+## Findings
 
-[Assignment record](TASK_00.md) · [English report](reports/report_en.pdf) · [Russian report](reports/report_ru.pdf)
+The [Pipe Flow Verification](https://github.com/barbagroup/pipe_verification/tree/6195ce82ef12ab13d80d3d094b533f4a4c8100ef) notebook uses the Reynolds number to calculate centreline velocity. This dimensionless quantity compares inertia with viscous forces. The notebook includes an extra factor of density in the expression. Raising the density from 1 to 2 kg/m³ reduces the calculated velocity from 1.0432 to 0.5216 m/s. At fixed mean velocity and kinematic viscosity the exact value remains 1.0432 m/s.
 
-## Reproducing the calculation
+A separate calculation integrates the prescribed velocity over the pipe cross-section. The notebook specifies a mean speed of 0.5216 m/s, whereas the OpenFOAM input file specifies 0.521646 m/s. The latter gives an exact volume flow rate of 8.444569 cm³/s. Increasing the number of radial intervals from 4 to 64 reduced the relative error of the trapezoidal rule from 6.25% to 0.024414%. The three-dimensional OpenFOAM and ANSYS simulations were outside the scope of this check.
 
-From the assignment directory, run:
+## Reproducing the results
+
+Run the following command from the assignment directory.
 
 ```sh
 make reproduce
 ```
 
-The project uses Python, Make and Git, with Tectonic to build the PDFs. The verified versions were Python 3.14.3 and Tectonic 0.17.0. The calculation uses only Python’s standard library. The full run fetches the specified version of the upstream notebook from GitHub. On its first run Tectonic downloads its TeX files and fonts.
+The project uses Python 3.10 or later, Make, Git and Tectonic. The verified versions were Python 3.14.3 and Tectonic 0.17.0. Calculations use only the Python standard library. Git fetches the pinned revision from GitHub. Tectonic downloads its TeX packages and fonts on the first build. The calculations require neither a flow solver nor external velocity fields.
 
-| Command | Output or check |
+| Command | Output |
 |---|---|
-| `make audit` | Verifies the source notebook's SHA-256 checksum and calculates the speed at two densities. Writes `results/audit.json`. |
-| `make experiment` | Computes the exact flow rate and its approximations on five radial grids. Writes `results/reference.json` and `results/convergence.csv`. |
-| `make test` | Checks centreline and wall speeds, the pressure–velocity relation, flow rate and input validity. |
-| `make reports` | Generates the tables and both PDFs from the saved numerical results. |
-| `make reproduce` | Runs the tests, audits the notebook, calculates flow rates and builds the reports. |
+| `make test` | Runs six tests covering velocity, pressure, flow rate and input validation. Writes `results/tests.txt`. |
+| `make audit` | Verifies the SHA-256 checksum of the source notebook and evaluates its equations at two densities. Writes `results/audit.json`. |
+| `make experiment` | Writes the reference quantities, the five grid estimates and 101 points for the plot to `results/reference.json`, `results/convergence.csv` and `results/profile.csv`. |
+| `make reports` | Builds the plot, tables and both PDFs from saved results. Copies the Russian report to `report.pdf`. |
 
-For an offline audit, pass a local repository containing the specified revision to `python3 scripts/audit.py --source /path/to/pipe_verification`. Field names in the [configuration](configs/pipe.json) give the units for each physical parameter. The [checklist](CHECKLIST.md) links the assignment requirements to the relevant files.
+For an offline check of the notebook equations, run `python3 scripts/audit.py --source /path/to/pipe_verification` with a local repository containing revision `6195ce8`. Field names in the [configuration](configs/pipe.json) specify the units. The [checklist](CHECKLIST.md) maps the course requirements to the project files.

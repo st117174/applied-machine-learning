@@ -26,6 +26,14 @@ def run(config_path, output):
         "pressure_drop_pa_m": pipe.pressure_drop_pa_per_m,
     }
     (output / "reference.json").write_text(json.dumps(reference, indent=2) + "\n")
+    # The area under the normalised radial integrand is one.
+    with (output / "profile.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["x", "speed_ratio", "flow_weight"])
+        for j in range(101):
+            x = j / 100
+            ratio = pipe.axial_velocity(x * pipe.radius_m) / pipe.mean_speed_m_s
+            writer.writerow([x, ratio, 2 * x * ratio])
     with (output / "convergence.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["intervals", "discharge_m3_s", "relative_error", "observed_order"])

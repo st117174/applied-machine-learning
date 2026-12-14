@@ -1,4 +1,5 @@
 PYTHON ?= python3
+export SOURCE_DATE_EPOCH ?= 1797206400
 export PYTHONPATH := src
 export PYTHONDONTWRITEBYTECODE := 1
 
@@ -21,3 +22,4 @@ reports:
 	$(PYTHON) scripts/report_tables.py
 	cd reports && tectonic report_ru.tex
 	cd reports && tectonic report_en.tex
+	cp reports/report_ru.pdf report.pdf

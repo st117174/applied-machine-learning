@@ -36,6 +36,8 @@ def measure(cells, density):
     axis = namespace["analytic_Sol"](0, namespace["R"], namespace["pressureGrad"])
     return {
         "density_kg_m3": density,
+        "mean_speed_m_s": namespace["v"],
+        "radius_m": namespace["R"],
         "notebook_re": namespace["Re"],
         "notebook_axis_m_s": axis,
         "expected_axis_m_s": 2 * namespace["v"],
